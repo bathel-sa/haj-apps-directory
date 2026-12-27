@@ -23,6 +23,7 @@ import { Category } from "./services/api.service";
 import { filter, Subject, takeUntil } from "rxjs";
 import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, Search } from 'lucide-angular';
 import { SafeHtmlPipe } from "./pipes/safe-html.pipe";
+import { HaramMapComponent } from "./components/haram-map/haram-map.component";
 
 
 // Icons globally registered in main.ts
@@ -46,6 +47,7 @@ import { SafeHtmlPipe } from "./pipes/safe-html.pipe";
     // ThemeToggleComponent,
     LucideAngularModule,
     SafeHtmlPipe,
+    HaramMapComponent,
   ],
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
