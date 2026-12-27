@@ -16,6 +16,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
+import { LiveSheetService } from '../../components/live-sheet/live-sheet.component';
 import { MushafPageComponent } from './mushaf-page.component';
 import { LAST_PAGE, MushafStore } from './mushaf-store';
 import { RECITERS, Recitation } from './recitation';
@@ -166,6 +167,9 @@ export class MushafComponent {
         if (verse && wasShown) this.show(this.pageOf(verse));
       });
     });
+    // The live broadcast has its own sound
+    const liveSheet = inject(LiveSheetService);
+    effect(() => liveSheet.isOpen() && this.recitation.pause());
     // On phones the mushaf covers the site, which must not scroll behind it
     effect(() => (document.documentElement.style.overflow = this.isPhone() ? 'hidden' : ''));
     destroyRef.onDestroy(() => {

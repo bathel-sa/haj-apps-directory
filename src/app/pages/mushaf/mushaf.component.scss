@@ -448,6 +448,21 @@ app-mushaf-page {
   pointer-events: none;
 }
 
+// Nastaliq letters are taller
+
+.list b:lang(ur) {
+  line-height: 1.9;
+}
+
+.reciter:lang(ur) {
+  line-height: 1.6;
+
+  select {
+    height: 36px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 1179px) and (min-width: 821px) {
   :host {
     grid-template-columns: 280px minmax(0, 1fr);
