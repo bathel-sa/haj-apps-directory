@@ -1,4 +1,39 @@
 {
+  "prayer": {
+    "title": "Prayer times in Makkah",
+    "open": "Prayer times in Makkah, full view",
+    "close": "Close and return to search",
+    "left": "{{name}} in",
+    "leftAt": "until the adhan at {{time}}",
+    "since": "since the adhan",
+    "between": "Between {{from}} and {{to}}",
+    "clock": "Time now in Makkah",
+    "method": "Calculated by the Umm al-Qura method",
+    "backToNow": "Back to now",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "slider": "Move the sun to explore the day",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "am": "AM",
+    "pm": "PM",
+    "kind": {
+      "next": "Next prayer",
+      "called": "It is now time for",
+      "adhan": "Adhan",
+      "sunrise": "Time of"
+    },
+    "names": {
+      "fajr": "Fajr",
+      "sunrise": "Sunrise",
+      "dhuhr": "Dhuhr",
+      "jumuah": "Jumu'ah",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    }
+  },
   "haramMap": {
     "title": "Map of Al-Masjid Al-Haram",
     "close": "Close map"
@@ -49,6 +84,20 @@
     "sponsored_by": "Platform Sponsored by"
   },
   "appList": {
+    "filter": {
+      "all": "All",
+      "allApps": "All apps",
+      "byName": "Filter by name",
+      "sort": "Sort apps",
+      "featured": "Featured",
+      "newest": "Newest",
+      "name": "A to Z"
+    },
+    "count": {
+      "zero": "No apps",
+      "one": "1 app",
+      "other": "{{count}} apps"
+    },
     "hero": {
       "title": "Hajj and Umrah Apps Directory",
       "subtitle": "Choose your companion for Hajj and Umrah"
