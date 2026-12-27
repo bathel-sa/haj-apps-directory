@@ -1,9 +1,6 @@
 <header class="hero">
-  <div>
-    <h1>{{ "hajj.title" | translate }}</h1>
-    <p>{{ "hajj.subtitle" | translate: { count: library.languages.length } }}</p>
-  </div>
-  <a [href]="library.source" target="_blank" rel="noopener">{{ "prayer.source" | translate }}</a>
+  <h1>{{ "hajj.title" | translate }}</h1>
+  <p>{{ "hajj.subtitle" | translate: { count: library.languages.length } }}</p>
 </header>
 
 <section class="guides" aria-labelledby="hajj-guides">
