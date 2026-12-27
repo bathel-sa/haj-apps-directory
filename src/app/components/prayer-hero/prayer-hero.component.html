@@ -89,7 +89,25 @@
             <i [class.colon]="char === ':'">{{ char }}</i>
           }
         </span>
-        <p class="method">{{ "prayer.method" | translate }}</p>
+        @if (!isOfficial()) {
+          <p class="method">{{ "prayer.method" | translate }}</p>
+        }
+      </div>
+
+      <div class="people" aria-live="polite">
+        @if (people(); as people) {
+          <dl>
+            @for (person of people; track person.role) {
+              <div>
+                <dt>{{ person.role | translate }}</dt>
+                <dd [class.unknown]="!person.name">{{ person.name || ("prayer.notAnnounced" | translate) }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        @if (isOfficial()) {
+          <a href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener">{{ "prayer.source" | translate }}</a>
+        }
       </div>
     </div>
   </div>
