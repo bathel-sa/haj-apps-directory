@@ -82,6 +82,16 @@
         </div>
       </div>
     </div>
+
+    <!-- Phones: the site's menu is closed, so its new sections show here -->
+    <nav class="shortcuts" [attr.aria-label]="'appList.shortcuts' | translate">
+      <a [routerLink]="['/', currentLang, 'mushaf']">
+        <lucide-icon name="book-open" [size]="24"></lucide-icon>{{ "header.mushaf" | translate }}
+      </a>
+      <button type="button" (click)="liveSheet.isOpen.set(true)">
+        <span class="dot"></span>{{ "header.live" | translate }}
+      </button>
+    </nav>
   </div>
 </app-prayer-hero>
 
