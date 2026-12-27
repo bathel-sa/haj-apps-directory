@@ -1,0 +1,51 @@
+<dialog
+  #dialog
+  aria-labelledby="live-title"
+  [class.closing]="isClosing()"
+  (cancel)="close($event)"
+  (close)="onClosed()"
+  (click)="onClick($event)"
+  (animationend)="onAnimationEnd($event)"
+>
+  <div class="content">
+    <header (pointerdown)="onDragStart($event)" (pointermove)="onDrag($event)" (pointerup)="onDragEnd($event)" (pointercancel)="onDragEnd($event)">
+      <span class="grip" aria-hidden="true"></span>
+      <div class="titles">
+        <h2 id="live-title">{{ "live.title" | translate }}</h2>
+        <p>{{ "live.channel" | translate }}</p>
+      </div>
+      <span class="badge">{{ "live.badge" | translate }}</span>
+      <button type="button" class="close" [attr.aria-label]="'live.close' | translate" (click)="close()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="m4 4 12 12M16 4 4 16" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="screen">
+      @if (url(); as src) {
+        <iframe
+          [src]="src"
+          [title]="'live.title' | translate"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      }
+    </div>
+
+    <footer>
+      <p class="next">
+        <span>{{ "prayer.kind.next" | translate }}</span>
+        <b>{{ countdown().name | translate }}</b>
+        <time dir="ltr">{{ countdown().left }}</time>
+      </p>
+      @for (person of people(); track person.role) {
+        <p class="person">
+          <span>{{ person.role | translate }}</span>
+          <b>{{ person.name || ("prayer.notAnnounced" | translate) }}</b>
+        </p>
+      }
+    </footer>
+  </div>
+</dialog>
