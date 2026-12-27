@@ -5,6 +5,26 @@
     "badge": "Live",
     "close": "Close the broadcast"
   },
+  "hajj": {
+    "title": "Hajj and Umrah",
+    "subtitle": "Guides in {{count}} languages, with lessons and sermons from the Two Holy Mosques",
+    "pickLanguage": "Choose your language",
+    "allLanguages": "All languages ({{count}})",
+    "read": "Read",
+    "megabytes": "{{size}} MB",
+    "listen": "Listen from the Two Holy Mosques",
+    "inArabic": "In Arabic",
+    "lessons": "Lectures",
+    "khutbahs": "Sermons",
+    "more": "Show more",
+    "player": "Audio player",
+    "failed": "The recording could not be played. Check your connection and try again.",
+    "seek": "Position in the recording",
+    "place": {
+      "makkah": "Al-Masjid Al-Haram",
+      "madinah": "Al-Masjid An-Nabawi"
+    }
+  },
   "mushaf": {
     "title": "Mushaf",
     "search": "Surah or page number",
@@ -107,6 +127,7 @@
   },
   "header": {
     "mushaf": "Mushaf",
+    "hajj": "Hajj & Umrah",
     "live": "Live",
     "title": "Hajj and Umrah Apps Directory",
     "beta": "Beta",
