@@ -41,6 +41,7 @@
     "@ant-design/icons-angular": "^20.0.0",
     "@ngx-translate/core": "^15.0.0",
     "@ngx-translate/http-loader": "^8.0.0",
+    "@quran.ws/engine": "0.15.0",
     "@sentry/angular": "^10.32.1",
     "@sentry/browser": "^10.32.1",
     "leaflet": "^1.9.4",

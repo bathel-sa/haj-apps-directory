@@ -112,6 +112,11 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "qvp_ffi.wasm",
+                "input": "node_modules/@quran.ws/engine/web",
+                "output": "assets/mushaf"
               }
             ],
             "index": "src/index.html",
