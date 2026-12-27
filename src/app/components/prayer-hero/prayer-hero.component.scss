@@ -11,6 +11,7 @@ $ground: #0d0b09;
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip; // the slider overhangs the edges, and `hidden` would let the browser scroll to it
   margin: 10px 10px 0;
   padding-top: 100px; // the page header floats over the sky
   border-radius: 22px;
