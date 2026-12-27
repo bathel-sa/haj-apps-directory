@@ -99,6 +99,11 @@
           <dl>
             @for (person of people; track person.role) {
               <div>
+                @if (person.photo; as photo) {
+                  @if (!missingPhotos().includes(photo)) {
+                    <img [src]="photo" alt="" width="72" height="72" (error)="onMissingPhoto(photo)" />
+                  }
+                }
                 <dt>{{ person.role | translate }}</dt>
                 <dd [class.unknown]="!person.name">{{ person.name || ("prayer.notAnnounced" | translate) }}</dd>
               </div>
@@ -107,9 +112,6 @@
         }
         <p class="links">
           <button type="button" class="live" (click)="liveSheet.isOpen.set(true)">{{ "header.live" | translate }}</button>
-          @if (isOfficial()) {
-            <a href="https://haramain.prh.gov.sa/ar/azan" target="_blank" rel="noopener">{{ "prayer.source" | translate }}</a>
-          }
         </p>
       </div>
     </div>

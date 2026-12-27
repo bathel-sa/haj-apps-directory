@@ -102,6 +102,8 @@ export class PrayerHeroComponent {
     const view: { key?: PrayerKey; dayNumber?: number } = this.headline();
     return view.key ? this.prayers.people(view.key, view.dayNumber ?? this.dayNumber(), this.lang()) : null;
   });
+  /** Photos not in assets/imams, so the name stands alone */
+  protected readonly missingPhotos = signal<string[]>([]);
   protected readonly isOfficial = computed(() => this.prayers.isOfficial(this.dayNumber()));
 
   protected readonly clock = computed(() => {
@@ -240,6 +242,10 @@ export class PrayerHeroComponent {
     this.section().nativeElement.style.setProperty('--ink', ink);
     slider.value = String(Math.round(this.shown));
     slider.setAttribute('aria-valuetext', this.formatTime(Math.round(this.shown) % 1440));
+  }
+
+  protected onMissingPhoto(photo: string): void {
+    this.missingPhotos.update((missing) => [...missing, photo]);
   }
 
   protected formatTime(minute: number): string {
