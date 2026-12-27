@@ -394,17 +394,6 @@ $ground: #0d0b09;
     font-weight: 400;
   }
 
-  .credit {
-    margin-top: 6px;
-    font-size: 12px;
-  }
-
-  .credit a {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .credit,
   .links {
     position: relative;
     z-index: 2; // above the slider's drag area

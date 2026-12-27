@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LiveSheetService } from '../live-sheet/live-sheet.component';
-import { MakkahPrayersService, PHOTO_CREDITS, duration, nameKey } from './makkah-prayers.service';
+import { MakkahPrayersService, duration, nameKey } from './makkah-prayers.service';
 import { PRAYER_KEYS, PrayerKey } from './prayer-times';
 import { skyScene } from './sky-scene';
 
@@ -102,7 +102,6 @@ export class PrayerHeroComponent {
     const view: { key?: PrayerKey; dayNumber?: number } = this.headline();
     return view.key ? this.prayers.people(view.key, view.dayNumber ?? this.dayNumber(), this.lang()) : null;
   });
-  protected readonly photoCredits = PHOTO_CREDITS;
   /** Photos not in assets/imams, so the name stands alone */
   protected readonly missingPhotos = signal<string[]>([]);
   protected readonly isOfficial = computed(() => this.prayers.isOfficial(this.dayNumber()));
