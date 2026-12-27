@@ -46,6 +46,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mushaf/mushaf.component').then(m => m.MushafComponent)
   },
   {
+    path: ':lang/hajj-umrah',
+    data: { title: 'Hajj and Umrah' },
+    loadComponent: () => import('./pages/hajj-umrah/hajj-umrah.component').then(m => m.HajjUmrahComponent)
+  },
+  {
     path: ':lang/contact-us',
     data: { title: 'Contact Us' },
     loadComponent: () => import('./pages/contact-us/contact-us.component').then(m => m.ContactUsComponent)

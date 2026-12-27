@@ -37,6 +37,14 @@
         >
           {{ "header.mushaf" | translate }}
         </a>
+        <a
+          nz-button
+          nzType="text"
+          [routerLink]="['/', currentLang, 'hajj-umrah']"
+          class="nav-link"
+        >
+          {{ "header.hajj" | translate }}
+        </a>
         <button nz-button nzType="text" class="nav-link" (click)="liveSheet.isOpen.set(true)">
           <span class="live-dot"></span>{{ "header.live" | translate }}
         </button>
@@ -379,6 +387,20 @@
               <lucide-icon name="book-open" [size]="20"></lucide-icon>
             </span>
             {{ "header.mushaf" | translate }}
+          </a>
+          <a
+            nz-button
+            nzType="text"
+            nzBlock
+            nzSize="large"
+            [routerLink]="['/', currentLang, 'hajj-umrah']"
+            (click)="toggleMobileMenu()"
+            class="mobile-nav-link"
+          >
+            <span class="mobile-nav-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m4 9 8-4 8 4v10H4zM4 12.5h16" /></svg>
+            </span>
+            {{ "header.hajj" | translate }}
           </a>
           <button
             nz-button
