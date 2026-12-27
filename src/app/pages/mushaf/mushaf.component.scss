@@ -118,6 +118,36 @@ aside {
   }
 }
 
+.saved {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f3e6c4;
+  text-align: start;
+
+  svg {
+    fill: currentColor;
+  }
+
+  b,
+  small {
+    display: block;
+    line-height: 1.4;
+  }
+
+  b {
+    font-size: 16px;
+  }
+
+  small {
+    font-size: 14px;
+  }
+}
+
 .tabs {
   display: flex;
   flex: none;
@@ -245,6 +275,7 @@ main {
 }
 
 .paper {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -261,6 +292,18 @@ main {
 
 .spread .paper:last-child {
   border-radius: 18px 0 0 18px;
+}
+
+// A ribbon on the page the reader saved
+.saved-page::before {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 34px;
+  background: #b98a2c;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  content: '';
 }
 
 .caption {
@@ -435,9 +478,9 @@ app-mushaf-page {
 
 .hint {
   position: fixed;
-  bottom: 40px;
+  bottom: 110px; // over the tools
   left: 50%;
-  z-index: 3;
+  z-index: 1; // under the index
   padding: 10px 20px;
   border-radius: 22px;
   background: rgba($ground, 0.86);
@@ -450,6 +493,7 @@ app-mushaf-page {
 
 // Nastaliq letters are taller
 
+.saved b:lang(ur),
 .list b:lang(ur) {
   line-height: 1.9;
 }
@@ -536,6 +580,11 @@ app-mushaf-page {
     gap: 0;
   }
 
+  .hint {
+    bottom: 190px;
+  }
+
+  .saved-page::before,
   .turn,
   .caption,
   .folio,
@@ -627,6 +676,10 @@ app-mushaf-page {
     .phone-head,
     .tools {
       display: none;
+    }
+
+    .hint {
+      bottom: 40px;
     }
 
     .paper {

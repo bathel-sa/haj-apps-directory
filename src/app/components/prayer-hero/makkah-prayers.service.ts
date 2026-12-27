@@ -18,6 +18,16 @@ export const nameKey = (key: PrayerKey, date: Date) =>
 /** 'أ.د. ماهر بن حمد المعيقلي' as assets/imams/ماهر بن حمد المعيقلي.jpg; the README there lists the names */
 const photo = (person: Person) => person && `assets/imams/${person.ar.replace(/^(أ\.د\.|د\.|الشيخ) /, '')}.jpg`;
 
+/** Photos whose licence asks for a visible credit, by file */
+export const PHOTO_CREDITS: Record<string, { author: string; source: string; license: string; licenseUrl: string }> = {
+  'assets/imams/فيصل بن جميل غزاوي.jpg': {
+    author: 'Lectures from Al-Masjid Al-Haram',
+    source: 'https://commons.wikimedia.org/wiki/File:Faisal_bin_Jameel_Ghazzawi_1,_Masjid_al-Haram.png',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+  },
+};
+
 /** The clock in Makkah, its prayer times, and the imams and muezzins of Al-Masjid Al-Haram. */
 @Injectable({ providedIn: 'root' })
 export class MakkahPrayersService {

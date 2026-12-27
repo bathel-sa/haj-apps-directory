@@ -36,3 +36,8 @@
 - سهيل بن عبدالمالك حافظ
 - عماد بن علي بقري
 - محمد بن علي العمري
+
+المصادر:
+
+- `فيصل بن جميل غزاوي.jpg`: [Faisal bin Jameel Ghazzawi 1, Masjid al-Haram.png](https://commons.wikimedia.org/wiki/File:Faisal_bin_Jameel_Ghazzawi_1,_Masjid_al-Haram.png)، من عمل Lectures from Al-Masjid Al-Haram، برخصة [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)، وقد قُصّت. تظهر نسبتها تحت الصورة من `PHOTO_CREDITS` في `makkah-prayers.service.ts`.
+- بقية الصور من [منصة حرمين](https://haramain.prh.gov.sa/ar/azan).
