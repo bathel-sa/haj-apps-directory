@@ -38,7 +38,8 @@ import {
 import { SeoService, SITE_NAMES } from "../../services/seo.service";
 import { RAMADAN_MODE } from "../../guards/ramadan-redirect.guard";
 import { OptimizedImageComponent } from "../../components/optimized-image/optimized-image.component";
-import { SafeHtmlPipe } from "../../pipes/safe-html.pipe";
+import { PrayerHeroComponent } from "../../components/prayer-hero/prayer-hero.component";
+import { LucideAngularModule } from "lucide-angular";
 import { NavbarScrollService } from "../../services/navbar-scroll.service";
 
 @Component({
@@ -58,13 +59,16 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
     NzAlertModule,
     TranslateModule,
     OptimizedImageComponent,
-    SafeHtmlPipe,
+    PrayerHeroComponent,
+    LucideAngularModule,
   ],
   templateUrl: "./app-list.component.html",
-  styleUrls: ["./app-list.component.scss"],
+  styleUrls: ["./app-list.component.scss", "./categories-bar.scss"],
 })
 export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild("searchSection") searchSectionRef!: ElementRef<HTMLElement>;
+  @ViewChild("nameFilter") private nameFilter?: ElementRef<HTMLInputElement>;
+  @ViewChild("categoryPicker") private categoryPicker?: ElementRef<HTMLElement>;
+  @ViewChild("categoryOptions") private categoryOptions?: ElementRef<HTMLElement>;
 
   apps: QuranApp[] = [];
   filteredApps: QuranApp[] = [];
@@ -82,11 +86,9 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   // Track if initial data load has completed (to avoid showing "no apps" before data arrives)
   initialLoadComplete = false;
   error: string | null = null;
-  isDragging = false;
-  startX = 0;
-  scrollLeft = 0;
-  sortAscending = true;
-  private categoriesContainer: HTMLElement | null = null;
+  sortBy: "featured" | "newest" | "name" = "featured";
+  isNameFilterOpen = false;
+  isCategoryMenuOpen = false;
   currentLang: "en" | "ar" | "ur" = "en";
   selectedCategory: string = "all";
   isDarkMode = false;
@@ -216,11 +218,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
               this.apps = apiApps.map((app) =>
                 this.apiService.formatAppForDisplay(app),
               );
-              if (this.selectedCategory === "all") {
-                this.filteredApps = this.apps;
-              } else {
-                this.filterByCategory(this.selectedCategory);
-              }
+              this.filterByCategory(this.selectedCategory);
               return of(params);
             }),
           );
@@ -233,16 +231,14 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
         if (isPlatformBrowser(this.platformId)) {
           if (this.isInitialLoad) {
             this.isInitialLoad = false;
-          } else {
+          } else if (!history.state?.keepScroll) {
             window.scrollTo({ top: 0, behavior: "auto" });
           }
-
-          // Scroll selected category into view (horizontally within categories section)
-          setTimeout(() => this.scrollSelectedCategoryIntoView(), 100);
         }
 
         // Update SEO data after apps and route parameters are set
         this.updateSeoData();
+        this.updateNavbarSearchState();
       });
 
     // Subscribe to apps from API service for reactive updates
@@ -288,6 +284,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener('document:click')
   onDocumentClick(): void {
     this.activeAiInfoId = null;
+    this.isCategoryMenuOpen = false;
   }
 
   @HostListener("window:scroll")
@@ -497,17 +494,66 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onCategoryChipClick(slug: string): void {
-    this.selectedCategory = slug;
-    if (slug === 'all') {
-      this.isSmartSearchActive = false;
-      this.filteredApps = this.apps;
-    } else {
-      this.filterByCategory(slug);
+    if (this.isCategoryMenuOpen) {
+      this.isCategoryMenuOpen = false;
+      this.categoryPicker?.nativeElement.focus({ preventScroll: true });
     }
-    const route = slug === 'all'
-      ? ['/', this.currentLang]
-      : ['/', this.currentLang, slug];
-    this.router.navigate(route);
+    const route = slug === "all" ? ["/", this.currentLang] : ["/", this.currentLang, slug];
+    this.router.navigate(route, { state: { keepScroll: true } });
+  }
+
+  toggleCategoryMenu(event: Event): void {
+    event.stopPropagation(); // the document click closes the menu
+    this.isCategoryMenuOpen = !this.isCategoryMenuOpen;
+    if (!this.isCategoryMenuOpen) return;
+    // After the list has stopped being visibility: hidden
+    setTimeout(() => {
+      const options = this.categoryOptions?.nativeElement;
+      options?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      options?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  @HostListener("document:keydown.escape")
+  onEscape(): void {
+    if (!this.isCategoryMenuOpen) return;
+    this.isCategoryMenuOpen = false;
+    this.categoryPicker?.nativeElement.focus({ preventScroll: true });
+  }
+
+  toggleNameFilter(): void {
+    this.isNameFilterOpen = !this.isNameFilterOpen;
+    this.isCategoryMenuOpen = false;
+    if (this.isNameFilterOpen) {
+      this.searchType = "traditional";
+      setTimeout(() => this.nameFilter?.nativeElement.focus());
+    }
+  }
+
+  /** Apps in a category that match the current search */
+  countFor(slug: string): number {
+    return this.apps.filter((app) => this.isInCategory(app, slug) && this.isAppInSearchResults(app)).length;
+  }
+
+  get totalKey(): string {
+    const count = this.filteredApps.length;
+    return `appList.count.${count === 0 ? "zero" : new Intl.PluralRules(this.currentLang).select(count)}`;
+  }
+
+  get sortedApps(): QuranApp[] {
+    // Smart search results arrive ordered by relevance
+    if (this.isSmartSearchActive) return this.filteredApps;
+    const name = (app: QuranApp) => (this.currentLang === "en" ? app.Name_En : app.Name_Ar) || "";
+    const compare = {
+      featured: (a: QuranApp, b: QuranApp) => Number(b.featured) - Number(a.featured),
+      newest: (a: QuranApp, b: QuranApp) => (b.created_at || "").localeCompare(a.created_at || ""),
+      name: (a: QuranApp, b: QuranApp) => name(a).localeCompare(name(b), this.currentLang),
+    }[this.sortBy];
+    return [...this.filteredApps].sort(compare);
+  }
+
+  private isInCategory(app: QuranApp, slug: string): boolean {
+    return slug === "all" || (app.categories || []).some((category) => category.toLowerCase() === slug);
   }
 
   filterByCategory(category: string) {
@@ -530,23 +576,9 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
    * This allows us to normalize Arabic text and be tolerant to hamza/diacritics.
    */
   private applyCategoryAndSearchFilters(): void {
-    const query = this.searchQuery.trim();
-    const hasQuery = !!query;
-
-    this.filteredApps = this.apps.filter((app) => {
-      // Category filter
-      const inCategory =
-        this.selectedCategory === "all"
-          ? true
-          : (app.categories || [])
-              .map((c) => c.toLowerCase())
-              .includes(this.selectedCategory);
-
-      if (!inCategory) return false;
-
-      // Search filter
-      return hasQuery ? this.isAppInSearchResults(app) : true;
-    });
+    this.filteredApps = this.apps.filter(
+      (app) => this.isInCategory(app, this.selectedCategory) && this.isAppInSearchResults(app),
+    );
   }
 
   /**
@@ -588,29 +620,6 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       descEn.includes(searchNorm) ||
       descAr.includes(searchNorm)
     );
-  }
-
-  startDragging(e: MouseEvent) {
-    this.isDragging = true;
-    this.categoriesContainer = (e.target as HTMLElement).closest(
-      ".categories-chips",
-    ) as HTMLElement;
-    if (this.categoriesContainer) {
-      this.startX = e.pageX - this.categoriesContainer.scrollLeft;
-      this.scrollLeft = this.categoriesContainer.scrollLeft;
-    }
-  }
-
-  stopDragging() {
-    this.isDragging = false;
-  }
-
-  onDrag(e: MouseEvent) {
-    if (!this.isDragging || !this.categoriesContainer) return;
-    e.preventDefault();
-    const x = e.pageX;
-    const walk = x - this.startX;
-    this.categoriesContainer.scrollLeft = this.scrollLeft - walk;
   }
 
   private updateSeoData() {
@@ -883,25 +892,6 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
       <path fill="#A0533B" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
     </svg>`;
-  }
-
-  /**
-   * Scroll the selected category into view
-   */
-  private scrollSelectedCategoryIntoView(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-
-    // Find the selected category element
-    const selectedElement = document.querySelector(".category-item.selected");
-
-    if (selectedElement) {
-      // Scroll into view with smooth behavior
-      selectedElement.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
   }
 
   /**
