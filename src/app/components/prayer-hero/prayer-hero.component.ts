@@ -12,14 +12,19 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { DAY_MS, PRAYER_KEYS, PrayerKey, makkahNow, prayerDay } from './prayer-times';
+import { DAY_MS, PRAYER_KEYS, PrayerDay, PrayerKey, makkahNow, prayerDay } from './prayer-times';
 import { skyScene } from './sky-scene';
 
 type Lang = 'ar' | 'en' | 'ur';
+type Person = { ar: string; en: string } | null;
+/** What /makkah-roster answers (functions/makkah-roster.ts), by date */
+type Roster = Record<string, Partial<Record<PrayerKey, { minute: number; imam: Person; muezzin: Person }>>>;
 
 const LOCALES: Record<Lang, string> = { ar: 'ar-SA', en: 'en-GB', ur: 'ur-PK' };
 const JUST_CALLED_MINUTES = 10;
 const HORIZON_FROM_ARC_BOTTOM = 62;
+// Official times are within a minute or two of ours; a bigger gap is a typing mistake at the source
+const MAX_OFFICIAL_GAP_MINUTES = 10;
 const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
 const duration = (seconds: number) => [seconds / 3600, (seconds / 60) % 60, seconds % 60].map(pad).join(':');
 
@@ -43,6 +48,7 @@ export class PrayerHeroComponent {
   private readonly explored = signal<number | null>(null);
   private readonly picked = signal<PrayerKey | null>(null);
   private readonly now = signal(makkahNow());
+  private readonly roster = signal<Roster>({});
 
   private readonly section = viewChild.required<ElementRef<HTMLElement>>('section');
   private readonly scene = viewChild.required<ElementRef<SVGElement>>('scene');
@@ -64,9 +70,9 @@ export class PrayerHeroComponent {
 
   private readonly today = computed(() => Math.floor(this.now() / DAY_MS));
   private readonly minute = computed(() => (this.now() % DAY_MS) / 6e4);
-  protected readonly day = computed(() => prayerDay(this.today() + this.offset()));
+  protected readonly day = computed(() => this.dayAt(this.today() + this.offset()));
   private readonly nextToday = computed(() => {
-    const times = prayerDay(this.today());
+    const times = this.dayAt(this.today());
     return PRAYER_KEYS.find((key) => key !== 'sunrise' && times[key] > this.minute()) ?? null;
   });
   protected readonly isExploring = computed(() => this.explored() !== null || this.offset() !== 0);
@@ -74,8 +80,10 @@ export class PrayerHeroComponent {
   /** Countdown to the next prayer, whatever day is being explored. */
   protected readonly countdown = computed(() => {
     const next = this.nextToday();
-    const at = next ? prayerDay(this.today())[next] : prayerDay(this.today() + 1).fajr + 1440;
+    const at = next ? this.dayAt(this.today())[next] : this.dayAt(this.today() + 1).fajr + 1440;
     return {
+      key: next ?? ('fajr' as const),
+      dayNumber: this.today() + (next ? 0 : 1),
       name: this.nameKey(next ?? 'fajr', prayerDay(this.today()).date),
       left: duration(Math.max(0, Math.ceil((at - this.minute()) * 60))),
       at: at % 1440,
@@ -89,7 +97,7 @@ export class PrayerHeroComponent {
       const exact = PRAYER_KEYS.find((key) => day[key] === minute);
       const last = PRAYER_KEYS.filter((key) => day[key] <= minute).length - 1;
       return exact
-        ? { kind: exact === 'sunrise' ? 'sunrise' : 'adhan', name: this.nameKey(exact, day.date), minute }
+        ? { kind: exact === 'sunrise' ? 'sunrise' : 'adhan', key: exact, name: this.nameKey(exact, day.date), minute }
         : {
             kind: 'between',
             from: this.nameKey(PRAYER_KEYS[(last + 6) % 6], day.date),
@@ -102,9 +110,22 @@ export class PrayerHeroComponent {
       (key) => key !== 'sunrise' && minute >= day[key] && minute < day[key] + JUST_CALLED_MINUTES,
     );
     return called
-      ? { kind: 'called', name: this.nameKey(called, day.date), count: duration((minute - day[called]) * 60) }
-      : { kind: 'next', name: this.countdown().name, count: this.countdown().left, minute: this.countdown().at };
+      ? { kind: 'called', key: called, name: this.nameKey(called, day.date), count: duration((minute - day[called]) * 60) }
+      : { ...this.countdown(), kind: 'next', count: this.countdown().left, minute: this.countdown().at };
   });
+
+  /** Imam and muezzin of the prayer in the headline, or null when the roster does not cover it */
+  protected readonly people = computed(() => {
+    const view: { key?: PrayerKey; dayNumber?: number } = this.headline();
+    const prayer = view.key && this.rosterOf(view.dayNumber ?? this.today() + this.offset())?.[view.key];
+    if (!prayer) return null;
+    const name = (person: Person) => person && person[this.lang() === 'en' ? 'en' : 'ar'];
+    return [
+      { role: 'prayer.imam', name: name(prayer.imam) },
+      { role: 'prayer.muezzin', name: name(prayer.muezzin) },
+    ];
+  });
+  protected readonly isOfficial = computed(() => !!this.rosterOf(this.today() + this.offset()));
 
   protected readonly clock = computed(() => {
     const [time] = this.clockParts(Math.floor(this.minute()));
@@ -164,6 +185,14 @@ export class PrayerHeroComponent {
           cancelAnimationFrame(this.openFrame);
         });
         this.travelTo(null, 2200);
+        // Without the roster the hero keeps its own calculated times, and shows no names
+        fetch('/makkah-roster')
+          .then((response) => (response.ok ? response.json() : {}))
+          .then((roster: Roster) => {
+            this.roster.set(roster);
+            this.draw();
+          })
+          .catch(() => {});
       });
     });
   }
@@ -251,6 +280,21 @@ export class PrayerHeroComponent {
   /** 12-hour time, and the translation key of its am/pm mark */
   private clockParts(minute: number): [time: string, period: string] {
     return [`${Math.floor(minute / 60) % 12 || 12}:${pad(minute % 60)}`, minute < 720 ? 'prayer.am' : 'prayer.pm'];
+  }
+
+  private rosterOf(dayNumber: number): Roster[string] | undefined {
+    return this.roster()[new Date(dayNumber * DAY_MS).toISOString().slice(0, 10)];
+  }
+
+  /** Calculated times, replaced by the official ones where the roster has them */
+  private dayAt(dayNumber: number): PrayerDay {
+    const day = { ...prayerDay(dayNumber) };
+    const official = this.rosterOf(dayNumber);
+    for (const key of PRAYER_KEYS) {
+      const minute = official?.[key]?.minute;
+      if (minute !== undefined && Math.abs(minute - day[key]) <= MAX_OFFICIAL_GAP_MINUTES) day[key] = minute;
+    }
+    return day;
   }
 
   private nameKey(key: PrayerKey, date: Date): string {

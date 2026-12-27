@@ -111,8 +111,8 @@ function haram(x: number, y: number, s: number, dark: boolean, floodlit: boolean
 export function skyScene(o: SceneOptions): { svg: string; ink: string } {
   const { day, minute, width: W, horizon, expanded: e, rtl } = o;
   const small = W < SMALL_WIDTH;
-  const closedRise = small ? 88 : 120;
-  const openRise = small ? 170 : 390;
+  const closedRise = 120;
+  const openRise = small ? 80 : 390;
   const rise = closedRise + (openRise - closedRise) * e;
   const drop = small ? 40 : 46;
 
@@ -121,7 +121,7 @@ export function skyScene(o: SceneOptions): { svg: string; ink: string } {
     const altitude = sunAltitude(day, m);
     return altitude > 0
       ? horizon - (altitude / 78) * rise
-      : horizon + drop * (1 - Math.exp(altitude / ((drop * 78) / openRise)));
+      : horizon + drop * (1 - Math.exp(altitude / ((drop * 78) / (small ? 170 : openRise))));
   };
   const path = (from: number, to: number) => {
     let d = '';
@@ -165,7 +165,7 @@ export function skyScene(o: SceneOptions): { svg: string; ink: string } {
 
   const haramX = x(day.dhuhr);
   const daylight = Math.abs(x(day.maghrib) - x(day.sunrise));
-  const scale = Math.min(1, (daylight * 0.62) / 292) * (small ? 0.7 + 0.3 * e : 0.46 + 0.54 * e);
+  const scale = Math.min(1, (daylight * 0.62) / 292) * (small ? 1 - 0.3 * e : 0.46 + 0.54 * e);
   const floodlit = altitude < -2;
 
   const svg =
