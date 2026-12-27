@@ -397,17 +397,7 @@ $ground: #0d0b09;
   .links {
     position: relative;
     z-index: 2; // above the slider's drag area
-    display: inline-flex;
-    align-items: center;
-    gap: 16px;
     margin-top: 8px;
-  }
-
-  a {
-    padding: 12px 0;
-    font-size: 14px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   // Keeps the page still while names come and go
