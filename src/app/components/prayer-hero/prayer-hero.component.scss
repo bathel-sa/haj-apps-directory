@@ -270,6 +270,28 @@ $ground: #0d0b09;
   }
 }
 
+.prayer-hero .live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: $ground;
+  box-shadow: 0 0 0 1px rgba($gold, 0.5);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+
+  &::before {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e0452f;
+    content: '';
+  }
+}
+
 // Nastaliq letters are taller; same box height, so nothing moves
 .headline .name:lang(ur) {
   font-size: 46px;
@@ -347,11 +369,17 @@ $ground: #0d0b09;
     font-weight: 400;
   }
 
-  a {
+  .links {
     position: relative;
     z-index: 2; // above the slider's drag area
-    display: inline-block;
-    padding: 6px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  a {
+    padding: 12px 0;
     font-size: 14px;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -359,7 +387,7 @@ $ground: #0d0b09;
 
   // Keeps the page still while names come and go
   @media (max-width: 820px) {
-    min-height: 94px;
+    min-height: 114px;
     margin-top: 4px;
     text-align: center;
 
