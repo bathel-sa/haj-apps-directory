@@ -1,0 +1,31 @@
+<button
+  type="button"
+  class="haram-map-button"
+  [title]="'haramMap.title' | translate"
+  [attr.aria-label]="'haramMap.title' | translate"
+  (click)="open()"
+>
+  <lucide-icon name="map-pinned" [size]="26"></lucide-icon>
+</button>
+
+<dialog
+  #dialog
+  class="haram-map-dialog"
+  aria-labelledby="haram-map-title"
+  (click)="closeOnBackdrop($event)"
+>
+  <div class="haram-map-panel">
+    <header class="haram-map-header">
+      <h2 id="haram-map-title">{{ "haramMap.title" | translate }}</h2>
+      <button
+        type="button"
+        class="haram-map-close"
+        [attr.aria-label]="'haramMap.close' | translate"
+        (click)="dialog.close()"
+      >
+        <lucide-icon name="x" [size]="22"></lucide-icon>
+      </button>
+    </header>
+    <div #mapEl class="haram-map-canvas" dir="ltr"></div>
+  </div>
+</dialog>

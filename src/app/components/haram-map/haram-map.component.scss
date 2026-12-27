@@ -1,0 +1,87 @@
+.haram-map-button {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 800; // below the mobile menu (900) and the header (1000)
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: #000;
+  color: #dfc27d !important; // themes.scss forces `color: inherit` on every element
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+
+  &:hover {
+    background: #1f1f1f;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #dfc27d;
+    outline-offset: 3px;
+  }
+}
+
+.haram-map-dialog {
+  width: min(960px, 94vw);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: #212529;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+}
+
+.haram-map-panel {
+  display: flex;
+  flex-direction: column;
+  height: min(680px, 84dvh);
+}
+
+.haram-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: inherit;
+  }
+}
+
+.haram-map-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+.haram-map-canvas {
+  flex: 1;
+
+  // themes.scss animates transform on every element, which makes panning lag
+  &,
+  * {
+    transition: none;
+  }
+}
