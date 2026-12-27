@@ -622,6 +622,7 @@
           align-items: center;
           gap: 16px;
           padding: 16px 20px;
+          height: auto;
           border: none;
           border-radius: 14px;
           margin: 0 0 8px 0;
@@ -1642,5 +1643,18 @@ button.language-toggle {
   span.lang-label {
     align-self: center;
     line-height: 1;
+  }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: #c8321f;
+
+  .mobile-nav-icon & {
+    margin: 0 5px;
   }
 }

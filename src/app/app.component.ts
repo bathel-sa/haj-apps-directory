@@ -1,5 +1,5 @@
 import { SITE_NAMES } from "./services/seo.service";
-import { AfterViewInit, Component, HostListener, Inject, OnInit, OnDestroy, PLATFORM_ID } from "@angular/core";
+import { AfterViewInit, Component, HostListener, Inject, OnInit, OnDestroy, PLATFORM_ID, inject } from "@angular/core";
 import { isPlatformBrowser, CommonModule } from "@angular/common";
 import { RouterOutlet, RouterLink, ActivatedRoute, Router, ActivatedRouteSnapshot, NavigationEnd } from "@angular/router";
 import { FormsModule } from "@angular/forms";
@@ -24,6 +24,7 @@ import { filter, Subject, takeUntil } from "rxjs";
 import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, Search } from 'lucide-angular';
 import { SafeHtmlPipe } from "./pipes/safe-html.pipe";
 import { HaramMapComponent } from "./components/haram-map/haram-map.component";
+import { LiveSheetComponent, LiveSheetService } from "./components/live-sheet/live-sheet.component";
 
 
 // Icons globally registered in main.ts
@@ -48,9 +49,11 @@ import { HaramMapComponent } from "./components/haram-map/haram-map.component";
     LucideAngularModule,
     SafeHtmlPipe,
     HaramMapComponent,
+    LiveSheetComponent,
   ],
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
+  protected readonly liveSheet = inject(LiveSheetService);
   public isRtl: boolean;
   public isMobileMenuVisible = false;
   public currentLang: 'en' | 'ar' | 'ur' = 'en';

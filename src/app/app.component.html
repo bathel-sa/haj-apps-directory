@@ -32,6 +32,17 @@
         <a
           nz-button
           nzType="text"
+          [routerLink]="['/', currentLang, 'mushaf']"
+          class="nav-link"
+        >
+          {{ "header.mushaf" | translate }}
+        </a>
+        <button nz-button nzType="text" class="nav-link" (click)="liveSheet.isOpen.set(true)">
+          <span class="live-dot"></span>{{ "header.live" | translate }}
+        </button>
+        <a
+          nz-button
+          nzType="text"
           [routerLink]="['/', currentLang, 'about-us']"
           class="nav-link"
         >
@@ -360,6 +371,31 @@
             nzType="text"
             nzBlock
             nzSize="large"
+            [routerLink]="['/', currentLang, 'mushaf']"
+            (click)="toggleMobileMenu()"
+            class="mobile-nav-link"
+          >
+            <span class="mobile-nav-icon">
+              <lucide-icon name="book-open" [size]="20"></lucide-icon>
+            </span>
+            {{ "header.mushaf" | translate }}
+          </a>
+          <button
+            nz-button
+            nzType="text"
+            nzBlock
+            nzSize="large"
+            (click)="toggleMobileMenu(); liveSheet.isOpen.set(true)"
+            class="mobile-nav-link"
+          >
+            <span class="mobile-nav-icon"><span class="live-dot"></span></span>
+            {{ "header.live" | translate }}
+          </button>
+          <a
+            nz-button
+            nzType="text"
+            nzBlock
+            nzSize="large"
             [routerLink]="['/', currentLang, 'about-us']"
             (click)="toggleMobileMenu()"
             class="mobile-nav-link"
@@ -465,5 +501,8 @@
   </nz-footer>
   @if (!hideChrome) {
     <app-haram-map></app-haram-map>
+  }
+  @if (liveSheet.isOpen()) {
+    <app-live-sheet [lang]="currentLang"></app-live-sheet>
   }
 </nz-layout>
