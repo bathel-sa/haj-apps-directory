@@ -616,3 +616,7 @@ html, body {
   }
 }
 
+// The audio player of the Hajj page stays over the bottom of the window
+body:has(app-hajj-umrah .player) {
+  padding-bottom: 120px;
+}
