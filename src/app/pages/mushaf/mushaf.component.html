@@ -12,7 +12,7 @@
     type="button"
     (click)="toggleBookmark()"
     [attr.aria-label]="'mushaf.bookmark' | translate"
-    [attr.aria-pressed]="bookmark() === page()"
+    [attr.aria-pressed]="isSaved()"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>
   </button>
@@ -36,6 +36,21 @@
       (input)="query.set(search.value)"
     />
   </label>
+
+  @if (bookmark(); as saved) {
+    <button type="button" class="saved" [attr.aria-pressed]="isSaved()" (click)="openFrom(saved)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>
+      <span>
+        <b>{{ "mushaf.saved" | translate }}</b>
+        <small>
+          @if (placeOf(saved); as at) {
+            {{ "mushaf.surah" | translate: { name: at.surah } }} ·
+          }
+          {{ "mushaf.page" | translate: { number: saved } }}
+        </small>
+      </span>
+    </button>
+  }
 
   @if (!query().trim()) {
     <div class="tabs">
@@ -73,12 +88,6 @@
         </button>
       }
     } @else {
-      @if (bookmark(); as saved) {
-        <button type="button" (click)="openFrom(saved)">
-          <span><b>{{ "mushaf.saved" | translate }}</b></span>
-          <small>{{ "mushaf.page" | translate: { number: saved } }}</small>
-        </button>
-      }
       @for (place of hajj(); track place.id) {
         <button type="button" [attr.aria-pressed]="marked() === place.target" (click)="openFrom(place.page, place.target)">
           <span>
@@ -110,7 +119,7 @@
       (pointercancel)="swipeCancel()"
     >
       @for (number of pages(); track $index) {
-        <section class="paper">
+        <section class="paper" [class.saved-page]="number === bookmark()">
           @let at = placeOf(number);
           <p class="caption">
             @if (at) {
@@ -187,19 +196,24 @@
       <button type="button" class="phone-only" (click)="isIndexOpen.set(true)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>{{ "mushaf.index" | translate }}
       </button>
+      @if (bookmark(); as saved) {
+        <button type="button" class="phone-only" [attr.aria-pressed]="isSaved()" (click)="openFrom(saved)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>{{ "mushaf.toSaved" | translate }}
+        </button>
+      }
       <button type="button" (click)="toggleTajweed()" [attr.aria-pressed]="hasTajweed()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 3-1L19 7l-2-2L6 16zM14 8l2 2" /></svg>{{ "mushaf.tajweed" | translate }}
       </button>
       <button type="button" (click)="zoom()" [attr.aria-pressed]="step() > 0">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4M8 11h6M11 8v6" /></svg>{{ "mushaf.zoom" | translate }}
       </button>
-      <button type="button" class="desk-only" (click)="toggleBookmark()" [attr.aria-pressed]="bookmark() === page()">
+      <button type="button" class="desk-only" (click)="toggleBookmark()" [attr.aria-pressed]="isSaved()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>{{ "mushaf.bookmark" | translate }}
       </button>
     </div>
   </div>
 </main>
 
-@if (showsHint()) {
-  <p class="hint" role="status">{{ "mushaf.focusHint" | translate }}</p>
+@if (hint(); as key) {
+  <p class="hint" role="status">{{ "mushaf." + key | translate: { number: page() } }}</p>
 }

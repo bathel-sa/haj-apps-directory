@@ -88,7 +88,8 @@ export class MushafComponent {
   protected readonly hasTajweed = signal(false);
   /** Phones: nothing on screen but the page */
   protected readonly isFocused = signal(false);
-  protected readonly showsHint = signal(false);
+  /** A short message that goes away by itself: a key under mushaf in the translations */
+  protected readonly hint = signal<'focusHint' | 'savedHint' | 'removedHint' | null>(null);
   protected readonly isIndexOpen = signal(false);
   protected readonly tab = signal<'hajj' | 'surahs' | 'juz'>('hajj');
   protected readonly query = signal('');
@@ -108,6 +109,8 @@ export class MushafComponent {
     const right = page % 2 ? page : page - 1;
     return [right, right + 1];
   });
+
+  protected readonly isSaved = computed(() => this.pages().includes(this.bookmark()!));
 
   protected readonly surahs = computed(() => {
     const atlas = this.atlas();
@@ -236,9 +239,13 @@ export class MushafComponent {
 
   private setFocus(isFocused: boolean): void {
     this.isFocused.set(isFocused);
+    this.showHint(isFocused ? 'focusHint' : null);
+  }
+
+  private showHint(hint: ReturnType<typeof this.hint>): void {
     clearTimeout(this.hintTimer);
-    this.showsHint.set(isFocused);
-    if (isFocused) this.hintTimer = window.setTimeout(() => this.showsHint.set(false), 1800);
+    this.hint.set(hint);
+    if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), hint === 'focusHint' ? 1800 : 4000);
   }
 
   protected openFrom(page: number | null, target: string | null = null): void {
@@ -280,8 +287,9 @@ export class MushafComponent {
   }
 
   protected toggleBookmark(): void {
-    const page = this.bookmark() === this.page() ? null : this.page();
+    const page = this.isSaved() ? null : this.page();
     this.bookmark.set(page);
+    this.showHint(page ? 'savedHint' : 'removedHint');
     try {
       if (page) localStorage.setItem(BOOKMARK_KEY, String(page));
       else localStorage.removeItem(BOOKMARK_KEY);
