@@ -222,6 +222,12 @@ footer {
   }
 }
 
+// Nastaliq letters are taller
+.titles h2:lang(ur),
+.person b:lang(ur) {
+  line-height: 1.9;
+}
+
 @media (prefers-reduced-motion: reduce) {
   dialog,
   dialog.closing {
