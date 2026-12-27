@@ -109,16 +109,6 @@
               </div>
             }
           </dl>
-          @for (person of people; track person.role) {
-            @if (person.photo && !missingPhotos().includes(person.photo) && photoCredits[person.photo]; as credit) {
-              <p class="credit">
-                {{ "prayer.photo" | translate }}:
-                <a [href]="credit.source" target="_blank" rel="noopener"><bdi>{{ credit.author }}</bdi></a> ·
-                <a [href]="credit.licenseUrl" target="_blank" rel="noopener license"><bdi>{{ credit.license }}</bdi></a> ·
-                {{ "prayer.cropped" | translate }}
-              </p>
-            }
-          }
         }
         <p class="links">
           <button type="button" class="live" (click)="liveSheet.isOpen.set(true)">{{ "header.live" | translate }}</button>
