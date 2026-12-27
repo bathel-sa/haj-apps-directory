@@ -1,0 +1,126 @@
+<section class="prayer-hero" #section [class.open]="isOpen()">
+  <svg class="scene" #scene aria-hidden="true"></svg>
+
+  <div class="views">
+    <div class="search-view" [inert]="isOpen()">
+      <button
+        type="button"
+        class="pill"
+        #pill
+        [attr.aria-label]="'prayer.open' | translate"
+        [attr.aria-expanded]="isOpen()"
+        aria-controls="prayer-panel"
+        (click)="open()"
+      >
+        <span>{{ "prayer.left" | translate: { name: countdown().name | translate } }}</span>
+        <span class="count">
+          @for (char of countdown().left.split(""); track $index) {
+            <i [class.colon]="char === ':'">{{ char }}</i>
+          }
+        </span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </button>
+      <ng-content></ng-content>
+    </div>
+
+    <div class="panel" id="prayer-panel" role="region" aria-labelledby="prayer-title" [inert]="!isOpen()">
+      <header class="panel-head">
+        <h2 id="prayer-title">{{ "prayer.title" | translate }}</h2>
+        <div class="day">
+          <button type="button" [attr.aria-label]="'prayer.previousDay' | translate" (click)="moveDay(-1)">
+            <svg class="previous" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m14 5-6 6 6 6" />
+            </svg>
+          </button>
+          <p aria-live="polite">
+            <b>{{ dates().hijri }}</b>
+            <span>
+              @if (dates().relative) {
+                {{ "prayer." + dates().relative | translate }} ·
+              }
+              {{ dates().gregorian }}
+            </span>
+          </p>
+          <button type="button" [attr.aria-label]="'prayer.nextDay' | translate" (click)="moveDay(1)">
+            <svg class="next-day" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m8 5 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="close" #closeButton [attr.aria-label]="'prayer.close' | translate" (click)="close()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="m4 4 12 12M16 4 4 16" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="headline">
+        @let view = headline();
+        @if (view.kind === "between") {
+          <p>{{ "prayer.between" | translate: { from: view.from! | translate, to: view.to! | translate } }}</p>
+          <strong class="name">{{ formatTime(view.minute!) }}</strong>
+        } @else {
+          <p>{{ "prayer.kind." + view.kind | translate }}</p>
+          <strong class="name">{{ view.name! | translate }}</strong>
+          @if (view.count) {
+            <span class="count">
+              @for (char of view.count.split(""); track $index) {
+                <i [class.colon]="char === ':'">{{ char }}</i>
+              }
+            </span>
+            <p>
+              {{ (view.kind === "called" ? "prayer.since" : "prayer.leftAt") | translate: { time: formatTime(view.minute ?? 0) } }}
+            </p>
+          } @else {
+            <span class="time">{{ formatTime(view.minute!) }}</span>
+          }
+        }
+        @if (isExploring()) {
+          <button type="button" class="back" (click)="backToNow()">{{ "prayer.backToNow" | translate }}</button>
+        }
+      </div>
+
+      <div class="clock">
+        <p>{{ "prayer.clock" | translate }}</p>
+        <span class="count">
+          @for (char of clock().split(""); track $index) {
+            <i [class.colon]="char === ':'">{{ char }}</i>
+          }
+        </span>
+        <p class="method">{{ "prayer.method" | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="arc" #arc>
+    <input
+      #slider
+      type="range"
+      min="0"
+      max="1439"
+      step="1"
+      [attr.aria-label]="'prayer.slider' | translate"
+      (input)="onSlide($event)"
+      (keydown)="onSliderKey()"
+      (focus)="draw()"
+      (blur)="draw()"
+    />
+  </div>
+
+  <div class="tabs">
+    @for (tab of tabs(); track tab.key) {
+      <button
+        type="button"
+        [class.next]="tab.isNext"
+        [class.past]="tab.isPast"
+        [attr.aria-pressed]="tab.isPicked"
+        (click)="pick(tab.key)"
+      >
+        <span>{{ tab.name | translate }}</span>
+        <b>{{ tab.time }} <small>{{ tab.period | translate }}</small></b>
+      </button>
+    }
+  </div>
+</section>
