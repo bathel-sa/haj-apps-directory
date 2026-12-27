@@ -15,6 +15,9 @@ export const duration = (seconds: number) => [seconds / 3600, (seconds / 60) % 6
 export const nameKey = (key: PrayerKey, date: Date) =>
   `prayer.names.${key === 'dhuhr' && date.getUTCDay() === 5 ? 'jumuah' : key}`;
 
+/** 'أ.د. ماهر بن حمد المعيقلي' as assets/imams/ماهر بن حمد المعيقلي.jpg; the README there lists the names */
+const photo = (person: Person) => person && `assets/imams/${person.ar.replace(/^(أ\.د\.|د\.|الشيخ) /, '')}.jpg`;
+
 /** The clock in Makkah, its prayer times, and the imams and muezzins of Al-Masjid Al-Haram. */
 @Injectable({ providedIn: 'root' })
 export class MakkahPrayersService {
@@ -60,13 +63,13 @@ export class MakkahPrayersService {
   }
 
   /** Imam and muezzin of a prayer, or null when the roster does not cover it */
-  people(key: PrayerKey, dayNumber: number, lang: string): { role: string; name: string | null }[] | null {
+  people(key: PrayerKey, dayNumber: number, lang: string): { role: string; name: string | null; photo: string | null }[] | null {
     const prayer = this.rosterOf(dayNumber)?.[key];
     if (!prayer) return null;
     const name = (person: Person) => person && person[lang === 'en' ? 'en' : 'ar'];
     return [
-      { role: 'prayer.imam', name: name(prayer.imam) },
-      { role: 'prayer.muezzin', name: name(prayer.muezzin) },
+      { role: 'prayer.imam', name: name(prayer.imam), photo: photo(prayer.imam) },
+      { role: 'prayer.muezzin', name: name(prayer.muezzin), photo: photo(prayer.muezzin) },
     ];
   }
 

@@ -353,6 +353,31 @@ $ground: #0d0b09;
     margin: 0;
   }
 
+  dl > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 14px;
+    align-content: center;
+  }
+
+  img {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    border: 3px solid $gold;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px $ground;
+  }
+
+  dt,
+  dd {
+    grid-column: 1;
+  }
+
+  dt {
+    align-self: end;
+  }
+
   dt {
     font-size: 14px;
     font-weight: 400;
@@ -398,6 +423,29 @@ $ground: #0d0b09;
     dd {
       font-size: 14px;
       text-wrap: balance;
+    }
+
+    dl > div {
+      column-gap: 8px;
+    }
+
+    dl > div:has(img) {
+      text-align: start;
+    }
+
+    img {
+      grid-column: 1;
+      width: 52px;
+      height: 52px;
+    }
+
+    img ~ dt,
+    img ~ dd {
+      grid-column: 2;
+    }
+
+    dl > div:has(img) {
+      grid-template-columns: auto 1fr;
     }
   }
 }

@@ -99,6 +99,11 @@
           <dl>
             @for (person of people; track person.role) {
               <div>
+                @if (person.photo; as photo) {
+                  @if (!missingPhotos().includes(photo)) {
+                    <img [src]="photo" alt="" width="72" height="72" (error)="onMissingPhoto(photo)" />
+                  }
+                }
                 <dt>{{ person.role | translate }}</dt>
                 <dd [class.unknown]="!person.name">{{ person.name || ("prayer.notAnnounced" | translate) }}</dd>
               </div>
