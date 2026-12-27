@@ -80,6 +80,8 @@
     "method": "Calculated by the Umm al-Qura method",
     "imam": "Imam",
     "muezzin": "Muezzin",
+    "photo": "Photo",
+    "cropped": "cropped",
     "notAnnounced": "Not announced yet",
     "backToNow": "Back to now",
     "previousDay": "Previous day",
