@@ -270,6 +270,21 @@ $ground: #0d0b09;
   }
 }
 
+// Nastaliq letters are taller; same box height, so nothing moves
+.headline .name:lang(ur) {
+  font-size: 46px;
+  line-height: 1.7;
+
+  @media (max-width: 820px) {
+    font-size: 30px;
+  }
+}
+
+.people dd:lang(ur) {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
 .prayer-hero .back {
   position: relative;
   z-index: 2; // above the slider's drag area
