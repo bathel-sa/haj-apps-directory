@@ -88,6 +88,9 @@
       <a [routerLink]="['/', currentLang, 'mushaf']">
         <lucide-icon name="book-open" [size]="24"></lucide-icon>{{ "header.mushaf" | translate }}
       </a>
+      <a [routerLink]="['/', currentLang, 'hajj-umrah']">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m4 9 8-4 8 4v10H4zM4 12.5h16" /></svg>{{ "header.hajj" | translate }}
+      </a>
       <button type="button" (click)="liveSheet.isOpen.set(true)">
         <span class="dot"></span>{{ "header.live" | translate }}
       </button>
