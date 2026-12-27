@@ -1,0 +1,428 @@
+$gold: #dfc27d;
+$gold-text: #f3dda6;
+$ground: #0d0b09;
+
+:host {
+  display: block;
+}
+
+.prayer-hero {
+  --ink: #fff8e6;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip; // the slider overhangs the edges, and `hidden` would let the browser scroll to it
+  margin: 10px 10px 0;
+  padding-top: 100px; // the page header floats over the sky
+  border-radius: 22px;
+  background: $ground;
+  color: var(--ink) !important; // themes.scss forces `color: inherit` on every element
+  transition: color 0.2s;
+
+  button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid $gold;
+    outline-offset: 2px;
+  }
+
+  p,
+  h2 {
+    margin: 0;
+  }
+
+  @media (max-width: 820px) {
+    border-radius: 16px;
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+// The search and the prayer panel share one place, so opening moves nothing on the page
+.views {
+  display: grid;
+  min-height: 326px;
+  padding: 26px 46px 0;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+      opacity 0.4s,
+      transform 0.5s,
+      visibility 0.4s;
+  }
+
+  @media (max-width: 820px) {
+    min-height: 0;
+    padding: 18px 16px 0;
+  }
+}
+
+.search-view {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 800px;
+  text-align: center;
+
+  .open & {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.prayer-hero .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  margin-bottom: 16px;
+  padding: 0 20px;
+  border-radius: 23px;
+  background: $ground;
+  box-shadow: 0 0 0 1px rgba($gold, 0.5);
+  color: $gold-text;
+  font-size: 16px;
+  font-weight: 500;
+
+  &:hover {
+    background: #2a2215;
+  }
+
+  .count {
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+
+.count {
+  display: inline-flex;
+  direction: ltr;
+  line-height: 1.2;
+
+  // Expo Arabic has no tabular figures
+  i {
+    width: 0.62em;
+    font-style: normal;
+    text-align: center;
+  }
+
+  .colon {
+    width: 0.34em;
+  }
+}
+
+.panel {
+  display: grid;
+  grid-template: 'head head' auto 'headline clock' 1fr / 1fr auto;
+
+  .prayer-hero:not(.open) & {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  @media (max-width: 820px) {
+    grid-template: 'head' auto 'headline' auto / minmax(0, 1fr);
+  }
+}
+
+.panel-head {
+  grid-area: head;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h2 {
+    margin-inline-end: auto;
+    color: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 820px) {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+
+    h2 {
+      flex: 1;
+      font-size: 19px;
+    }
+  }
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  p {
+    width: 230px;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  b {
+    display: block;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 14px;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+
+    &:hover {
+      background: color-mix(in srgb, var(--ink) 14%, transparent);
+    }
+  }
+
+  :host-context([dir='rtl']) & svg {
+    transform: scaleX(-1);
+  }
+
+  @media (max-width: 820px) {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.prayer-hero .close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $ground;
+  box-shadow: 0 0 0 1px rgba($gold, 0.5);
+  color: $gold-text;
+}
+
+.headline {
+  grid-area: headline;
+  min-height: 212px;
+  margin-top: 22px;
+
+  p {
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .name {
+    display: block;
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .count,
+  .time {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .time {
+    display: block;
+  }
+
+  @media (max-width: 820px) {
+    min-height: 190px;
+    margin-top: 8px;
+    text-align: center;
+
+    p {
+      font-size: 16px;
+    }
+
+    .name {
+      font-size: 52px;
+    }
+  }
+}
+
+.prayer-hero .back {
+  position: relative;
+  z-index: 2; // above the slider's drag area
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: $ground;
+  box-shadow: 0 0 0 1px rgba($gold, 0.5);
+  color: $gold-text;
+  font-weight: 500;
+}
+
+.clock {
+  grid-area: clock;
+  margin-top: 22px;
+  text-align: end;
+
+  .count {
+    font-size: 32px;
+  }
+
+  .method {
+    font-size: 14px;
+  }
+
+  @media (max-width: 820px) {
+    display: none;
+  }
+}
+
+.arc {
+  position: relative;
+  height: 150px;
+
+  // Half the thumb hangs over each edge, so its centre reaches both ends of the day
+  input {
+    position: absolute;
+    inset: 0 -22px;
+    width: calc(100% + 44px);
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: grab;
+    touch-action: pan-y;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 100%;
+    }
+
+    &::-webkit-slider-thumb {
+      width: 44px;
+      height: 100%;
+      -webkit-appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      width: 44px;
+      height: 100%;
+      border: 0;
+    }
+  }
+
+  .open & input {
+    top: -170px;
+    height: calc(100% + 170px);
+
+    @media (max-width: 820px) {
+      top: -40px;
+      height: calc(100% + 40px);
+    }
+  }
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 40px 58px; // the categories bar overlaps the bottom edge
+
+  button {
+    min-height: 92px;
+    padding: 12px 8px;
+    border-radius: 16px;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  span {
+    display: block;
+    font-size: 17px;
+  }
+
+  b {
+    display: block;
+    font-size: 27px;
+    font-weight: 700;
+  }
+
+  small {
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  @media (max-width: 820px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 12px 52px;
+
+    button {
+      min-height: 78px;
+      padding: 10px 4px;
+    }
+
+    b {
+      font-size: 23px;
+    }
+  }
+}
+
+.prayer-hero .tabs button {
+  color: #fff8e6;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &.past {
+    color: #a59a84;
+  }
+
+  &.next {
+    background: $gold;
+    color: #1d1608;
+
+    &:hover {
+      background: #ebd295;
+    }
+  }
+
+  &[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 2px #fff8e6;
+  }
+
+  &.next[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px $ground,
+      0 0 0 4px #fff8e6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prayer-hero,
+  .views > * {
+    transition: none;
+  }
+}
