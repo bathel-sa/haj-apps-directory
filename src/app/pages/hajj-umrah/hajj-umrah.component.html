@@ -1,0 +1,110 @@
+<header class="hero">
+  <div>
+    <h1>{{ "hajj.title" | translate }}</h1>
+    <p>{{ "hajj.subtitle" | translate: { count: library.languages.length } }}</p>
+  </div>
+  <a [href]="library.source" target="_blank" rel="noopener">{{ "prayer.source" | translate }}</a>
+</header>
+
+<section class="guides" aria-labelledby="hajj-guides">
+  <h2 id="hajj-guides">{{ "hajj.pickLanguage" | translate }}</h2>
+  <div class="languages">
+    @for (item of languages(); track item.code) {
+      <button type="button" [attr.aria-pressed]="item.code === language()" (click)="pickLanguage(item.code)">
+        <bdi [attr.lang]="item.code">{{ item.name }}</bdi><span>{{ item.count }}</span>
+      </button>
+    }
+    @if (!showsAll()) {
+      <button type="button" class="all" (click)="showsAll.set(true)">
+        {{ "hajj.allLanguages" | translate: { count: library.languages.length } }}
+      </button>
+    }
+  </div>
+
+  <ul class="books">
+    @for (book of books(); track book.pdf) {
+      <li>
+        <div class="cover" dir="auto">
+          <h3 [attr.lang]="book.language">{{ book.title }}</h3>
+          <svg viewBox="0 0 150 40" aria-hidden="true">
+            <path d="M0 40V30h8V10l2-6 2 6v20h20V14l2-6 2 6v16h24V20h28v10h24V14l2-6 2 6v16h20V10l2-6 2 6v20h8v10z" />
+          </svg>
+        </div>
+        <a [href]="book.url" target="_blank" rel="noopener" [attr.aria-label]="('hajj.read' | translate) + ': ' + book.title">
+          {{ "hajj.read" | translate }}<span>PDF · {{ "hajj.megabytes" | translate: { size: book.size } }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="talks" aria-labelledby="hajj-talks">
+  <div class="talks-head">
+    <div>
+      <h2 id="hajj-talks">{{ "hajj.listen" | translate }}</h2>
+      @if (lang() !== "ar") {
+        <p>{{ "hajj.inArabic" | translate }}</p>
+      }
+    </div>
+    <div class="kinds">
+      <button type="button" [attr.aria-pressed]="kind() === 'lesson'" (click)="pickKind('lesson')">{{ "hajj.lessons" | translate }}</button>
+      <button type="button" [attr.aria-pressed]="kind() === 'khutbah'" (click)="pickKind('khutbah')">{{ "hajj.khutbahs" | translate }}</button>
+    </div>
+  </div>
+  <ul>
+    @for (item of talks(); track item.audio) {
+      @let isOn = item === talk() && isPlaying();
+      <li>
+        <button
+          type="button"
+          class="play"
+          [class.on]="isOn"
+          (click)="toggle(item)"
+          [attr.aria-label]="((isOn ? 'mushaf.pause' : 'mushaf.listen') | translate) + ': ' + item.title"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path [attr.d]="isOn ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2.5v15l12.5-7.5z'" /></svg>
+        </button>
+        <div class="about">
+          <h3><bdi lang="ar">{{ item.title }}</bdi></h3>
+          <p><bdi lang="ar">{{ item.by }}</bdi></p>
+          <p>{{ "hajj.place." + item.place | translate }} · <bdi class="date" lang="ar">{{ item.date }}</bdi></p>
+        </div>
+        <time>{{ clock(item.seconds) }}</time>
+      </li>
+    }
+  </ul>
+  @if (hasMore()) {
+    <button type="button" class="more" (click)="showMore()">{{ "hajj.more" | translate }}</button>
+  }
+</section>
+
+@if (talk(); as current) {
+  <div class="player" role="region" [attr.aria-label]="'hajj.player' | translate">
+    <button
+      type="button"
+      class="play on"
+      (click)="toggle(current)"
+      [attr.aria-label]="(isPlaying() ? 'mushaf.pause' : 'mushaf.listen') | translate"
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path [attr.d]="isPlaying() ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2.5v15l12.5-7.5z'" /></svg>
+    </button>
+    <div class="now">
+      <b><bdi lang="ar">{{ current.title }}</bdi></b>
+      @if (hasFailed()) {
+        <p role="alert">{{ "hajj.failed" | translate }}</p>
+      } @else {
+        <p><bdi lang="ar">{{ current.by }}</bdi></p>
+      }
+    </div>
+    <input
+      type="range"
+      min="0"
+      [max]="current.seconds"
+      [value]="time()"
+      [attr.aria-label]="'hajj.seek' | translate"
+      [attr.aria-valuetext]="clock(time())"
+      (change)="seek($event)"
+    />
+    <time dir="ltr">{{ clock(time()) }} / {{ clock(current.seconds) }}</time>
+  </div>
+}
