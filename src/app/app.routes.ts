@@ -1,5 +1,12 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { RAMADAN_MODE } from './guards/ramadan-redirect.guard';
+
+/** Matches /:lang and /:lang/:category */
+function homeOrCategory(segments: UrlSegment[]): UrlMatchResult | null {
+  if (segments.length < 1 || segments.length > 2) return null;
+  const [lang, category] = segments;
+  return { consumed: segments, posParams: category ? { lang, category } : { lang } };
+}
 
 export const routes: Routes = [
   // Specific routes MUST come before generic category route
@@ -67,23 +74,23 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/app-list/app-list.component').then(m => m.AppListComponent)
   },
 
-  // Generic category route (must come AFTER all specific routes)
-  {
-    path: ':lang/:category',
-    data: { title: 'Category' },
-    loadComponent: () => {
-      console.log('⭐ Loading app-list component (category route)');
-      return import('./pages/app-list/app-list.component').then(m => m.AppListComponent);
-    }
-  },
+  ...(RAMADAN_MODE
+    ? [
+        {
+          path: ':lang',
+          pathMatch: 'full' as const,
+          data: { title: 'Home', hideLanguageToggle: true },
+          loadComponent: () => import('./pages/ramadan/ramadan.component').then(m => m.RamadanComponent)
+        }
+      ]
+    : []),
 
-  // Home route - loads Ramadan page when RAMADAN_MODE is true, otherwise apps list
+  // Home and category pages (must come AFTER all specific routes).
+  // One route for both, so choosing a category filters the list without rebuilding the page.
   {
-    path: ':lang',
-    data: { title: 'Home', ...(RAMADAN_MODE ? { hideLanguageToggle: true } : {}) },
-    loadComponent: () => RAMADAN_MODE
-      ? import('./pages/ramadan/ramadan.component').then(m => m.RamadanComponent)
-      : import('./pages/app-list/app-list.component').then(m => m.AppListComponent)
+    matcher: homeOrCategory,
+    data: { title: 'Home' },
+    loadComponent: () => import('./pages/app-list/app-list.component').then(m => m.AppListComponent)
   },
   { path: '**', loadComponent: () => import('./pages/not-found/not-found.component').then(m => m.NotFoundComponent) }
 ];

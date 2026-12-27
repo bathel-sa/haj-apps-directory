@@ -262,30 +262,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.navbarSelectedCategory = categorySlug;
     this.navbarScrollService.updateSearchState({ selectedCategory: categorySlug });
 
-    // Save current scroll position before navigation
-    const scrollY = isPlatformBrowser(this.platformId) ? window.scrollY : 0;
-
-    // Navigate to category
     const route = categorySlug === 'all'
       ? ['/', this.currentLang]
       : ['/', this.currentLang, categorySlug];
-
-    this.router.navigate(route).then(() => {
-      // Restore scroll position after navigation using multiple attempts
-      // to ensure it works after Angular's change detection completes
-      if (isPlatformBrowser(this.platformId)) {
-        // First attempt immediately
-        window.scrollTo(0, scrollY);
-        // Second attempt after microtask
-        Promise.resolve().then(() => window.scrollTo(0, scrollY));
-        // Third attempt after next frame
-        requestAnimationFrame(() => {
-          window.scrollTo(0, scrollY);
-          // Fourth attempt after Angular settles
-          setTimeout(() => window.scrollTo(0, scrollY), 50);
-        });
-      }
-    });
+    this.router.navigate(route, { state: { keepScroll: true } });
   }
 
   private updateMetaTags() {
