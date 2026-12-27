@@ -1,4 +1,8 @@
 {
+  "haramMap": {
+    "title": "Map of Al-Masjid Al-Haram",
+    "close": "Close map"
+  },
   "loading": {
     "apps": "Loading applications...",
     "categories": "Loading categories..."
