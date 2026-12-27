@@ -41,6 +41,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/about-us/about-us.component').then(m => m.AboutUsComponent)
   },
   {
+    path: ':lang/mushaf',
+    data: { title: 'Mushaf' },
+    loadComponent: () => import('./pages/mushaf/mushaf.component').then(m => m.MushafComponent)
+  },
+  {
     path: ':lang/contact-us',
     data: { title: 'Contact Us' },
     loadComponent: () => import('./pages/contact-us/contact-us.component').then(m => m.ContactUsComponent)

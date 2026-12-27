@@ -9,6 +9,7 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  inject,
 } from "@angular/core";
 import { CommonModule, isPlatformBrowser, SlicePipe } from "@angular/common";
 import { RouterModule, ActivatedRoute, Router } from "@angular/router";
@@ -39,6 +40,7 @@ import { SeoService, SITE_NAMES } from "../../services/seo.service";
 import { RAMADAN_MODE } from "../../guards/ramadan-redirect.guard";
 import { OptimizedImageComponent } from "../../components/optimized-image/optimized-image.component";
 import { PrayerHeroComponent } from "../../components/prayer-hero/prayer-hero.component";
+import { LiveSheetService } from "../../components/live-sheet/live-sheet.component";
 import { LucideAngularModule } from "lucide-angular";
 import { NavbarScrollService } from "../../services/navbar-scroll.service";
 
@@ -66,6 +68,7 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
   styleUrls: ["./app-list.component.scss", "./categories-bar.scss"],
 })
 export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
+  protected readonly liveSheet = inject(LiveSheetService);
   @ViewChild("nameFilter") private nameFilter?: ElementRef<HTMLInputElement>;
   @ViewChild("categoryPicker") private categoryPicker?: ElementRef<HTMLElement>;
   @ViewChild("categoryOptions") private categoryOptions?: ElementRef<HTMLElement>;

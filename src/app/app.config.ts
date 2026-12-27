@@ -39,7 +39,7 @@ import {
   CloudUploadOutline,
   LoadingOutline
 } from '@ant-design/icons-angular/icons';
-import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned } from 'lucide-angular';
+import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned, BookOpen } from 'lucide-angular';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -138,7 +138,7 @@ export const appConfig: ApplicationConfig = {
         LinkOutline, AppstoreOutline, CodeOutline, PictureOutline, FileTextOutline,
         SendOutline, CloudUploadOutline, LoadingOutline
       ]),
-      LucideAngularModule.pick({ Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned }),
+      LucideAngularModule.pick({ Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned, BookOpen }),
       TranslateModule.forRoot({
         loader: {
           provide: TranslateLoader,
