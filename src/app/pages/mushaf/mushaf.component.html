@@ -1,0 +1,205 @@
+<div class="phone-head">
+  <button type="button" (click)="leave()" [attr.aria-label]="'mushaf.back' | translate">
+    <svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+  </button>
+  <div class="place">
+    @if (placeOf(page()); as at) {
+      <b>{{ "mushaf.surah" | translate: { name: at.surah } }}</b>
+      <span>{{ "mushaf.juz" | translate: { number: at.juz } }} · {{ "mushaf.page" | translate: { number: page() } }}</span>
+    }
+  </div>
+  <button
+    type="button"
+    (click)="toggleBookmark()"
+    [attr.aria-label]="'mushaf.bookmark' | translate"
+    [attr.aria-pressed]="bookmark() === page()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>
+  </button>
+</div>
+
+<aside [class.open]="isIndexOpen()" [attr.aria-label]="'mushaf.index' | translate">
+  <div class="index-head">
+    <h1>{{ "mushaf.title" | translate }}</h1>
+    <button type="button" class="index-close" (click)="isIndexOpen.set(false)" [attr.aria-label]="'mushaf.closeIndex' | translate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4" /></svg>
+    <input
+      #search
+      type="search"
+      [value]="query()"
+      [placeholder]="'mushaf.search' | translate"
+      [attr.aria-label]="'mushaf.search' | translate"
+      (input)="query.set(search.value)"
+    />
+  </label>
+
+  @if (!query().trim()) {
+    <div class="tabs">
+      <button type="button" [attr.aria-pressed]="tab() === 'hajj'" (click)="tab.set('hajj')">{{ "mushaf.tabs.hajj" | translate }}</button>
+      <button type="button" [attr.aria-pressed]="tab() === 'surahs'" (click)="tab.set('surahs')">{{ "mushaf.tabs.surahs" | translate }}</button>
+      <button type="button" [attr.aria-pressed]="tab() === 'juz'" (click)="tab.set('juz')">{{ "mushaf.tabs.juz" | translate }}</button>
+    </div>
+  }
+
+  <div class="list">
+    @if (query().trim() || tab() === "surahs") {
+      @if (askedPage(); as asked) {
+        <button type="button" (click)="openFrom(asked)">
+          <span><b>{{ "mushaf.page" | translate: { number: asked } }}</b></span>
+        </button>
+      }
+      @for (surah of surahs(); track surah.number) {
+        <button type="button" (click)="openFrom(surah.page)">
+          <span>
+            <b>{{ surah.number }}. {{ surah.name }}</b>
+            <small>{{ "mushaf.verses" | translate: { count: surah.count } }}</small>
+          </span>
+          <small>{{ "mushaf.page" | translate: { number: surah.page } }}</small>
+        </button>
+      } @empty {
+        @if (query().trim() && !askedPage()) {
+          <p>{{ "mushaf.noResults" | translate }}</p>
+        }
+      }
+    } @else if (tab() === "juz") {
+      @for (part of juz(); track part.number) {
+        <button type="button" (click)="openFrom(part.page)">
+          <span><b>{{ "mushaf.juz" | translate: { number: part.number } }}</b></span>
+          <small>{{ "mushaf.page" | translate: { number: part.page } }}</small>
+        </button>
+      }
+    } @else {
+      @if (bookmark(); as saved) {
+        <button type="button" (click)="openFrom(saved)">
+          <span><b>{{ "mushaf.saved" | translate }}</b></span>
+          <small>{{ "mushaf.page" | translate: { number: saved } }}</small>
+        </button>
+      }
+      @for (place of hajj(); track place.id) {
+        <button type="button" [attr.aria-pressed]="marked() === place.target" (click)="openFrom(place.page, place.target)">
+          <span>
+            <b>{{ "mushaf.hajj." + place.id | translate }}</b>
+            <small>{{ place.place }}</small>
+          </span>
+          @if (place.page) {
+            <small>{{ "mushaf.page" | translate: { number: place.page } }}</small>
+          }
+        </button>
+      }
+    }
+  </div>
+  <p class="credit">{{ "mushaf.credit" | translate }}</p>
+</aside>
+
+<main>
+  <div class="reader" [class.spread]="pages().length === 2">
+    <button type="button" class="turn" (click)="turn(-1)" [disabled]="pages()[0] === 1" [attr.aria-label]="'mushaf.previous' | translate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    </button>
+    <!-- Right to left in every language, as the printed mushaf -->
+    <div
+      class="stage"
+      #stage
+      dir="rtl"
+      (pointerdown)="onSwipeStart($event)"
+      (pointerup)="onSwipeEnd($event)"
+      (pointercancel)="swipeCancel()"
+    >
+      @for (number of pages(); track $index) {
+        <section class="paper">
+          @let at = placeOf(number);
+          <p class="caption">
+            @if (at) {
+              <span>{{ "mushaf.surah" | translate: { name: at.surah } }}</span>
+              <span>{{ "mushaf.juz" | translate: { number: at.juz } }}</span>
+            }
+          </p>
+          <app-mushaf-page
+            [number]="number"
+            [label]="('mushaf.page' | translate: { number: number }) + (at ? ' · ' + at.surah : '')"
+            [marked]="marked()"
+            [tajweed]="hasTajweed()"
+            [step]="step()"
+            [fill]="isPhone()"
+            (tapped)="onTap($event)"
+            (held)="onHold($event)"
+            (loaded)="onLoaded()"
+          />
+          <p class="folio">{{ number }}</p>
+        </section>
+      }
+    </div>
+    <button type="button" class="turn" (click)="turn(1)" [disabled]="pages().at(-1) === lastPage" [attr.aria-label]="'mushaf.next' | translate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+    </button>
+  </div>
+
+  <div class="tools">
+    @if (hasTajweed() && legend().length) {
+      <ul class="legend">
+        @for (rule of legend(); track rule.color) {
+          <li><i [style.background]="rule.color"></i>{{ lang() === "en" ? rule.label.en : rule.label.ar }}</li>
+        }
+      </ul>
+    }
+    @if (recitation.hasFailed()) {
+      <p class="error" role="alert">{{ "mushaf.audioFailed" | translate }}</p>
+    }
+    <div class="player">
+      <button
+        type="button"
+        class="play"
+        (click)="toggleRecitation()"
+        [attr.aria-label]="(recitation.isPlaying() ? 'mushaf.pause' : 'mushaf.listen') | translate"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path [attr.d]="recitation.isPlaying() ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2.5v15l12.5-7.5z'" />
+        </svg>
+      </button>
+      <label class="reciter">
+        <span>{{ "mushaf.reciter" | translate }}</span>
+        <select (change)="pickReciter($event)">
+          @for (person of reciters; track person.id) {
+            <option [value]="person.id" [selected]="person.id === reciter()">{{ lang() === "en" ? person.en : person.ar }}</option>
+          }
+        </select>
+      </label>
+      <div class="slider" dir="rtl">
+        <output>{{ slider.value }}</output>
+        <input
+          #slider
+          type="range"
+          min="1"
+          [max]="lastPage"
+          [value]="page()"
+          [attr.aria-label]="'mushaf.goToPage' | translate"
+          (input)="(0)"
+          (change)="go(+slider.value)"
+        />
+        <span>{{ lastPage }}</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="phone-only" (click)="isIndexOpen.set(true)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>{{ "mushaf.index" | translate }}
+      </button>
+      <button type="button" (click)="toggleTajweed()" [attr.aria-pressed]="hasTajweed()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 3-1L19 7l-2-2L6 16zM14 8l2 2" /></svg>{{ "mushaf.tajweed" | translate }}
+      </button>
+      <button type="button" (click)="zoom()" [attr.aria-pressed]="step() > 0">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4M8 11h6M11 8v6" /></svg>{{ "mushaf.zoom" | translate }}
+      </button>
+      <button type="button" class="desk-only" (click)="toggleBookmark()" [attr.aria-pressed]="bookmark() === page()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg>{{ "mushaf.bookmark" | translate }}
+      </button>
+    </div>
+  </div>
+</main>
+
+@if (showsHint()) {
+  <p class="hint" role="status">{{ "mushaf.focusHint" | translate }}</p>
+}
