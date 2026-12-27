@@ -1,4 +1,50 @@
 {
+  "live": {
+    "title": "Live from Al-Masjid Al-Haram",
+    "channel": "Saudi Quran channel",
+    "badge": "Live",
+    "close": "Close the broadcast"
+  },
+  "mushaf": {
+    "title": "Mushaf",
+    "search": "Surah or page number",
+    "surah": "Surah {{name}}",
+    "juz": "Juz {{number}}",
+    "page": "Page {{number}}",
+    "verses": "{{count}} verses",
+    "index": "Index",
+    "closeIndex": "Close the index",
+    "noResults": "No surah has this name",
+    "saved": "Saved page",
+    "bookmark": "Save page",
+    "back": "Back to the site",
+    "next": "Next page",
+    "previous": "Previous page",
+    "goToPage": "Go to page",
+    "listen": "Listen",
+    "pause": "Pause",
+    "reciter": "Reciter",
+    "tajweed": "Tajweed",
+    "zoom": "Zoom",
+    "focusHint": "Tap the page to show the tools",
+    "failed": "The page could not be loaded.",
+    "retry": "Try again",
+    "audioFailed": "The recitation could not be played. Check your connection and try again.",
+    "credit": "Madinah Mushaf by the King Fahd Quran Printing Complex, drawn by Quran Engine. Recitations from MP3Quran.",
+    "tabs": {
+      "hajj": "Hajj verses",
+      "surahs": "Surahs",
+      "juz": "Juz"
+    },
+    "hajj": {
+      "safa": "Safa and Marwah",
+      "rulings": "Rulings of Hajj and Umrah",
+      "house": "The first House",
+      "game": "Hunting in ihram and the Kaaba",
+      "call": "Ibrahim's call and the rites",
+      "entry": "Entering Al-Masjid Al-Haram"
+    }
+  },
   "prayer": {
     "title": "Prayer times in Makkah",
     "open": "Prayer times in Makkah, full view",
@@ -60,6 +106,8 @@
     "loading": "Loading..."
   },
   "header": {
+    "mushaf": "Mushaf",
+    "live": "Live",
     "title": "Hajj and Umrah Apps Directory",
     "beta": "Beta",
     "home": "Home",
@@ -88,6 +136,7 @@
     "sponsored_by": "Platform Sponsored by"
   },
   "appList": {
+    "shortcuts": "Site sections",
     "filter": {
       "all": "All",
       "allApps": "All apps",
