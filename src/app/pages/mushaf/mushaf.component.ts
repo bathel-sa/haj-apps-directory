@@ -91,6 +91,10 @@ export class MushafComponent {
   /** A short message that goes away by itself: a key under mushaf in the translations */
   protected readonly hint = signal<'focusHint' | 'savedHint' | 'removedHint' | null>(null);
   protected readonly isIndexOpen = signal(false);
+  protected readonly isMenuOpen = signal(false);
+  /** The page under the slider while it moves, before the mushaf goes there */
+  protected readonly dragged = signal<number | null>(null);
+  protected readonly shownPage = computed(() => this.dragged() ?? this.page());
   protected readonly tab = signal<'hajj' | 'surahs' | 'juz'>('hajj');
   protected readonly query = signal('');
   protected readonly reciter = signal(RECITERS[0].id);
@@ -218,7 +222,8 @@ export class MushafComponent {
   }
 
   protected onTap(verse: string | null): void {
-    if (this.isPhone()) this.setFocus(!this.isFocused());
+    if (this.isMenuOpen()) this.isMenuOpen.set(false);
+    else if (this.isPhone()) this.setFocus(!this.isFocused());
     else if (verse) this.pick(verse);
   }
 
@@ -239,6 +244,7 @@ export class MushafComponent {
 
   private setFocus(isFocused: boolean): void {
     this.isFocused.set(isFocused);
+    this.isMenuOpen.set(false);
     this.showHint(isFocused ? 'focusHint' : null);
   }
 
@@ -246,6 +252,11 @@ export class MushafComponent {
     clearTimeout(this.hintTimer);
     this.hint.set(hint);
     if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), hint === 'focusHint' ? 1800 : 4000);
+  }
+
+  protected openIndex(): void {
+    this.isMenuOpen.set(false);
+    this.isIndexOpen.set(true);
   }
 
   protected openFrom(page: number | null, target: string | null = null): void {
