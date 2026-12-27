@@ -177,6 +177,6 @@ class ArabicAdminLabels:
                            form_url="", obj=None):
         names = MODELS.get((self.opts.app_label, self.opts.model_name))
         if names:
-            action = "إضافة" if add else "تعديل" if context["has_change_permission"] else "عرض"
+            action = "إضافة" if add else "تعديل" if self.has_change_permission(request, obj) else "عرض"
             context["title"] = f"{action} {names[0]}"
         return super().render_change_form(request, context, add, change, form_url, obj)
