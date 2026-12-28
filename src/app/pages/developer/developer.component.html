@@ -55,40 +55,28 @@
                 (click)="navigateToApp(app.id)"
                 [attr.aria-label]="'View details for ' + app.Name_En"
                 class="app-card"
-                [nzCover]="coverTemplate"
                 >
-                <ng-template #coverTemplate>
-                  <div style="max-height: 220px; overflow: hidden;">
-                    <img
-                      [alt]="app.Name_En + ' screenshot'"
-                      [src]="currentLang === 'en' ? app.mainImage_en : currentLang === 'ur' ? (app.mainImage_ur || app.mainImage_ar) : app.mainImage_ar"
-                      style="width: 100%;"
-                      loading="lazy"
-                      decoding="async"
-                      />
-                  </div>
-                </ng-template>
+                <app-cover [app]="app" [lang]="currentLang" size="card" />
                 <div class="ant-flex">
-                  <div class="app-icon-container">
-                    <img class="app-icon" [src]="app.applicationIcon || 'https://itqan.dev/images/home/hero-card-mushaf.svg'" [alt]="app.Name_En + ' icon'" loading="lazy" decoding="async">
-                  </div>
                   <div class="card-data-container">
                     <nz-card-meta
                       [nzTitle]="currentLang === 'en' ? app.Name_En : (currentLang === 'ur' ? (app.Name_Ur || app.Name_Ar) : app.Name_Ar)"
                       [nzDescription]="currentLang === 'en' ? app.Short_Description_En : (currentLang === 'ur' ? (app.Short_Description_Ur || app.Short_Description_Ar) : app.Short_Description_Ar)"
                     ></nz-card-meta>
                     <!-- Rating display -->
-                    <div class="app-rating">
-                      <span class="rating-number" [ngClass]="getRatingClass(app.Apps_Avg_Rating)">{{ (app.Apps_Avg_Rating || 0) | number:'1.1-1' }}</span>
-                      <div class="custom-stars" [ngClass]="getRatingClass(app.Apps_Avg_Rating)">
-                        @for (star of getStarArray(app.Apps_Avg_Rating); track star; let i = $index) {
-                          <div class="star-container">
-                            <div class="star-base">★</div>
-                            <div class="star-fill" [style.width.%]="star.fillPercent">★</div>
-                          </div>
-                        }
+                    @if (app.Review_Count) {
+                      <div class="app-rating">
+                        <span class="rating-number" [ngClass]="getRatingClass(app.Apps_Avg_Rating)">{{ (app.Apps_Avg_Rating || 0) | number:'1.1-1' }}</span>
+                        <div class="custom-stars" [ngClass]="getRatingClass(app.Apps_Avg_Rating)">
+                          @for (star of getStarArray(app.Apps_Avg_Rating); track star; let i = $index) {
+                            <div class="star-container">
+                              <div class="star-base">★</div>
+                              <div class="star-fill" [style.width.%]="star.fillPercent">★</div>
+                            </div>
+                          }
+                        </div>
                       </div>
-                    </div>
+                    }
                   </div>
                 </div>
               </nz-card>
