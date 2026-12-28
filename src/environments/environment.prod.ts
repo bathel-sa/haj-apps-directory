@@ -4,7 +4,8 @@ export const environment = {
   development: false,
   appName: 'Hajj Apps Directory',
   appUrl: 'https://hajapps.org',
-  apiUrl: 'https://api.hajapps.org/api',
+  // The API answers browsers on hajapps.org alone; previews read through functions/api
+  apiUrl: globalThis.location?.hostname.endsWith('.pages.dev') ? '/api' : 'https://api.hajapps.org/api',
   version: '1.0.0',
   analytics: {
     enabled: false,
