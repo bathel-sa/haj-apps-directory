@@ -521,8 +521,8 @@
           <div class="footer-copyright-hijri">
             <span>{{
               currentLang === "ar" || currentLang === "ur"
-                ? "جميع الحقوق محفوظة © ١٤٤٧هـ"
-                : "All rights reserved © 1447 AH"
+                ? "جميع الحقوق محفوظة © " + hijriYear.arab + "هـ"
+                : "All rights reserved © " + hijriYear.latn + " AH"
             }}</span>
             · <a [routerLink]="['/', currentLang, 'privacy']">{{ "privacy.title" | translate }}</a>
           </div>
