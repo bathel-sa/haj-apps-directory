@@ -1,0 +1,87 @@
+<section [attr.aria-label]="section().title">
+  <ul #list [class.many]="isMany()">
+    @for (slide of section().slides; track $index) {
+      <li #item [attr.aria-label]="isMany() ? ('banner.slide' | translate: { number: $index + 1, count: section().slides.length }) : null">
+        <!-- The next one is ready before its turn; the others wait -->
+        @let isNear = $index <= current() + 1;
+        @if (slide.app; as pick) {
+          <a class="spotlight" [routerLink]="['/', lang(), 'app', pick.app.slug]">
+            <app-cover [app]="pick.app" [lang]="lang()" size="hero" [priority]="$index <= current()">
+              <h2 badge class="badge">{{ section().title }}</h2>
+              <span class="pitch">
+                <strong class="name">{{ pick.name }}</strong>
+                <span class="reason">{{ pick.description }}</span>
+              </span>
+            </app-cover>
+          </a>
+        }
+        @if (slide.banner; as banner) {
+          <ng-template #face>
+            @let hasImage = banner.imageWide && !broken().includes(banner);
+            @let hasText = banner.showText || !hasImage;
+            @if (hasImage) {
+              <picture>
+                @if (banner.imagePhone) {
+                  <source media="(max-width: 820px)" [srcset]="banner.imagePhone" />
+                }
+                <img
+                  [alt]="hasText ? '' : banner.title"
+                  decoding="async"
+                  [loading]="isNear ? 'eager' : 'lazy'"
+                  [attr.fetchpriority]="$first ? 'high' : null"
+                  [src]="banner.imageWide"
+                  (error)="broken.set(broken().concat(banner))"
+                />
+              </picture>
+            }
+            @if (hasText) {
+              <span class="text">
+                @if (banner.badge) {
+                  <span class="badge" [class.ad]="banner.badge === 'ad'">{{ "banner.badges." + banner.badge | translate }}</span>
+                }
+                <span class="pitch">
+                  <h2 class="name">{{ banner.title }}</h2>
+                  <span class="reason">{{ banner.subtitle }}</span>
+                </span>
+                @if (banner.button) {
+                  <span class="button">{{ banner.button }}</span>
+                }
+              </span>
+            } @else if (banner.badge) {
+              <span class="badge corner" [class.ad]="banner.badge === 'ad'">{{ "banner.badges." + banner.badge | translate }}</span>
+            }
+          </ng-template>
+          @if (banner.link) {
+            <a class="spotlight banner" [routerLink]="banner.link"><ng-container [ngTemplateOutlet]="face"></ng-container></a>
+          } @else if (banner.url) {
+            <a class="spotlight banner" [href]="banner.url" target="_blank" [rel]="banner.badge === 'ad' ? 'noopener sponsored' : 'noopener'">
+              <ng-container [ngTemplateOutlet]="face"></ng-container>
+            </a>
+          } @else if (banner.overlay) {
+            <button type="button" class="spotlight banner" aria-haspopup="dialog" (click)="overlay.emit(banner.overlay)">
+              <ng-container [ngTemplateOutlet]="face"></ng-container>
+            </button>
+          } @else {
+            <div class="spotlight banner"><ng-container [ngTemplateOutlet]="face"></ng-container></div>
+          }
+        }
+      </li>
+    }
+  </ul>
+  @if (isMany()) {
+    <div class="controls">
+      @for (slide of section().slides; track $index) {
+        <button
+          type="button"
+          class="dot"
+          [attr.aria-current]="current() === $index"
+          [attr.aria-label]="'banner.slide' | translate: { number: $index + 1, count: section().slides.length }"
+          (click)="show($index)"
+        ></button>
+      }
+      <button type="button" class="pause" [attr.aria-label]="(isPaused() ? 'banner.play' : 'banner.pause') | translate" (click)="isPaused.set(!isPaused())">
+        <lucide-icon [name]="isPaused() ? 'play' : 'pause'" [size]="14"></lucide-icon>
+      </button>
+    </div>
+  }
+</section>

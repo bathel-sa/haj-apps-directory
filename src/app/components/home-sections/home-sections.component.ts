@@ -7,15 +7,15 @@ import { LucideAngularModule } from 'lucide-angular';
 import type { QuranApp } from '../../services/app.service';
 import { BagService } from '../../services/bag.service';
 import { HomeService, Lang, appsCountKey, resolveSections } from '../../services/home.service';
-import { AppCoverComponent } from '../app-cover/app-cover.component';
 import { HaramMapService } from '../haram-map/haram-map.component';
 import { LiveSheetService } from '../live-sheet/live-sheet.component';
+import { BannerComponent } from './banner.component';
 import { PollComponent } from './poll.component';
 import { SectionRowComponent } from './section-row.component';
 import { SectionSheetComponent } from './section-sheet.component';
 import { SiteOpinionComponent, isOpinionDue } from './site-opinion.component';
 
-/** The home as the admin arranges it: one highlighted app, rows of covers, shortcut cards, experts and polls. */
+/** The home as the admin arranges it: a large banner, rows of covers, shortcut cards, experts and polls. */
 @Component({
   selector: 'app-home-sections',
   standalone: true,
@@ -24,7 +24,7 @@ import { SiteOpinionComponent, isOpinionDue } from './site-opinion.component';
     RouterLink,
     TranslateModule,
     LucideAngularModule,
-    AppCoverComponent,
+    BannerComponent,
     PollComponent,
     SectionRowComponent,
     SectionSheetComponent,

@@ -18,18 +18,7 @@
   @for (section of list; track section.id) {
     @switch (section.type) {
       @case ("spotlight") {
-        @let pick = section.apps[0];
-        <section [attr.aria-labelledby]="'home-' + section.id">
-          <a class="spotlight" [routerLink]="['/', lang(), 'app', pick.app.slug]">
-            <app-cover [app]="pick.app" [lang]="lang()" size="hero">
-              <h2 badge class="badge" [id]="'home-' + section.id">{{ section.title }}</h2>
-              <span class="pitch">
-                <strong class="name">{{ pick.name }}</strong>
-                <span class="reason">{{ section.subtitle || pick.description }}</span>
-              </span>
-            </app-cover>
-          </a>
-        </section>
+        <app-banner [section]="section" [lang]="lang()" (overlay)="openOverlay($event)"></app-banner>
         @if (section === spotlight()) {
           <ng-container [ngTemplateOutlet]="starters"></ng-container>
         }
