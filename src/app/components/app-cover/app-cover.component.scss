@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+
+// Every measure follows the height of the box, so a cover keeps its look at any width
+.box {
+  --h: 57.5cqi;
+  --side: calc(var(--h) * 0.13);
+  --icon: min(var(--h) * 0.475, 92px);
+  --shot: calc(var(--h) * 0.59);
+  --tilt: -7deg;
+  position: relative;
+  display: flex;
+  min-height: var(--h);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color);
+  color: #fff !important; // themes.scss forces color: inherit
+
+  :host([dir="ltr"]) & {
+    --tilt: 7deg;
+  }
+}
+
+.box.card {
+  --h: max(57.5cqi, 108px);
+}
+
+.box.hero {
+  --h: clamp(206px, 61.3cqi, 340px);
+  --side: max(var(--h) * 0.087, 4cqi);
+  --icon: calc(var(--h) * 0.243);
+  --shot: calc(var(--h) * 0.544);
+  border-radius: 24px;
+  // Only darker than the colour, so the text stays readable
+  background: linear-gradient(var(--shade, to bottom right), rgb(0 0 0 / 0.3), transparent 80%) var(--color);
+
+  :host([dir="ltr"]) & {
+    --shade: to bottom left;
+  }
+}
+
+.box .screenshot {
+  position: absolute;
+  top: calc(var(--h) * 0.13);
+  inset-inline-end: var(--side);
+  width: var(--shot);
+  height: max(var(--shot) * 2.165, 100%); // also runs out of a box that long text made taller
+  max-width: none;
+  object-fit: cover;
+  object-position: top;
+  border-radius: calc(var(--h) * 0.075);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+  rotate: var(--tilt);
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px var(--side);
+  margin-inline-end: var(--shot);
+
+  .hero & {
+    gap: 12px;
+    padding-block: 16px;
+    margin-inline-end: calc(var(--shot) * 1.15); // the tilt pushes the screenshot's foot towards the text
+  }
+}
+
+.box .icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  object-fit: cover;
+  border-radius: 26%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.35), 0 4px 14px rgb(0 0 0 / 0.2);
+}
