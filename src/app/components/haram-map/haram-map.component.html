@@ -13,6 +13,7 @@
   class="haram-map-dialog"
   aria-labelledby="haram-map-title"
   (click)="closeOnBackdrop($event)"
+  (close)="url.set(null)"
 >
   <div class="haram-map-panel">
     <header class="haram-map-header">
@@ -26,6 +27,8 @@
         <lucide-icon name="x" [size]="22"></lucide-icon>
       </button>
     </header>
-    <div #mapEl class="haram-map-canvas" dir="ltr"></div>
+    @if (url(); as src) {
+      <iframe [src]="src" [title]="'haramMap.title' | translate" allow="fullscreen; web-share"></iframe>
+    }
   </div>
 </dialog>
