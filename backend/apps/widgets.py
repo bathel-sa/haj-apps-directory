@@ -1,7 +1,8 @@
 """
 Custom admin widgets for the apps module.
 """
-from django.contrib.admin.widgets import AdminFileWidget
+from django.contrib.admin.widgets import AdminFileWidget, AdminTextInputWidget
+from django.utils.html import format_html
 
 
 class AdminImageWithPreview(AdminFileWidget):
@@ -20,3 +21,17 @@ class AdminImageWithPreview(AdminFileWidget):
         context = super().get_context(name, value, attrs)
         context['widget']['preview_height'] = self.preview_height
         return context
+
+
+class ColorTextInput(AdminTextInputWidget):
+    """
+    Text input with a color picker beside it; a picker alone cannot be left empty.
+    """
+
+    def render(self, name, value, attrs=None, renderer=None):
+        return format_html(
+            '{} <input type="color" value="{}" aria-label="اختيار اللون"'
+            ' oninput="this.previousElementSibling.value = this.value">',
+            super().render(name, value, attrs, renderer),
+            value or '#ffffff',
+        )

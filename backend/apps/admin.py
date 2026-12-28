@@ -2,7 +2,7 @@ from django.contrib import admin
 from config.admin_locale import ArabicAdminLabels
 from django.utils.html import format_html
 from .models import App, AppCrawledData, AppScreenshot
-from .widgets import AdminImageWithPreview
+from .widgets import AdminImageWithPreview, ColorTextInput
 from metadata.admin import AppMetadataValueInline
 
 
@@ -102,6 +102,7 @@ class AppAdmin(ArabicAdminLabels, admin.ModelAdmin):
                  'main_image_en',
                  'main_image_ar',
                  'main_image_ur',
+                 'cover_color',
              ],
             'description': 'Screenshots are managed via the inline section below.'
         }),
@@ -154,6 +155,8 @@ class AppAdmin(ArabicAdminLabels, admin.ModelAdmin):
             kwargs['widget'] = AdminImageWithPreview(preview_height=50)
         elif db_field.name in ('main_image_en', 'main_image_ar', 'main_image_ur'):
             kwargs['widget'] = AdminImageWithPreview(preview_height=80)
+        elif db_field.name == 'cover_color':
+            kwargs['widget'] = ColorTextInput()
         return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     def icon_preview(self, obj):
