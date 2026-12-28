@@ -33,7 +33,7 @@ import { FormsModule } from "@angular/forms";
 // import function to register Swiper custom elements
 import { register } from "swiper/element/bundle";
 import { Nl2brPipe } from "../../pipes/nl2br.pipe";
-import { OptimizedImageComponent } from "../../components/optimized-image/optimized-image.component";
+import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
 import { SeoService } from "../../services/seo.service";
 import { environment } from "../../../environments/environment";
 // register Swiper custom elements
@@ -59,7 +59,7 @@ type AppDetailStatus = 'loading' | 'success' | 'not-found' | 'error';
     TranslateModule,
     Nl2brPipe,
     SlicePipe,
-    OptimizedImageComponent,
+    AppCoverComponent,
   ],
   templateUrl: "./app-detail.component.html",
   styleUrls: ["./app-detail.component.scss"],
@@ -193,16 +193,8 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
   }
 
   private loadAppData(appParam: string) {
-    // Parse the app parameter: format is "slug_id" (e.g., "wahy_46")
-    const lastUnderscoreIndex = appParam.lastIndexOf("_");
-    let appId: string = appParam;
-
-    if (lastUnderscoreIndex !== -1) {
-      const potentialId = appParam.substring(lastUnderscoreIndex + 1);
-      if (potentialId.length > 0) {
-        appId = potentialId;
-      }
-    }
+    // "slug_id" (e.g., "wahy_46") or the slug alone, which may hold an underscore too
+    const appId = appParam.match(/_(\d+|[0-9a-f-]{36})$/i)?.[1] ?? appParam;
 
     this.appService.getAppById(appId).subscribe({
       next: (app) => {
