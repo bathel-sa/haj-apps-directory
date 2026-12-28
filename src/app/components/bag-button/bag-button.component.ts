@@ -25,15 +25,21 @@ import { BagService } from '../../services/bag.service';
         </svg>
       </button>
     } @else {
-      <button type="button" class="wide" [class.in]="isIn" (click)="bag.toggle(slug())">
-        {{ (isIn ? "bag.added" : "bag.add") | translate }}
+      @let action = (isIn ? "bag.added" : "bag.add") | translate;
+      <button type="button" class="wide tool" [class.in]="isIn" [attr.aria-label]="action" (click)="bag.toggle(slug())">
+        <svg class="short" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+          <path [attr.d]="isIn ? 'm8.5 13.5 2.5 2.5 4.5-5' : 'M12 10.5v6M9 13.5h6'" />
+        </svg>
+        <span class="long">{{ action }}</span>
+        <span class="short">{{ "bag.title" | translate }}</span>
       </button>
       @if (isIn) {
         <a [routerLink]="['/', lang, 'bag']">{{ "bag.open" | translate }}</a>
       }
     }
   `,
-  styleUrl: './bag-button.component.scss',
+  styleUrls: ['./bag-button.component.scss', '../icon-tool.scss'],
 })
 export class BagButtonComponent {
   protected readonly bag = inject(BagService);
