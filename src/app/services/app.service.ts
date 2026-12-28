@@ -93,6 +93,8 @@ export interface QuranApp {
   Review_Count?: number;
   Cover_Color?: string;
   categories: string[];
+  /** Where on the journey it helps; empty until the admin says so */
+  stages?: string[];
   screenshots_ar: string[];
   screenshots_en: string[];
   AppStore_Link?: string | null;

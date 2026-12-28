@@ -22,6 +22,13 @@ export interface HomeSection {
   cards: { title: Texts; icon: string; link_type: string; target: string }[];
 }
 
+/** An app with its texts in one language */
+export interface AppView {
+  app: QuranApp;
+  name: string;
+  description: string;
+}
+
 /** A section ready to draw: one language, real apps, nothing unknown */
 export interface SectionView {
   id: string;
@@ -31,7 +38,7 @@ export interface SectionView {
   category: string | null;
   visibleCount: number;
   countKey: string;
-  apps: { app: QuranApp; name: string; description: string }[];
+  apps: AppView[];
   /** `link` is null when the target opens over the page */
   cards: { title: string; icon: string; link: string[] | null; target: string }[];
 }
@@ -43,14 +50,14 @@ const MAX_WAIT_MS = 1500;
 /** The last answer of the server, for a visit on which it comes too late */
 const SAVED_KEY = 'qad-home-cache';
 
-const LEAST_ITEMS: Record<string, number> = { spotlight: 1, category: 3, collection: 3, auto: 3, cards: 2 };
+const LEAST_ITEMS: Record<string, number> = { spotlight: 1, category: 3, collection: 3, auto: 3, cards: 2, expert: 1, poll: 2 };
 const PAGES = ['mushaf', 'hajj-umrah'];
 const OVERLAYS = ['live', 'haram-map'];
 const ICONS = [
   'ambulance', 'languages', 'bus', 'train-front', 'map-pin', 'book-open',
   'heart-pulse', 'file-check', 'compass', 'moon-star', 'phone', 'circle-help',
 ];
-const CATEGORY_ICONS: Record<string, string> = {
+export const CATEGORY_ICONS: Record<string, string> = {
   'hady-and-adahi': 'moon-star',
   'health-and-emergencies': 'ambulance',
   'languages-and-translation': 'languages',
@@ -62,6 +69,17 @@ const CATEGORY_ICONS: Record<string, string> = {
 
 export function appsCountKey(count: number, lang: string): string {
   return `appList.count.${count === 0 ? 'zero' : new Intl.PluralRules(lang).select(count)}`;
+}
+
+export function viewApp(app: QuranApp, lang: Lang): AppView {
+  return {
+    app,
+    name: (lang === 'en' ? app.Name_En : (lang === 'ur' && app.Name_Ur) || app.Name_Ar) || app.Name_En,
+    description:
+      (lang === 'en'
+        ? app.Short_Description_En
+        : (lang === 'ur' && app.Short_Description_Ur) || app.Short_Description_Ar || app.Short_Description_En) || '',
+  };
 }
 
 export function resolveSections(sections: HomeSection[], apps: QuranApp[], lang: Lang): SectionView[] {
@@ -86,14 +104,7 @@ export function resolveSections(sections: HomeSection[], apps: QuranApp[], lang:
         category: section.category,
         visibleCount: section.visible_count,
         countKey: appsCountKey(known.length, lang),
-        apps: known.map((app) => ({
-          app,
-          name: (lang === 'en' ? app.Name_En : (lang === 'ur' && app.Name_Ur) || app.Name_Ar) || app.Name_En,
-          description:
-            (lang === 'en'
-              ? app.Short_Description_En
-              : (lang === 'ur' && app.Short_Description_Ur) || app.Short_Description_Ar || app.Short_Description_En) || '',
-        })),
+        apps: known.map((app) => viewApp(app, lang)),
         cards: section.cards
           .map((card) => ({
             title: text(card.title),

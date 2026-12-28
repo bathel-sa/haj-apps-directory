@@ -82,11 +82,11 @@ export class LanguageService {
   /** Apply language then navigate to the same page with the new language prefix */
   private applyLanguageAndNavigate(lang: string) {
     this.applyLanguage(lang);
-    const currentUrl = this.router.url;
-    const urlPath = currentUrl.split('?')[0];
+    // The query too: it holds the apps of a shared bag
+    const [urlPath, query] = this.router.url.split('?');
     const pathSegments = urlPath.split('/').filter(segment => segment);
     const remainingPath = pathSegments.slice(1).join('/');
-    const targetUrl = `/${lang}/${remainingPath}`;
+    const targetUrl = `/${lang}/${remainingPath}${query ? '?' + query : ''}`;
     
     // Instead of router navigation, we do a full page reload to target URL
     // This ensures all services and components are re-initialized with the new language
