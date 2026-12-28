@@ -44,6 +44,13 @@ SECTIONS = [
         'title_ur': 'مسجد الحرام کے اندر',
     }, None, ['haramain-platform', 'almotawif', 'mutamiroon', 'awrad'], []),
     ({'type': 'category'}, 'quran-learning-and-review', [], []),
+    ({
+        'type': 'poll', 'is_active': False,
+        'title_ar': 'ما أفضل تطبيق للتنقل؟', 'title_en': 'What is the best app for getting around?',
+        'title_ur': 'سفر کے لیے بہترین ایپ کون سی ہے؟',
+        'subtitle_ar': 'اختيار الزوار: صوّت للأفضل', 'subtitle_en': "Visitors' choice: vote for the best",
+        'subtitle_ur': 'زائرین کا انتخاب: بہترین کو ووٹ دیں',
+    }, None, ['hhr-train', 'makkah-bus', 'careem'], []),
 ]
 
 COVER_COLORS = {
