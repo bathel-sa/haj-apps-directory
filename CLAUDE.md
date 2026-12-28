@@ -215,7 +215,6 @@ Core services:
 
 Performance optimization services:
 - **LcpMonitorService** - Largest Contentful Paint tracking
-- **DeferredAnalyticsService** - Lazy analytics loading
 - **CriticalResourcePreloaderService** - Prioritize essential asset loading
 - **Http2OptimizationService** - HTTP/2 feature leveraging
 - **PerformanceService** - General performance utilities
@@ -275,7 +274,7 @@ Django REST backend with endpoints:
 - `GET /api/categories/` - All categories
 - `POST /api/submissions/` - Submit new app
 - `GET /api/submissions/track/{trackingId}` - Track submission
-- `GET /api/home/` - Home page sections, managed at `/admin/home/homesection/`
+- `GET /api/home/` - Home page sections, managed at `/admin/home/homesection/`. The banner (`spotlight`) has `slides`: apps and advertisements (`HomeBanner`) in one order
 - `/api/feedback/` - Ratings, poll votes and "did you find what you need?", without accounts (`backend/feedback/`)
 
 Notes on feedback:
