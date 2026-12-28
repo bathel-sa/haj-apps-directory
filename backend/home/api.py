@@ -18,6 +18,8 @@ PREVIEW_SALT = 'home-preview'
 PREVIEW_MAX_AGE = 24 * 60 * 60
 
 AUTO_FIELDS = {AutoRule.NEWEST: 'created_at', AutoRule.MOST_VIEWED: 'view_count'}
+# "Top rated" adds this many average ratings to each app, so that 5 good ones do not beat 200.
+PRIOR_RATINGS = 20
 # A section with fewer apps (or cards) than this is left out.
 MIN_CONTENT = {
     SectionType.SPOTLIGHT: 1,
@@ -25,6 +27,8 @@ MIN_CONTENT = {
     SectionType.COLLECTION: 3,
     SectionType.AUTO: 3,
     SectionType.CARDS: 2,
+    SectionType.EXPERT: 1,
+    SectionType.POLL: 2,
 }
 
 
@@ -38,6 +42,15 @@ def _is_preview(token):
         return True
     except signing.BadSignature:
         return False
+
+
+def shown_sections(preview=False):
+    """The sections that show now; a preview also has the hidden and the scheduled ones."""
+    now = timezone.now()
+    sections = HomeSection.objects.filter(Q(ends_at=None) | Q(ends_at__gt=now))
+    if preview:
+        return sections
+    return sections.filter(Q(starts_at=None) | Q(starts_at__lte=now), is_active=True)
 
 
 def _titles(obj, category=None):
@@ -67,6 +80,21 @@ def _cards(items):
     return cards
 
 
+def _auto_apps(apps, rule):
+    if rule != AutoRule.TOP_RATED:
+        return sorted(apps, key=attrgetter(AUTO_FIELDS[rule]), reverse=True)
+
+    rated = [app for app in apps if app.review_count]
+    ratings = sum(app.review_count for app in rated)
+    stars = sum(app.avg_rating * app.review_count for app in rated)
+
+    def score(app):
+        prior = PRIOR_RATINGS * stars / ratings
+        return (prior + app.avg_rating * app.review_count) / (PRIOR_RATINGS + app.review_count)
+
+    return sorted(rated, key=score, reverse=True)
+
+
 @router.get("/")
 def get_home(request, preview: str = ""):
     """
@@ -75,15 +103,12 @@ def get_home(request, preview: str = ""):
     Query Parameters:
     - preview: Signed token from the admin; also returns hidden and scheduled sections
     """
-    now = timezone.now()
-    sections = HomeSection.objects.filter(Q(ends_at=None) | Q(ends_at__gt=now))
-    if not _is_preview(preview):
-        sections = sections.filter(Q(starts_at=None) | Q(starts_at__lte=now), is_active=True)
-
     # Prefetching with these filters leaves None in place of a draft app or an inactive category.
-    published = App.objects.filter(status='published').only('slug', 'created_at', 'view_count')
+    published = App.objects.filter(status='published').only(
+        'slug', 'created_at', 'view_count', 'avg_rating', 'review_count'
+    )
     active = Category.objects.filter(is_active=True)
-    sections = sections.prefetch_related(
+    sections = shown_sections(_is_preview(preview)).prefetch_related(
         Prefetch('category', active.prefetch_related(Prefetch('apps', published))),
         Prefetch('items__app', published),
         Prefetch('items__category', active),
@@ -97,7 +122,7 @@ def get_home(request, preview: str = ""):
         elif section.type == SectionType.CATEGORY:
             apps = section.category.apps.all() if section.category else []
         elif section.type == SectionType.AUTO:
-            apps = sorted(published, key=attrgetter(AUTO_FIELDS[section.auto_rule]), reverse=True)
+            apps = _auto_apps(published, section.auto_rule)
         else:
             apps = [item.app for item in section.items.all() if item.app]
 

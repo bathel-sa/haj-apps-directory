@@ -141,6 +141,33 @@ class HomeAPITest(HomeTestCase):
         HomeSection.objects.create(type='auto', title_ar='وصل حديثًا')
         self.assertEqual(self.get_sections()[0]['apps'][:3], ['app-3', 'app-2', 'app-1'])
 
+    def test_top_rated_rule(self):
+        """Test that only rated apps are in, and that five ratings do not beat two hundred."""
+        HomeSection.objects.create(type='auto', title_ar='الأعلى تقييمًا', auto_rule='top_rated')
+        App.objects.update(avg_rating=0, review_count=0)
+        for slug, average, count in (('app-1', 5, 5), ('app-2', 4.7, 200)):
+            App.objects.filter(slug=slug).update(avg_rating=average, review_count=count)
+        self.assertEqual(self.get_sections(), [])
+
+        App.objects.filter(slug='app-3').update(avg_rating=2, review_count=60)
+        App.objects.filter(slug='draft-app').update(avg_rating=5, review_count=900)
+        self.assertEqual(self.get_sections()[0]['apps'], ['app-2', 'app-1', 'app-3'])
+
+    def test_expert_and_poll(self):
+        for section_type, minimum in (('expert', 1), ('poll', 2)):
+            for count in range(3):
+                section = HomeSection.objects.create(
+                    type=section_type, title_ar=f'{section_type} {count}', subtitle_ar='السطر'
+                )
+                for app in [*self.apps[:count], self.draft]:
+                    section.items.create(app=app)
+            sections = [s for s in self.get_sections() if s['type'] == section_type]
+            self.assertEqual(
+                [(s['title']['ar'], s['subtitle']['ar'], s['apps']) for s in sections],
+                [(f'{section_type} {count}', 'السطر', ['app-1', 'app-2'][:count])
+                 for count in range(minimum, 3)],
+            )
+
     def test_hidden_and_scheduled_sections(self):
         now = timezone.now()
         hour = timedelta(hours=1)
@@ -249,7 +276,7 @@ class HomeAdminTest(HomeTestCase):
             ],
             self.add_url: ['إضافة قسم', 'نوع القسم', 'العنوان بالعربية', 'section_form.js'],
             reverse('admin:home_homesection_change', args=[section.pk]): [
-                'تعديل قسم', 'المعلومات الأساسية', 'تطبيقات القسم أو بطاقاته', 'app-1',
+                'تعديل قسم', 'المعلومات الأساسية', 'وافق كتابةً', 'تطبيقات القسم أو بطاقاته', 'app-1',
             ],
             reverse('admin:home_homesection_delete', args=[section.pk]): ['قبل السفر'],
             reverse('admin:index'): ['أقسام الصفحة الرئيسية'],
@@ -290,6 +317,8 @@ class HomeAdminTest(HomeTestCase):
             {'type': 'category', 'title_ar': '', 'category': category},
             {'type': 'auto'},
             {'type': 'spotlight', 'items': [{'app': app}]},
+            {'type': 'expert', 'items': [{'app': app}]},
+            {'type': 'poll', 'items': [{'app': app}, {'app': self.apps[1].pk}]},
             {'type': 'cards', 'items': [
                 {'title_ar': 'بطاقة', 'icon': 'bus', 'page': 'haram-map'},
                 {'title_ar': 'بطاقة', 'icon': 'bus', 'category': category},
@@ -308,7 +337,7 @@ class HomeAdminTest(HomeTestCase):
             'يجب أن يكون وقت الانتهاء بعد وقت البدء.', type='auto',
             starts_at_0='2027-05-02', starts_at_1='10:00', ends_at_0='2027-05-01', ends_at_1='10:00',
         )
-        for section_type in ('spotlight', 'collection'):
+        for section_type in ('spotlight', 'collection', 'expert', 'poll'):
             self.assertRejected('اختر التطبيق.', [{'title_ar': 'نص'}], type=section_type)
 
         card = {'title_ar': 'بطاقة', 'icon': 'bus', 'app': app}
@@ -317,6 +346,34 @@ class HomeAdminTest(HomeTestCase):
         self.assertRejected('اختر أيقونة البطاقة.', [{**card, 'icon': ''}], type='cards')
         self.assertRejected(one_target, [{**card, 'app': ''}], type='cards')
         self.assertRejected(one_target, [{**card, 'page': 'live'}], type='cards')
+
+    def test_number_of_apps(self):
+        apps = [{'app': self.create_app(f'more-{n}').pk} for n in range(7)]
+        for items in ([], apps):
+            self.assertRejected('من تطبيق واحد إلى 6', items, type='expert')
+        for items in (apps[:1], apps[:1] * 2, apps[:5]):
+            self.assertRejected('من تطبيقين إلى 4', items, type='poll')
+
+    def test_poll_result_on_the_page_of_a_poll(self):
+        poll = HomeSection.objects.create(type='poll', title_ar='سؤال', is_active=False)
+        for app in self.apps[:2]:
+            poll.items.create(app=app)
+        poll.votes.create(app=self.apps[0], device='secret-hash')
+        response = self.client.get(reverse('admin:home_homesection_change', args=[poll.pk]))
+        for text in ('نتيجة التصويت', 'عدد الأصوات: 1', 'app-1: 100%', 'app-2: 0%'):
+            self.assertContains(response, text)
+        self.assertNotContains(response, 'secret-hash')
+
+        other = self.create_collection()
+        response = self.client.get(reverse('admin:home_homesection_change', args=[other.pk]))
+        self.assertNotContains(response, 'نتيجة التصويت')
+
+    def test_count_of_a_top_rated_list(self):
+        App.objects.update(review_count=0)
+        App.objects.filter(slug='app-1').update(review_count=5)
+        HomeSection.objects.create(type='auto', title_ar='قائمة', auto_rule='top_rated')
+        response = self.client.get(self.list_url)
+        self.assertContains(response, '<td class="field-content_count">1</td>', html=True)
 
     def test_items_are_checked_against_the_submitted_type(self):
         section = self.create_collection(apps=[])
@@ -371,6 +428,9 @@ class SeedHomeTest(HomeTestCase):
             ]
         )
         self.assertEqual([card['target'] for card in sections[3]['cards']], ['asefne', 'mushaf'])
+
+        self.assertFalse(HomeSection.objects.get(type='poll').is_active)
+        self.assertFalse(HomeSection.objects.filter(type='expert').exists())
 
         colors = dict(App.objects.values_list('slug', 'cover_color'))
         self.assertEqual(colors['asefne'], '#a82a2c')

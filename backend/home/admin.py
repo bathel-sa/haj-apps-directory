@@ -1,9 +1,14 @@
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
+from django.utils.html import format_html_join
 from apps.models import App
 from config.admin_locale import ArabicAdminLabels
+from feedback.api import poll_result
 from .api import make_preview_token
-from .models import HomeSection, HomeSectionItem, SectionType
+from .models import AutoRule, HomeSection, HomeSectionItem, SectionType
+
+APP_TYPES = (SectionType.SPOTLIGHT, SectionType.COLLECTION, SectionType.EXPERT, SectionType.POLL)
 
 
 class HomeSectionItemFormSet(BaseInlineFormSet):
@@ -13,13 +18,15 @@ class HomeSectionItemFormSet(BaseInlineFormSet):
 
     def clean(self):
         super().clean()
+        apps = set()
         for form in self.forms:
             data = getattr(form, 'cleaned_data', None)
             if not data or self._should_delete_form(form):
                 continue
-            if self.instance.type in (SectionType.SPOTLIGHT, SectionType.COLLECTION):
+            if self.instance.type in APP_TYPES:
                 if not data.get('app'):
                     form.add_error('app', 'اختر التطبيق.')
+                apps.add(data.get('app'))
             elif self.instance.type == SectionType.CARDS:
                 if not data.get('title_ar'):
                     form.add_error('title_ar', 'اكتب عنوان البطاقة بالعربية.')
@@ -27,6 +34,11 @@ class HomeSectionItemFormSet(BaseInlineFormSet):
                     form.add_error('icon', 'اختر أيقونة البطاقة.')
                 if sum(bool(data.get(target)) for target in ('app', 'category', 'page')) != 1:
                     form.add_error(None, 'اختر وجهة واحدة فقط للبطاقة: تطبيقًا أو تصنيفًا أو صفحة.')
+
+        if self.instance.type == SectionType.EXPERT and not 1 <= len(apps) <= 6:
+            raise ValidationError('اختر للخبير من تطبيق واحد إلى 6 تطبيقات.')
+        if self.instance.type == SectionType.POLL and not 2 <= len(apps) <= 4:
+            raise ValidationError('اختر للتصويت من تطبيقين إلى 4 تطبيقات مختلفة.')
 
 
 class HomeSectionItemInline(ArabicAdminLabels, admin.TabularInline):
@@ -49,6 +61,7 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
     list_select_related = ['category']
     autocomplete_fields = ['category']
     inlines = [HomeSectionItemInline]
+    readonly_fields = ['poll_result']
 
     fieldsets = [
         ('Basic Information', {
@@ -58,10 +71,20 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
                 'subtitle_ar', 'subtitle_en', 'subtitle_ur',
                 'category', 'auto_rule',
             ],
-            'description': (
-                'يظهر القسم في الموقع إذا كان فيه 3 تطبيقات منشورة على الأقل، '
-                'أو تطبيق واحد في «تطبيق بارز»، أو بطاقتان في «بطاقات اختصار».'
-            ),
+            'description': '''
+                يظهر القسم في الموقع إذا اكتمل ما يحتاجه نوعه من التطبيقات المنشورة:
+                <ul>
+                <li>تطبيق بارز: تطبيق واحد.</li>
+                <li>تصنيف أو مجموعة مختارة: 3 تطبيقات على الأقل.</li>
+                <li>قائمة تلقائية: 3 تطبيقات على الأقل. ولا يدخل «الأعلى تقييمًا»
+                    إلا تطبيق له 5 تقييمات محتسبة أو أكثر.</li>
+                <li>بطاقات اختصار: بطاقتان على الأقل.</li>
+                <li>ترشيحات خبير: من تطبيق إلى 6. العنوان هو اسم الخبير، والسطر الفرعي يعرّف به.
+                    <strong>لا تضف إلا شخصًا حقيقيًا وافق كتابةً على نشر اسمه وترشيحاته.</strong></li>
+                <li>تصويت الزوار: من تطبيقين إلى 4. العنوان هو السؤال.
+                    الأصوات تبقى مع القسم، فأضف قسمًا جديدًا لكل سؤال جديد.</li>
+                </ul>
+            ''',
         }),
         ('Display', {
             'fields': ['visible_count', 'sort_order', 'is_active', 'starts_at', 'ends_at'],
@@ -72,6 +95,21 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
         css = {'all': ['home/section_form.css']}
         js = ['home/section_form.js']
 
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj and obj.type == SectionType.POLL:
+            fieldsets.append(('نتيجة التصويت', {'fields': ['poll_result']}))
+        return fieldsets
+
+    @admin.display(description='الأصوات')
+    def poll_result(self, obj):
+        result = poll_result(obj)
+        names = dict(App.objects.values_list('slug', 'name_ar'))
+        return format_html_join('', '<div>{}: {}</div>', [
+            ('عدد الأصوات', result['total']),
+            *((names[option['app']], f"{option['percent']}%") for option in result['options']),
+        ])
+
     @admin.display(description='عدد التطبيقات المنشورة أو البطاقات')
     def content_count(self, obj):
         if obj.type == SectionType.CARDS:
@@ -79,7 +117,10 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
         if obj.type == SectionType.CATEGORY:
             return obj.category.apps.filter(status='published').count()
         if obj.type == SectionType.AUTO:
-            return App.objects.filter(status='published').count()
+            published = App.objects.filter(status='published')
+            if obj.auto_rule == AutoRule.TOP_RATED:
+                published = published.filter(review_count__gt=0)
+            return published.count()
         return obj.items.filter(app__status='published').count()
 
     def changelist_view(self, request, extra_context=None):

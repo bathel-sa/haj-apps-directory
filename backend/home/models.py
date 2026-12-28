@@ -12,11 +12,14 @@ class SectionType(models.TextChoices):
     COLLECTION = 'collection', 'مجموعة مختارة'
     AUTO = 'auto', 'قائمة تلقائية'
     CARDS = 'cards', 'بطاقات اختصار'
+    EXPERT = 'expert', 'ترشيحات خبير'
+    POLL = 'poll', 'تصويت الزوار'
 
 
 class AutoRule(models.TextChoices):
     NEWEST = 'newest', 'الأحدث إضافة'
     MOST_VIEWED = 'most_viewed', 'الأكثر مشاهدة'
+    TOP_RATED = 'top_rated', 'الأعلى تقييمًا'
 
 
 class CardIcon(models.TextChoices):
@@ -58,7 +61,7 @@ class HomeSection(BaseModel):
     title_ur = models.CharField('العنوان بالأردية', max_length=100, blank=True)
     subtitle_ar = models.CharField(
         'السطر الفرعي بالعربية', max_length=200, blank=True,
-        help_text='في «تطبيق بارز»: سبب الاختيار في سطر واحد.'
+        help_text='في «تطبيق بارز»: سبب الاختيار في سطر واحد. في «ترشيحات خبير»: من هو الخبير.'
     )
     subtitle_en = models.CharField('السطر الفرعي بالإنجليزية', max_length=200, blank=True)
     subtitle_ur = models.CharField('السطر الفرعي بالأردية', max_length=200, blank=True)
@@ -119,7 +122,7 @@ class HomeSection(BaseModel):
 
 class HomeSectionItem(models.Model):
     """
-    An app of a spotlight or collection section, or a card of a cards section.
+    An app of a spotlight, collection, expert or poll section, or a card of a cards section.
     What each type needs is checked in HomeSectionItemFormSet (home/admin.py).
     """
     section = models.ForeignKey(HomeSection, on_delete=models.CASCADE, related_name='items')
