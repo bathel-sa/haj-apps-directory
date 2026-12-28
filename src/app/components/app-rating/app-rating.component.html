@@ -1,0 +1,83 @@
+<section aria-labelledby="rating-title">
+  <h2 id="rating-title" tabindex="-1">{{ "rating.title" | translate }}</h2>
+  <div class="stars" role="radiogroup" aria-labelledby="rating-title" (keydown)="onArrow($event)">
+    @for (value of [1, 2, 3, 4, 5]; track value) {
+      <label [class.on]="value <= stars()">
+        <input
+          type="radio"
+          name="rating"
+          [checked]="value === stars()"
+          [attr.aria-label]="plural('rating.stars', value) | translate: { count: value }"
+          (click)="choose(value)"
+        />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 2.2 3 6.3 6.9.9-5 4.8 1.2 6.9-6.1-3.4-6.1 3.4 1.2-6.9-5-4.8 6.9-.9z" />
+        </svg>
+      </label>
+    }
+  </div>
+
+  @if (isEditing()) {
+    @if (stars()) {
+      <p class="note" id="rating-tags">{{ "rating.tagsLabel" | translate }}</p>
+      <div class="tags" role="group" aria-labelledby="rating-tags">
+        @for (tag of allTags; track tag) {
+          <button type="button" [attr.aria-pressed]="tags().includes(tag)" (click)="toggle(tag)">
+            {{ "rating.tags." + tag | translate }}
+          </button>
+        }
+      </div>
+      @if (status() === "failed") {
+        <p class="failure" role="alert">{{ "rating.failed" | translate }}</p>
+      }
+      <button type="button" class="send" #sendButton [attr.aria-busy]="status() === 'sending'" (click)="send()">
+        {{ (status() === "sending" ? "rating.sending" : status() === "failed" ? "rating.retry" : "rating.send") | translate }}
+      </button>
+    }
+    <p class="note">
+      {{ "rating.note" | translate }} ·
+      <a [routerLink]="['/', lang(), 'privacy']" target="_blank">{{ "privacy.title" | translate }}</a>
+    </p>
+  } @else {
+    <p class="thanks" #thanks tabindex="-1">{{ (status() === "sent" ? "rating.thanks" : "rating.yours") | translate }}</p>
+    @if (tags().length) {
+      <p class="note">
+        @for (tag of tags(); track tag) {
+          {{ "rating.tags." + tag | translate }}{{ $last ? "" : " · " }}
+        }
+      </p>
+    }
+    <button type="button" class="edit" (click)="isEditing.set(true)">{{ "rating.edit" | translate }}</button>
+  }
+
+  @let ratings = countKey() | translate: { count: summary().count };
+  @if (summary().average; as average) {
+    <div class="summary">
+      <p>
+        <strong>{{ "rating.outOf" | translate: { average: average | number: "1.1-1" } }} · {{ ratings }}</strong>
+      </p>
+      <ul>
+        @for (row of summary().tags; track row.tag) {
+          <li>
+            <span>{{ "rating.tags." + row.tag | translate }}</span>
+            <span class="bar"><span [style.width.%]="row.percent"></span></span>
+            <span class="percent">{{ row.percent }}%</span>
+          </li>
+        } @empty {
+          @if (hasNoDetails()) {
+            <li class="failure">
+              {{ "rating.noDetails" | translate }}
+              <button type="button" (click)="load()">{{ "rating.retry" | translate }}</button>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+  } @else {
+    <p class="so-far">
+      @if (summary().count) {
+        {{ "rating.soFar" | translate: { ratings } }}
+      }
+    </p>
+  }
+</section>
