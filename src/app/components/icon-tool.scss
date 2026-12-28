@@ -1,0 +1,51 @@
+// The actions of an app: buttons with words, and on phones a row of icons with one word below each.
+// Listed last in styleUrls, after the styles of the button itself.
+.short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .long {
+    display: none;
+  }
+
+  span.short {
+    display: block;
+  }
+
+  // Named twice to outweigh the styles of each button
+  :host button.tool.tool {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    box-shadow: none;
+    color: var(--text-color, #272424) !important;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+    transform: none;
+
+    svg {
+      display: block;
+      box-sizing: border-box;
+      width: 52px;
+      height: 52px;
+      padding: 14px;
+      border-radius: 50%;
+      background: var(--circle, #f7f2e6);
+      color: var(--sign, #0d0b09) !important;
+    }
+
+    &:lang(ur) {
+      line-height: 2;
+    }
+  }
+}
