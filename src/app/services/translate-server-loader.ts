@@ -36,7 +36,7 @@ const EN_TRANSLATIONS = {
     switchToLight: "Switch to light mode",
   },
   footer: {
-    copyright: "A Bathel Initiative for Hajj Technologies, 1447 H",
+    copyright: "A Bathel Initiative for Hajj Technologies, 1448 H",
     useful_links: "Quick Links",
     about_us: "About Us",
     contact_us: "Contact Us",
@@ -148,7 +148,7 @@ const EN_TRANSLATIONS = {
       verified: "All applications are tested and verified by specialists",
       expert: "Professional evaluations from experts in Quranic technology",
       updated: "Continuous updates and addition of new applications",
-      free: "Completely free service with no advertisements",
+      free: "Completely free service",
       opensource: "Open-source and transparent project",
     },
     categories: "Application Categories",
@@ -320,7 +320,7 @@ const AR_TRANSLATIONS = {
     switchToLight: "تفعيل الوضع الفاتح",
   },
   footer: {
-    copyright: "مبادرة باذل لتقنيات الحج، ١٤٤٧ هـ",
+    copyright: "مبادرة باذل لتقنيات الحج، ١٤٤٨ هـ",
     useful_links: "روابط سريعة",
     about_us: "عن المشروع",
     contact_us: "تواصل معنا",
