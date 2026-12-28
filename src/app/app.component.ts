@@ -61,6 +61,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Hide header for internal tool pages
   public hideChrome = false;
+  /** Where its button would cover the buttons of a list */
+  public hideMap = false;
 
   // Navbar compact mode with inline search
   public isNavbarCompact = false;
@@ -132,7 +134,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
     ).subscribe(() => {
-      this.hideChrome = !!this.route.snapshot.firstChild?.data?.['hideChrome'];
+      const { hideChrome, hideMap } = this.route.snapshot.firstChild?.data ?? {};
+      this.hideChrome = !!hideChrome;
+      this.hideMap = !!(hideChrome || hideMap);
       this.updateAddresses();
     });
 

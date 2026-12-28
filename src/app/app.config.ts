@@ -1,5 +1,5 @@
 import { ApplicationConfig, ErrorHandler, APP_INITIALIZER, PLATFORM_ID } from '@angular/core';
-import { provideRouter, Router, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, Router, withInMemoryScrolling, withNavigationErrorHandler } from '@angular/router';
 import * as Sentry from '@sentry/angular';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS, withFetch } from '@angular/common/http';
@@ -90,7 +90,14 @@ const ngZorroConfig: NzConfig = {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'disabled' })),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' }),
+      // A page open since before an update cannot load the parts of the new version: open the address afresh
+      withNavigationErrorHandler(({ error, url }) => {
+        if (/dynamically imported module|module script/i.test(String(error)) && navigator.onLine) location.assign(url);
+      }),
+    ),
     provideAnimations(),
     provideHttpClient(withInterceptorsFromDi(), withFetch()),
     provideNzConfig(ngZorroConfig),
