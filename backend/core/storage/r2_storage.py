@@ -11,10 +11,12 @@ from io import BytesIO
 from django.core.files.storage import Storage
 from django.core.files.base import ContentFile
 from django.conf import settings
+from django.utils.deconstruct import deconstructible
 
 logger = logging.getLogger(__name__)
 
 
+@deconstructible
 class R2Storage(Storage):
     """
     Django Storage backend for Cloudflare R2.
