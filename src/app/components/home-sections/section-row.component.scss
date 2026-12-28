@@ -151,7 +151,14 @@ li {
   }
 }
 
+.about {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
 .description {
+  flex: 1;
   color: var(--muted) !important;
   font-size: 15px;
   line-height: 1.5;

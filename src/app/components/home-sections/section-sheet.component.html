@@ -13,6 +13,9 @@
         <span class="grip" aria-hidden="true"></span>
         <div class="titles">
           <h2 id="section-sheet-title" tabindex="-1" autofocus>{{ section.title }}</h2>
+          @if (section.type === "expert" && section.subtitle) {
+            <p>{{ section.subtitle }}</p>
+          }
           <p>{{ section.countKey | translate: { count: section.apps.length } }}</p>
         </div>
         <button type="button" class="close" [attr.aria-label]="'home.close' | translate" (click)="close()">
@@ -21,30 +24,22 @@
           </svg>
         </button>
       </header>
-      <div class="sorts" role="group" [attr.aria-label]="'appList.filter.sort' | translate">
-        @for (option of sorts; track option.value) {
-          <button
-            type="button"
-            [attr.aria-pressed]="sort() === option.value"
-            (click)="sort.set(option.value); list.scrollTop = 0"
-          >
-            {{ option.label | translate }}
-          </button>
-        }
-      </div>
+      @if (section.apps.length > 3) {
+        <div class="sorts" role="group" [attr.aria-label]="'appList.filter.sort' | translate">
+          @for (option of sorts(); track option.value) {
+            <button
+              type="button"
+              [attr.aria-pressed]="sort() === option.value"
+              (click)="sort.set(option.value); list.scrollTop = 0"
+            >
+              {{ option.label | translate }}
+            </button>
+          }
+        </div>
+      }
       <ul #list>
         @for (item of sorted(); track item.app.slug) {
-          <li>
-            <a [routerLink]="['/', lang(), 'app', item.app.slug]">
-              @if (item.app.applicationIcon; as icon) {
-                <img alt="" width="56" height="56" loading="lazy" decoding="async" [src]="icon" />
-              }
-              <span class="text">
-                <strong>{{ item.name }}</strong>
-                <span>{{ item.description }}</span>
-              </span>
-            </a>
-          </li>
+          <li appRow [item]="item" [lang]="lang()"></li>
         }
       </ul>
     </div>
