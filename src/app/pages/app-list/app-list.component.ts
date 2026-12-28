@@ -12,7 +12,7 @@ import {
   inject,
 } from "@angular/core";
 import { CommonModule, isPlatformBrowser, SlicePipe } from "@angular/common";
-import { RouterModule, ActivatedRoute, Router } from "@angular/router";
+import { RouterModule, ActivatedRoute, NavigationSkipped, NavigationStart, ParamMap, Router } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { NzGridModule } from "ng-zorro-antd/grid";
 import { NzCardModule } from "ng-zorro-antd/card";
@@ -38,9 +38,11 @@ import {
 } from "rxjs/operators";
 import { SeoService, SITE_NAMES } from "../../services/seo.service";
 import { RAMADAN_MODE } from "../../guards/ramadan-redirect.guard";
-import { OptimizedImageComponent } from "../../components/optimized-image/optimized-image.component";
+import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
 import { PrayerHeroComponent } from "../../components/prayer-hero/prayer-hero.component";
 import { LiveSheetService } from "../../components/live-sheet/live-sheet.component";
+import { HomeSectionsComponent } from "../../components/home-sections/home-sections.component";
+import { appsCountKey } from "../../services/home.service";
 import { LucideAngularModule } from "lucide-angular";
 import { NavbarScrollService } from "../../services/navbar-scroll.service";
 
@@ -60,8 +62,9 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
     NzSpinModule,
     NzAlertModule,
     TranslateModule,
-    OptimizedImageComponent,
+    AppCoverComponent,
     PrayerHeroComponent,
+    HomeSectionsComponent,
     LucideAngularModule,
   ],
   templateUrl: "./app-list.component.html",
@@ -95,6 +98,10 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   currentLang: "en" | "ar" | "ur" = "en";
   selectedCategory: string = "all";
   isDarkMode = false;
+  /** Where the reader was on each page, so that Back returns there */
+  private static readonly leftAt = new Map<string, number>();
+  private url = location.pathname;
+  private isBack = false;
   private destroy$ = new Subject<void>();
   private isInitialLoad = true;
   // Cache for star arrays to prevent NG0100 errors from creating new references on each change detection
@@ -105,7 +112,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Scroll-based navbar compact mode
   private isNavbarCompact = false;
-  private searchSectionTop = 0;
+  private searchSectionTop = Infinity; // until it is measured
   private navbarHeight = 100; // Approximate navbar height
 
   constructor(
@@ -120,6 +127,19 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     private cdr: ChangeDetectorRef,
     private navbarScrollService: NavbarScrollService,
   ) {
+    this.selectedCategory = this.categoryOf(this.route.snapshot.paramMap);
+    this.isBack = this.router.getCurrentNavigation()?.trigger === "popstate";
+    this.router.events.pipe(takeUntil(this.destroy$)).subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.isBack = event.navigationTrigger === "popstate";
+        if (!this.isBack) AppListComponent.leftAt.set(this.url, window.scrollY);
+      } else if (event instanceof NavigationSkipped) {
+        // The logo or "Home" on the home itself
+        this.clearSearch();
+        window.scrollTo(0, 0);
+      }
+    });
+
     // Get initial language from URL if in browser
     if (isPlatformBrowser(this.platformId)) {
       const urlPath = window.location.pathname;
@@ -151,7 +171,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     // Only subscribe to error$ - loading is managed locally for retry actions only
     // No loading$ subscription = no spinner on initial page load
     this.apiService.error$.pipe(takeUntil(this.destroy$)).subscribe((error) => {
-      this.error = error;
+      this.error = error && this.loadErrorText;
     });
   }
 
@@ -179,17 +199,20 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadData();
 
     // Handle smart_search query param from navbar search
+    let isFromAddress = false;
     this.route.queryParamMap
-      .pipe(
-        filter((params) => params.has("smart_search")),
-        takeUntil(this.destroy$),
-      )
+      .pipe(takeUntil(this.destroy$))
       .subscribe((params) => {
         const query = params.get("smart_search") || "";
         if (query.trim()) {
+          isFromAddress = true;
           this.searchQuery = query;
           this.searchType = "smart";
           this.onSearch();
+        } else if (isFromAddress) {
+          isFromAddress = false;
+          this.clearSearch();
+          this.placeReader();
         }
       });
 
@@ -200,7 +223,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
         debounceTime(50),
         switchMap((params) => {
           const lang = params.get("lang");
-          const category = params.get("category");
+          this.url = location.pathname; // one component for the home and the categories
 
           if (lang && ["ar", "en", "ur"].includes(lang)) {
             this.currentLang = lang as "en" | "ar" | "ur";
@@ -210,7 +233,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
           }
 
           // Set the selected category
-          this.selectedCategory = category ? category.toLowerCase() : "all";
+          this.selectedCategory = this.categoryOf(params);
 
           // Wait for apps to be loaded before filtering
           return this.apiService.apps$.pipe(
@@ -229,13 +252,12 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
         takeUntil(this.destroy$),
       )
       .subscribe(() => {
-        // Scroll to top of page when route changes (browser only)
         // Skip on initial load to prevent snapping user back to top during loading
         if (isPlatformBrowser(this.platformId)) {
           if (this.isInitialLoad) {
             this.isInitialLoad = false;
-          } else if (!history.state?.keepScroll) {
-            window.scrollTo({ top: 0, behavior: "auto" });
+          } else if (this.isBack || !history.state?.keepScroll) {
+            this.placeReader();
           }
         }
 
@@ -251,10 +273,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
         this.apps = apiApps.map((app) =>
           this.apiService.formatAppForDisplay(app),
         );
-        // If no category is selected, update filtered apps
-        if (this.selectedCategory === "all" && !this.searchQuery.trim()) {
-          this.filteredApps = this.apps;
-        }
+        if (!this.isSmartSearchActive) this.applyCategoryAndSearchFilters();
       });
 
     // Subscribe to categories from API service
@@ -270,6 +289,9 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       // Calculate search section position after view init
       setTimeout(() => this.calculateSearchSectionPosition(), 100);
 
+      // Not on the first page of the visit: the browser places that one
+      if (this.router.lastSuccessfulNavigation) this.placeReader();
+
       // Update navbar scroll service with initial state
       this.updateNavbarSearchState();
     }
@@ -281,6 +303,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     // Reset compact mode when leaving the page
     if (isPlatformBrowser(this.platformId)) {
       this.navbarScrollService.setCompactMode(false);
+      window.scrollTo(0, 0); // the router does not: the next page would open at this page's scroll position
     }
   }
 
@@ -392,12 +415,38 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
         const hasNoApps =
           !appsResponse?.results || appsResponse.results.length === 0;
         if (hasNoCategories && hasNoApps && !this.error) {
-          this.error =
-            (this.currentLang === "ar" || this.currentLang === "ur")
-              ? "تعذر تحميل المحتوى. يرجى التحقق من اتصالك بالإنترنت وإعادة تحميل الصفحة."
-              : "Unable to load content. Please check your connection and refresh the page.";
+          this.error = this.loadErrorText;
         }
       });
+  }
+
+  private categoryOf(params: ParamMap): string {
+    const category = params.get("category")?.toLowerCase();
+    return !category || category === "apps" ? "all" : category;
+  }
+
+  /** Back returns to the same place; the home opens at the top, and a list of apps at the apps, below the hero */
+  private placeReader(): void {
+    const { isBack, url } = this;
+    // After the page has drawn its new content
+    setTimeout(() => {
+      if (isBack) window.scrollTo(0, AppListComponent.leftAt.get(url) ?? 0);
+      else if (this.showsSections) window.scrollTo(0, 0);
+      else document.querySelector(".categories-bar")?.scrollIntoView();
+    });
+  }
+
+  private clearSearch(): void {
+    this.searchQuery = "";
+    this.searchType = "traditional";
+    this.onSearch();
+    this.updateNavbarSearchState();
+  }
+
+  private get loadErrorText(): string {
+    return this.currentLang === "en"
+      ? "Unable to load content. Please check your connection and refresh the page."
+      : "تعذر تحميل المحتوى. يرجى التحقق من اتصالك بالإنترنت وإعادة تحميل الصفحة.";
   }
 
   /** Fires on every keystroke — only does local filtering (no smart search animation) */
@@ -428,6 +477,9 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       this.applyCategoryAndSearchFilters();
       return;
     }
+
+    this.isBack = false;
+    this.placeReader();
 
     if (this.searchType === "smart") {
       this.isSmartSearching = true;
@@ -501,8 +553,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       this.isCategoryMenuOpen = false;
       this.categoryPicker?.nativeElement.focus({ preventScroll: true });
     }
-    const route = slug === "all" ? ["/", this.currentLang] : ["/", this.currentLang, slug];
-    this.router.navigate(route, { state: { keepScroll: true } });
+    this.router.navigate(["/", this.currentLang, slug === "all" ? "apps" : slug], { state: { keepScroll: true } });
   }
 
   toggleCategoryMenu(event: Event): void {
@@ -538,9 +589,18 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     return this.apps.filter((app) => this.isInCategory(app, slug) && this.isAppInSearchResults(app)).length;
   }
 
+  /** The home itself shows sections; a category, a search and /:lang/apps show the grid */
+  get showsSections(): boolean {
+    return (
+      this.selectedCategory === "all" &&
+      !this.searchQuery.trim() &&
+      this.route.snapshot.url[1]?.path !== "apps" &&
+      (this.isLoading || this.apps.length > 0)
+    );
+  }
+
   get totalKey(): string {
-    const count = this.filteredApps.length;
-    return `appList.count.${count === 0 ? "zero" : new Intl.PluralRules(this.currentLang).select(count)}`;
+    return appsCountKey(this.filteredApps.length, this.currentLang);
   }
 
   get sortedApps(): QuranApp[] {
@@ -848,27 +908,6 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     const result = created >= threshold;
     this.newAppCache.set(app.id, result);
     return result;
-  }
-
-  /**
-   * Aggressive loading strategy for LCP optimization
-   * Load first 4 images eagerly with high priority for immediate above-the-fold content
-   */
-  getImageLoadingStrategy(index: number): "eager" | "lazy" {
-    // More aggressive eager loading for better LCP
-    // First 4 images (top row on desktop) load eagerly
-    return index < 4 ? "eager" : "lazy";
-  }
-
-  /**
-   * Aggressive priority strategy for LCP improvement
-   */
-  getImagePriority(index: number): "high" | "low" | "auto" {
-    // First image gets highest priority for LCP
-    // Next 2 images get high priority for above-the-fold
-    if (index === 0) return "high"; // LCP candidate
-    if (index < 3) return "high"; // Above-the-fold
-    return "low";
   }
 
   /**

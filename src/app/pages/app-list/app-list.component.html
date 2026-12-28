@@ -68,7 +68,7 @@
             "
             [(ngModel)]="searchQuery"
             (ngModelChange)="onTypingSearch()"
-            (keyup.enter)="onSearch()"
+            (keyup.enter)="onSearch(); $any($event.target).blur()"
             aria-label="Search apps"
           />
           <button class="search-button" (click)="onSearch()">
@@ -157,14 +157,16 @@
     </div>
   }
 
-  <div class="bar-end">
-    <span class="bar-total" aria-live="polite">{{ totalKey | translate: { count: filteredApps.length } }}</span>
-    <select [(ngModel)]="sortBy" [attr.aria-label]="'appList.filter.sort' | translate">
-      <option value="featured">{{ "appList.filter.featured" | translate }}</option>
-      <option value="newest">{{ "appList.filter.newest" | translate }}</option>
-      <option value="name">{{ "appList.filter.name" | translate }}</option>
-    </select>
-  </div>
+  @if (!showsSections) {
+    <div class="bar-end">
+      <span class="bar-total" aria-live="polite">{{ totalKey | translate: { count: filteredApps.length } }}</span>
+      <select [(ngModel)]="sortBy" [attr.aria-label]="'appList.filter.sort' | translate">
+        <option value="featured">{{ "appList.filter.featured" | translate }}</option>
+        <option value="newest">{{ "appList.filter.newest" | translate }}</option>
+        <option value="name">{{ "appList.filter.name" | translate }}</option>
+      </select>
+    </div>
+  }
 </div>
 
 <!-- Ramadan Banner -->
@@ -202,6 +204,9 @@
 }
 
 <!-- Main Content -->
+@if (showsSections) {
+<app-home-sections [apps]="apps" [lang]="currentLang"></app-home-sections>
+} @else {
 <div class="main-content">
   <!-- Error Alert -->
   @if (error) {
@@ -234,7 +239,6 @@
           </div>
           <div class="card-body">
             <div class="app-info">
-              <div class="shimmer-icon"></div>
               <div class="shimmer-text-group">
                 <div class="shimmer-line shimmer-title"></div>
                 <div class="shimmer-line shimmer-desc"></div>
@@ -318,68 +322,42 @@
         >
           <!-- Cover Image -->
           <div class="card-cover">
-            @let appIsNew = isNewApp(app);
-            @if (app.featured || appIsNew) {
-              <div class="card-badges">
-                @if (app.featured) {
-                  <span class="badge badge--featured">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path
-                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                      />
-                    </svg>
-                    {{ "appList.badges.featured" | translate }}
-                  </span>
-                }
-                @if (appIsNew) {
-                  <span class="badge badge--new">
-                    {{ "appList.badges.new" | translate }}
-                  </span>
-                }
-              </div>
-            }
-            <app-optimized-image
-              [src]="
-                (currentLang === 'en' ? app.mainImage_en : currentLang === 'ur' ? (app.mainImage_ur || app.mainImage_ar) : app.mainImage_ar) ||
-                'https://itqan.dev/images/home/hero-card-mushaf.svg'
-              "
-              [alt]="app.Name_En + ' screenshot'"
-              cssClass="cover-image"
-              width="400"
-              height="240"
-              aspectRatio="5/3"
-              [loading]="getImageLoadingStrategy(i)"
-              [fetchpriority]="getImagePriority(i)"
-            ></app-optimized-image>
+            <app-cover [app]="app" [lang]="currentLang" size="card" [priority]="i < 4">
+              @let appIsNew = isNewApp(app);
+              @if (app.featured || appIsNew) {
+                <div class="card-badges">
+                  @if (app.featured) {
+                    <span class="badge badge--featured">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                        />
+                      </svg>
+                      {{ "appList.badges.featured" | translate }}
+                    </span>
+                  }
+                  @if (appIsNew) {
+                    <span class="badge badge--new">
+                      {{ "appList.badges.new" | translate }}
+                    </span>
+                  }
+                </div>
+              }
+            </app-cover>
           </div>
 
           <!-- Card Body -->
           <div class="card-body">
             <!-- App Info Row -->
             <div class="app-info">
-              <div class="app-icon-wrapper">
-                <app-optimized-image
-                  [src]="
-                    app.applicationIcon ||
-                    'https://itqan.dev/images/home/hero-card-mushaf.svg'
-                  "
-                  [alt]="app.Name_En + ' icon'"
-                  cssClass="app-icon"
-                  width="56"
-                  height="56"
-                  aspectRatio="1/1"
-                  loading="lazy"
-                  fetchpriority="low"
-                ></app-optimized-image>
-              </div>
               <div class="app-details">
                 <h3 class="app-name" itemprop="name">
                   {{ currentLang === "en" ? app.Name_En : (currentLang === "ur" ? (app.Name_Ur || app.Name_Ar) : app.Name_Ar) }}
@@ -423,19 +401,21 @@
             <!-- Stats Row -->
             <div class="stats-row">
               <!-- Rating -->
-              <div class="stat-item">
-                <div>
-                  <span class="stat-icon"
-                    ><img src="assets/images/starr.svg" alt="Rating star"
-                  /></span>
-                  <span class="stat-value" style="margin: 3px">
-                    {{ app.Apps_Avg_Rating || 0 | number: "1.1-1" }}</span
-                  >
+              @if (app.Review_Count) {
+                <div class="stat-item">
+                  <div>
+                    <span class="stat-icon"
+                      ><img src="assets/images/starr.svg" alt="Rating star"
+                    /></span>
+                    <span class="stat-value" style="margin: 3px">
+                      {{ app.Apps_Avg_Rating || 0 | number: "1.1-1" }}</span
+                    >
+                  </div>
+                  <span class="stat-label">{{
+                    currentLang === "en" ? "Rating" : "التقييمات"
+                  }}</span>
                 </div>
-                <span class="stat-label">{{
-                  currentLang === "en" ? "Rating" : "التقييمات"
-                }}</span>
-              </div>
+              }
 
               <!-- Platform -->
               <div class="stat-item">
@@ -542,3 +522,4 @@
     }
   }
 </div>
+}
