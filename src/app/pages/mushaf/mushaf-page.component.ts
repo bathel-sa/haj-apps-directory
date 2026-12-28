@@ -21,6 +21,8 @@ import { MushafStore } from './mushaf-store';
 
 /** Height over width of a printed page */
 const PAGE_RATIO = 550 / 345;
+/** Width over height of the frame around the name of a surah */
+const FRAME_RATIO = 846.3 / 95.5;
 const HOLD_MS = 450;
 const MOVED_PX = 10;
 /** iPhone draws nothing on a canvas with more pixels than this */
@@ -33,7 +35,18 @@ const MAX_CANVAS_PIXELS = 16e6;
   imports: [TranslateModule],
   template: `
     <div class="sheet" [style.height.px]="height()">
-      <svg aria-hidden="true"><path [attr.d]="highlight()" /></svg>
+      <svg aria-hidden="true">
+        <path [attr.d]="highlight()" />
+        @for (frame of frames(); track $index) {
+          <svg:image
+            href="assets/mushaf/surah-frame.svg"
+            [attr.x]="frame.x"
+            [attr.y]="frame.y"
+            [attr.width]="frame.width"
+            [attr.height]="frame.height"
+          />
+        }
+      </svg>
       <canvas #canvas role="img" [attr.aria-label]="label()"></canvas>
     </div>
     @if (hasFailed()) {
@@ -73,6 +86,7 @@ export class MushafPageComponent {
 
   protected readonly height = signal<number | null>(null);
   protected readonly highlight = signal('');
+  protected readonly frames = signal<{ x: number; y: number; width: number; height: number }[]>([]);
   protected readonly hasFailed = signal(false);
 
   protected readonly host: HTMLElement = inject(ElementRef).nativeElement;
@@ -147,7 +161,10 @@ export class MushafPageComponent {
     const pageH = isSideways ? Math.round(viewportW * PAGE_RATIO) : viewportH;
     const printed = { viewportW, viewportH: pageH, fillHeight: this.fill() };
     const zoom = this.step() ? page.zoomAtStep(printed, this.step()) : 1;
-    const layout = page.layout(zoom > 1 ? { viewportW, viewportH, reflow: { zoom } } : printed);
+    const layout = page.layout(
+      // The name of a surah keeps its printed size, to stay inside its frame
+      zoom > 1 ? { viewportW, viewportH, reflow: { zoom }, bannerZoom: 1 } : printed,
+    );
     const height = zoom > 1 ? Math.max(layout.contentH, viewportH) : pageH;
     this.height.set(height);
     this.view = { scale: layout.fitScale, offsetX: layout.fitX, offsetY: layout.fitY };
@@ -161,7 +178,24 @@ export class MushafPageComponent {
     canvas.style.height = `${height}px`;
     this.ratio = ratio;
     this.paint(page);
+    this.frame(page);
     this.mark(page);
+  }
+
+  private frame(page: any): void {
+    const { scale, offsetX, offsetY } = this.view;
+    this.frames.set(
+      page.surahHeadersView().map((name: any) => {
+        const width = (name.x1 - name.x0) * scale;
+        const height = width / FRAME_RATIO;
+        return {
+          x: offsetX + ((name.titleX0 + name.titleX1) / 2) * scale - width / 2,
+          y: offsetY + ((name.titleY0 + name.titleY1) / 2) * scale - height / 2,
+          width,
+          height,
+        };
+      }),
+    );
   }
 
   private paint(page: any): void {

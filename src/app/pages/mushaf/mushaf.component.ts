@@ -19,7 +19,7 @@ import { map } from 'rxjs';
 import { LiveSheetService } from '../../components/live-sheet/live-sheet.component';
 import { MushafPageComponent } from './mushaf-page.component';
 import { LAST_PAGE, MushafStore } from './mushaf-store';
-import { RECITERS, Recitation } from './recitation';
+import { HARAM_RECITERS, Recitation, Reciter, otherReciters } from './recitation';
 
 /** Verses about Hajj, Umrah and the Sacred House; titles in the translations under mushaf.hajj */
 const HAJJ_VERSES = [
@@ -31,6 +31,7 @@ const HAJJ_VERSES = [
   { id: 'entry', surah: 48, verses: '27' },
 ];
 const BOOKMARK_KEY = 'mushaf-bookmark';
+const RECITER_KEY = 'mushaf-reciter';
 const SWIPE_PX = 50;
 const LAST_STEP = 3;
 
@@ -46,6 +47,22 @@ const pageNumber = (value: unknown): number | null => {
   const page = Number(value);
   return Number.isInteger(page) && page >= 1 && page <= LAST_PAGE ? page : null;
 };
+const readReciter = (): Reciter | null => {
+  try {
+    const { id, name } = JSON.parse(localStorage.getItem(RECITER_KEY)!);
+    return Number.isInteger(id) && typeof name === 'string' ? { id, name } : null;
+  } catch {
+    return null;
+  }
+};
+/** Letters that people type in more than one way become one, so a search finds them all */
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[\u064b-\u0652\s'’-]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[ىی]/g, 'ي');
 const readBookmark = () => {
   try {
     return pageNumber(localStorage.getItem(BOOKMARK_KEY));
@@ -69,7 +86,6 @@ const readBookmark = () => {
 })
 export class MushafComponent {
   protected readonly lastPage = LAST_PAGE;
-  protected readonly reciters = RECITERS;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -97,7 +113,22 @@ export class MushafComponent {
   protected readonly shownPage = computed(() => this.dragged() ?? this.page());
   protected readonly tab = signal<'hajj' | 'surahs' | 'juz'>('hajj');
   protected readonly query = signal('');
-  protected readonly reciter = signal(RECITERS[0].id);
+  private readonly reciter = signal<Reciter>(readReciter() ?? { id: HARAM_RECITERS[0].id, name: '' });
+  protected readonly reciterName = computed(() => this.haramReciters().find(({ id }) => id === this.reciter().id)?.name ?? this.reciter().name);
+  /** The index gives its place to the list of reciters */
+  protected readonly isPickingReciter = signal(false);
+  protected readonly hasRecitersFailed = signal(false);
+  private readonly others = signal<Reciter[]>([]);
+  private readonly haramReciters = computed(() => HARAM_RECITERS.map(({ id, ar, en }) => ({ id, name: this.lang() === 'en' ? en : ar })));
+  protected readonly reciterGroups = computed(() => {
+    const query = plain(this.query());
+    return [
+      { title: 'mushaf.haramReciters', reciters: this.haramReciters() },
+      { title: 'mushaf.otherReciters', reciters: this.others() },
+    ]
+      .map((group) => ({ ...group, reciters: group.reciters.filter(({ name }) => plain(name).includes(query)) }))
+      .filter(({ reciters }) => reciters.length);
+  });
 
   protected readonly recitation = new Recitation();
   private readonly picked = signal<string | null>(null);
@@ -254,16 +285,37 @@ export class MushafComponent {
     if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), hint === 'focusHint' ? 1800 : 4000);
   }
 
-  protected openIndex(): void {
+  protected openIndex(isPickingReciter = false): void {
     this.isMenuOpen.set(false);
+    this.query.set('');
+    this.isPickingReciter.set(isPickingReciter);
     this.isIndexOpen.set(true);
+    if (isPickingReciter) this.loadReciters();
+  }
+
+  protected closeIndex(): void {
+    this.isIndexOpen.set(false);
+    this.query.set('');
+    this.isPickingReciter.set(false);
+  }
+
+  protected loadReciters(): void {
+    this.hasRecitersFailed.set(false);
+    otherReciters(this.lang()).then(
+      (reciters) => this.others.set(reciters),
+      () => this.hasRecitersFailed.set(true),
+    );
+  }
+
+  protected isReciter(id: number): boolean {
+    return id === this.reciter().id;
   }
 
   protected openFrom(page: number | null, target: string | null = null): void {
     if (!page) return;
     this.recitation.stop();
     this.picked.set(target);
-    this.isIndexOpen.set(false);
+    this.closeIndex();
     this.go(page);
   }
 
@@ -280,8 +332,14 @@ export class MushafComponent {
     }
   }
 
-  protected pickReciter(event: Event): void {
-    this.reciter.set(Number((event.target as HTMLSelectElement).value));
+  protected pickReciter(reciter: Reciter): void {
+    this.reciter.set(reciter);
+    try {
+      localStorage.setItem(RECITER_KEY, JSON.stringify(reciter));
+    } catch {
+      // Private windows: the choice lasts until the page closes
+    }
+    this.closeIndex();
     const verse = this.recitation.verse();
     if (!verse) return;
     if (this.recitation.isPlaying()) this.recite(verse);
@@ -294,7 +352,7 @@ export class MushafComponent {
   private recite(target: string): void {
     const [surah, verse] = target.split(':').map((part) => parseInt(part, 10));
     this.picked.set(null);
-    this.recitation.play(this.reciter(), surah, verse);
+    this.recitation.play(this.reciter().id, surah, verse);
   }
 
   protected toggleBookmark(): void {
@@ -325,7 +383,7 @@ export class MushafComponent {
     if (event.key === 'ArrowLeft') this.turn(1);
     else if (event.key === 'ArrowRight') this.turn(-1);
     else if (event.key === 'Escape') {
-      this.isIndexOpen.set(false);
+      this.closeIndex();
       this.setFocus(false);
     }
   }
