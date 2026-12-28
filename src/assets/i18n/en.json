@@ -152,7 +152,7 @@
     "title": "Privacy",
     "pageTitle": "Privacy | Qasid",
     "description": "What Qasid stores when you use the site, what stays in your browser, and how to delete your data",
-    "lead": "You use Qasid without an account or a name. We show no ads and do not sell your data. This is what we store.",
+    "lead": "You use Qasid without an account or a name. We do not sell your data or use it to choose ads for you. This is what we store.",
     "sections": [
       {
         "title": "Your ratings, votes and opinion",
@@ -196,7 +196,6 @@
         ],
         "list": [
           "Cloudflare: delivers the pages and pictures of the site to you.",
-          "Google Analytics: counts the visits to the site and the pages you open, and places cookies in your browser for that.",
           "Google Fonts: some of the fonts of the site.",
           "GitHub: the flags in the list of languages.",
           "itqan.dev: a stand-in picture when an app has no pictures.",
@@ -223,6 +222,16 @@
     },
     "contact": "A question about your data?",
     "updated": "Last changed: 28 December 2026"
+  },
+  "banner": {
+    "slide": "{{number}} of {{count}}",
+    "pause": "Stop the banner",
+    "play": "Start the banner",
+    "badges": {
+      "ad": "Ad",
+      "new": "New",
+      "initiative": "Initiative"
+    }
   },
   "home": {
     "spotlight": "Featured app",
@@ -577,7 +586,7 @@
       "verified": "All applications are tested and approved by specialists.",
       "largest": "The largest collection of Hajj apps in one place",
       "opensource": "An open-source and transparent project.",
-      "free": "Completely free service with no ads",
+      "free": "Completely free service",
       "updated": "Continuous updates and addition of new applications"
     },
     "categories": "Application Categories",
