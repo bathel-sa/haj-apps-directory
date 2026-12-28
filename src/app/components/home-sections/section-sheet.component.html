@@ -35,9 +35,14 @@
       <ul #list>
         @for (item of sorted(); track item.app.slug) {
           <li>
-            <a class="card" [routerLink]="['/', lang(), 'app', item.app.slug]">
-              <app-cover [app]="item.app" [lang]="lang()" size="row"></app-cover>
-              <strong class="name">{{ item.name }}</strong>
+            <a [routerLink]="['/', lang(), 'app', item.app.slug]">
+              @if (item.app.applicationIcon; as icon) {
+                <img alt="" width="56" height="56" loading="lazy" decoding="async" [src]="icon" />
+              }
+              <span class="text">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.description }}</span>
+              </span>
             </a>
           </li>
         }

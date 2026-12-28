@@ -8,18 +8,16 @@
           <p>{{ section.subtitle }}</p>
         }
       </div>
-      @if (section.apps.length > section.visibleCount) {
-        <a
-          class="show-all"
-          [routerLink]="[]"
-          [queryParams]="{ section: section.category || section.id }"
-          queryParamsHandling="merge"
-          [state]="{ sheet: true }"
-          aria-haspopup="dialog"
-          [attr.aria-label]="('home.showAll' | translate) + ': ' + section.title"
-          >{{ "home.showAll" | translate }}</a
-        >
-      }
+      <a
+        class="show-all"
+        [routerLink]="[]"
+        [queryParams]="{ section: section.category || section.id }"
+        queryParamsHandling="merge"
+        [state]="{ sheet: true }"
+        aria-haspopup="dialog"
+        [attr.aria-label]="('home.showAll' | translate) + ': ' + section.title"
+        >{{ "home.showAll" | translate }}</a
+      >
     </header>
     <div class="rail">
       <ul #list (click)="remember()">

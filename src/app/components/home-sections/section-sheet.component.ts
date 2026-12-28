@@ -14,7 +14,6 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SheetDragDirective } from '../../directives/sheet-drag.directive';
 import type { Lang, SectionView } from '../../services/home.service';
-import { AppCoverComponent } from '../app-cover/app-cover.component';
 
 type Sort = 'suggested' | 'newest' | 'name';
 
@@ -22,7 +21,7 @@ type Sort = 'suggested' | 'newest' | 'name';
 @Component({
   selector: 'app-section-sheet',
   standalone: true,
-  imports: [RouterLink, TranslateModule, SheetDragDirective, AppCoverComponent],
+  imports: [RouterLink, TranslateModule, SheetDragDirective],
   templateUrl: './section-sheet.component.html',
   styleUrls: ['./section-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
