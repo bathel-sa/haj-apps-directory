@@ -1,0 +1,23 @@
+.take {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--muted) !important;
+  font-size: 15px;
+  cursor: pointer;
+
+  .out & {
+    color: var(--link) !important;
+    font-weight: 700;
+  }
+}
+
+.link {
+  display: block;
+  color: var(--ink) !important;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
