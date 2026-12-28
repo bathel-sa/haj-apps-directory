@@ -127,6 +127,7 @@ class AppService:
             "main_image_en": main_image_en,
             "main_image_ar": main_image_ar,
             "main_image_ur": main_image_ur,
+            "cover_color": app.cover_color,
             "google_play_link": app.google_play_link or "",
             "app_store_link": app.app_store_link or "",
             "app_gallery_link": app.app_gallery_link or "",
