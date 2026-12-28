@@ -110,10 +110,11 @@
                 </svg>
                 {{ "appDetail.share" | translate }}
               </button>
+              <app-bag-button [slug]="app.slug"></app-bag-button>
             </div>
             <div class="hero-stats">
               @if (app.Review_Count) {
-                <div class="stat-item">
+                <button type="button" class="stat-item rate-link" (click)="scrollToRating()">
                   <span class="stat-value">
                     <span class="rating-star">★</span>
                     {{ app.Apps_Avg_Rating | number: "1.1-1" }}
@@ -121,7 +122,11 @@
                   <span class="stat-label">{{
                     "appDetail.stats.rating" | translate
                   }}</span>
-                </div>
+                </button>
+              } @else {
+                <button type="button" class="rate-link" (click)="scrollToRating()">
+                  {{ "rating.rateApp" | translate }}
+                </button>
               }
               <div class="stat-item">
                 <span class="stat-value">{{ getStoreCount(app) }}</span>
@@ -639,6 +644,13 @@
             </div>
           </aside>
         </div>
+
+        <nz-divider></nz-divider>
+
+        <!-- A new one for each app, also when Back goes from one app to another -->
+        @for (slug of [app.slug]; track slug) {
+          <app-rating [app]="app" [lang]="currentLang"></app-rating>
+        }
 
         <nz-divider></nz-divider>
 

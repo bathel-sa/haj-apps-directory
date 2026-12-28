@@ -34,6 +34,8 @@ import { FormsModule } from "@angular/forms";
 import { register } from "swiper/element/bundle";
 import { Nl2brPipe } from "../../pipes/nl2br.pipe";
 import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
+import { AppRatingComponent } from "../../components/app-rating/app-rating.component";
+import { BagButtonComponent } from "../../components/bag-button/bag-button.component";
 import { SeoService } from "../../services/seo.service";
 import { environment } from "../../../environments/environment";
 // register Swiper custom elements
@@ -60,6 +62,8 @@ type AppDetailStatus = 'loading' | 'success' | 'not-found' | 'error';
     Nl2brPipe,
     SlicePipe,
     AppCoverComponent,
+    AppRatingComponent,
+    BagButtonComponent,
   ],
   templateUrl: "./app-detail.component.html",
   styleUrls: ["./app-detail.component.scss"],
@@ -815,6 +819,13 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       const elementTop = downloadsSection.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: elementTop - headerHeight - 16, behavior: "smooth" });
     }
+  }
+
+  scrollToRating() {
+    const title = this.document.querySelector<HTMLElement>("#rating-title");
+    const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    title?.scrollIntoView({ behavior: isCalm ? "instant" : "smooth" });
+    title?.focus({ preventScroll: true });
   }
 
   // Share app using Web Share API or fallback
