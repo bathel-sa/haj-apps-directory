@@ -38,6 +38,7 @@ export interface App {
   screenshots_ar: string[];
   avg_rating: number;
   review_count: number;
+  cover_color?: string;
   view_count: number;
   sort_order: number;
   featured: boolean;
@@ -521,6 +522,8 @@ export class ApiService {
       screenshots_en: app.screenshots_en,
       screenshots_ar: app.screenshots_ar,
       Apps_Avg_Rating: app.avg_rating,
+      Review_Count: app.review_count,
+      Cover_Color: app.cover_color,
       Developer_Name_En: app.developer?.name_en || null,
       Developer_Name_Ar: app.developer?.name_ar || null,
       Developer_Website: app.developer?.website || null,

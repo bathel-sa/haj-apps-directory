@@ -76,6 +76,16 @@ export class SeoService {
     return baseData;
   }
 
+  private aggregateRating(app: any): any {
+    return app.Review_Count ? {
+      "@type": "AggregateRating",
+      "ratingValue": app.Apps_Avg_Rating,
+      "ratingCount": app.Review_Count,
+      "bestRating": 5,
+      "worstRating": 1
+    } : undefined;
+  }
+
   /**
    * Generate structured data for app listings page
    */
@@ -116,13 +126,7 @@ export class SeoService {
       "image": app.applicationIcon,
       "applicationCategory": "MobileApplication",
       "operatingSystem": ["Android", "iOS"],
-      "aggregateRating": app.Apps_Avg_Rating ? {
-        "@type": "AggregateRating",
-        "ratingValue": app.Apps_Avg_Rating,
-        "ratingCount": 100,
-        "bestRating": 5,
-        "worstRating": 1
-      } : undefined,
+      "aggregateRating": this.aggregateRating(app),
       "author": {
         "@type": "Organization",
         "name": lang === 'ar' ? app.Developer_Name_Ar : app.Developer_Name_En
@@ -158,13 +162,7 @@ export class SeoService {
       "screenshot": lang === 'ar' ? app.screenshots_ar : app.screenshots_en,
       "applicationCategory": "MobileApplication",
       "operatingSystem": ["Android", "iOS"],
-      "aggregateRating": app.Apps_Avg_Rating ? {
-        "@type": "AggregateRating",
-        "ratingValue": app.Apps_Avg_Rating,
-        "ratingCount": 100,
-        "bestRating": 5,
-        "worstRating": 1
-      } : undefined,
+      "aggregateRating": this.aggregateRating(app),
       "author": {
         "@type": "Organization",
         "name": lang === 'ar' ? app.Developer_Name_Ar : app.Developer_Name_En,
