@@ -1,54 +1,33 @@
-import { Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule } from 'lucide-angular';
-import type { LatLngBoundsLiteral, LatLngTuple } from 'leaflet';
 
-const KAABA: LatLngTuple = [21.42251, 39.8262];
-// Al-Masjid Al-Haram with its expansions and courtyards
-const HARAM_BOUNDS: LatLngBoundsLiteral = [
-  [21.418, 39.8195],
-  [21.429, 39.831],
-];
+/** The official 3D map of the General Authority for the Two Holy Mosques; 3 is Al-Masjid Al-Haram */
+const MAP = 'https://maps.alharamain.gov.sa/navQ/default-kiosk/3?lang=';
 
 @Component({
   selector: 'app-haram-map',
   standalone: true,
   imports: [TranslateModule, LucideAngularModule],
   templateUrl: './haram-map.component.html',
-  styleUrls: ['../../../../node_modules/leaflet/dist/leaflet.css', './haram-map.component.scss'],
-  // Leaflet creates its own elements, which scoped styles would not reach
-  encapsulation: ViewEncapsulation.None,
+  styleUrls: ['./haram-map.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HaramMapComponent {
-  @ViewChild('dialog') private dialog!: ElementRef<HTMLDialogElement>;
-  @ViewChild('mapEl') private mapEl!: ElementRef<HTMLElement>;
-  private hasMap = false;
+  /** Only while the map is open: it is heavy, and a new language needs a new address */
+  protected readonly url = signal<SafeResourceUrl | null>(null);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly translate = inject(TranslateService);
 
-  async open(): Promise<void> {
-    this.dialog.nativeElement.showModal();
-    if (this.hasMap) return;
-
-    const { default: L } = await import('leaflet');
-    if (this.hasMap) return;
-    this.hasMap = true;
-
-    const map = L.map(this.mapEl.nativeElement, {
-      maxBounds: HARAM_BOUNDS,
-      maxBoundsViscosity: 1,
-      maxZoom: 19,
-    });
-    map.attributionControl.setPrefix(false);
-    // Smallest zoom at which the view still shows nothing outside the Haram
-    const minZoom = map.getBoundsZoom(HARAM_BOUNDS, true);
-    map.setMinZoom(minZoom).setView(KAABA, minZoom);
-    // shortcut: OSM's public tiles have no uptime guarantee, use a paid tile provider if map traffic grows
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-      maxZoom: 19,
-    }).addTo(map);
+  protected open(): void {
+    this.url.set(this.sanitizer.bypassSecurityTrustResourceUrl(MAP + this.translate.currentLang));
+    this.dialog().nativeElement.showModal();
   }
 
-  closeOnBackdrop(event: MouseEvent): void {
-    if (event.target === this.dialog.nativeElement) this.dialog.nativeElement.close();
+  protected closeOnBackdrop(event: MouseEvent): void {
+    const dialog = this.dialog().nativeElement;
+    if (event.target === dialog) dialog.close();
   }
 }

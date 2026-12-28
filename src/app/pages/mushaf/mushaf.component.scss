@@ -23,8 +23,7 @@ $light: #fff8e6;
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
 }
 
@@ -71,6 +70,18 @@ svg {
 }
 
 // Index
+
+.index-close {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: $sand;
+}
+
+.reciters .index-close {
+  display: block;
+}
 
 aside {
   display: flex;
@@ -193,6 +204,14 @@ aside {
     }
   }
 
+  h2 {
+    margin: 0;
+    padding: 14px 14px 6px;
+    color: $muted !important;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
   b {
     display: block;
     font-size: 16px;
@@ -263,8 +282,11 @@ main {
 }
 
 .stage {
-  display: flex;
+  position: relative;
   height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  touch-action: pan-y;
   // Two captions, then the printed page's own shape
   aspect-ratio: 345 / 600;
   max-width: calc(100% - 112px);
@@ -272,6 +294,20 @@ main {
 
 .spread .stage {
   aspect-ratio: 690 / 600;
+}
+
+.track {
+  height: 100%;
+  transition: none !important; // themes.scss animates every transform, which lags the finger
+}
+
+// The page after this one waits on its left, the page before it on its right
+.leaf {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--at) * (-100% - 16px));
+  display: flex;
+  width: 100%;
 }
 
 .paper {
@@ -283,7 +319,7 @@ main {
   padding: 10px 14px 6px;
   border-radius: 18px;
   background: $paper;
-  box-shadow: 0 0 0 1px #e0d5ba;
+  box-shadow: inset 0 0 0 1px #e0d5ba;
 }
 
 .spread .paper:first-child {
@@ -313,11 +349,6 @@ main {
   color: $muted !important;
   font-size: 14px;
   line-height: 24px;
-}
-
-// The folio shows it, except on phones
-.caption .number {
-  display: none;
 }
 
 app-mushaf-page {
@@ -409,24 +440,30 @@ app-mushaf-page {
 }
 
 .reciter {
-  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  column-gap: 8px;
+  width: 170px;
+  padding: 0;
   line-height: 1.3;
+  text-align: start;
 
-  span {
-    display: block;
+  small {
+    grid-column: 1 / -1;
     color: #c9bb98 !important;
     font-size: 13px;
   }
 
-  select {
-    max-width: 170px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: $ground;
+  b {
+    overflow: hidden;
     font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -557,13 +594,9 @@ app-mushaf-page {
   line-height: 1.9;
 }
 
-.reciter:lang(ur) {
-  line-height: 1.6;
-
-  select {
-    height: 36px;
-    font-size: 14px;
-  }
+.reciter b:lang(ur) {
+  font-size: 14px;
+  line-height: 1.9;
 }
 
 @media (max-width: 1179px) and (min-width: 821px) {
@@ -651,21 +684,6 @@ app-mushaf-page {
       height: 44px;
       border-radius: 22px;
     }
-
-    // Under the bookmark, clear of long surah names
-    .to-saved {
-      position: absolute;
-      top: 54px;
-      inset-inline-end: 0;
-      flex-direction: column;
-      gap: 0;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
   }
 
   main {
@@ -679,7 +697,6 @@ app-mushaf-page {
 
   .saved-page::before,
   .turn,
-  .folio,
   .actions .desk-only {
     display: none;
   }
@@ -688,6 +705,8 @@ app-mushaf-page {
     width: 100%;
     max-width: none;
     aspect-ratio: auto;
+    border-radius: 0;
+    background: #dccfae; // seen between two pages while they turn
   }
 
   .paper {
@@ -698,7 +717,6 @@ app-mushaf-page {
 
   // The juz and the surah stay with the page; they make way for the buttons while these show
   .caption {
-    position: relative;
     align-items: center;
     box-sizing: border-box;
     height: 48px;
@@ -706,14 +724,6 @@ app-mushaf-page {
     font-size: 15px;
     font-weight: 500;
     transition: padding 0.25s !important;
-
-    .number {
-      position: absolute;
-      inset-inline: 0;
-      display: block;
-      text-align: center;
-      opacity: 0;
-    }
   }
 
   .tools {
@@ -768,20 +778,15 @@ app-mushaf-page {
 
   .reciter {
     flex: 1;
+    align-items: center;
+    width: auto;
+    height: 44px;
 
-    span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    small {
+      display: none;
     }
 
-    select {
-      width: 100%;
-      max-width: none;
-      height: 44px;
-      background: none;
+    b {
       font-size: 17px;
     }
   }
@@ -902,11 +907,6 @@ app-mushaf-page {
 
   .index-close {
     display: block;
-    width: 44px;
-    height: 44px;
-    padding: 11px;
-    border-radius: 50%;
-    background: $sand;
   }
 
   // Reading with nothing else on the screen; a tap brings the tools back
@@ -919,10 +919,6 @@ app-mushaf-page {
 
     .caption {
       padding: 0 6px;
-    }
-
-    .number {
-      opacity: 1;
     }
 
     .hint {

@@ -4,6 +4,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -19,7 +21,7 @@ import { map } from 'rxjs';
 import { LiveSheetService } from '../../components/live-sheet/live-sheet.component';
 import { MushafPageComponent } from './mushaf-page.component';
 import { LAST_PAGE, MushafStore } from './mushaf-store';
-import { RECITERS, Recitation } from './recitation';
+import { HARAM_RECITERS, Recitation, Reciter, otherReciters } from './recitation';
 
 /** Verses about Hajj, Umrah and the Sacred House; titles in the translations under mushaf.hajj */
 const HAJJ_VERSES = [
@@ -31,7 +33,12 @@ const HAJJ_VERSES = [
   { id: 'entry', surah: 48, verses: '27' },
 ];
 const BOOKMARK_KEY = 'mushaf-bookmark';
-const SWIPE_PX = 50;
+const RECITER_KEY = 'mushaf-reciter';
+/** Between two pages side by side; the same as in the styles */
+const PAGE_GAP = 16;
+const DRAG_FROM_PX = 8;
+/** Pixels in a millisecond: a flick this fast turns the page, however short */
+const FLICK_SPEED = 0.3;
 const LAST_STEP = 3;
 
 const mediaQuery = (query: string) => {
@@ -46,6 +53,22 @@ const pageNumber = (value: unknown): number | null => {
   const page = Number(value);
   return Number.isInteger(page) && page >= 1 && page <= LAST_PAGE ? page : null;
 };
+const readReciter = (): Reciter | null => {
+  try {
+    const { id, name } = JSON.parse(localStorage.getItem(RECITER_KEY)!);
+    return Number.isInteger(id) && typeof name === 'string' ? { id, name } : null;
+  } catch {
+    return null;
+  }
+};
+/** Letters that people type in more than one way become one, so a search finds them all */
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[\u064b-\u0652\s'’-]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[ىی]/g, 'ي');
 const readBookmark = () => {
   try {
     return pageNumber(localStorage.getItem(BOOKMARK_KEY));
@@ -69,12 +92,12 @@ const readBookmark = () => {
 })
 export class MushafComponent {
   protected readonly lastPage = LAST_PAGE;
-  protected readonly reciters = RECITERS;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly store = inject(MushafStore);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+  private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
 
   protected readonly lang = toSignal(this.route.params.pipe(map((params) => params['lang'] as string)), {
     initialValue: 'ar',
@@ -97,7 +120,22 @@ export class MushafComponent {
   protected readonly shownPage = computed(() => this.dragged() ?? this.page());
   protected readonly tab = signal<'hajj' | 'surahs' | 'juz'>('hajj');
   protected readonly query = signal('');
-  protected readonly reciter = signal(RECITERS[0].id);
+  private readonly reciter = signal<Reciter>(readReciter() ?? { id: HARAM_RECITERS[0].id, name: '' });
+  protected readonly reciterName = computed(() => this.haramReciters().find(({ id }) => id === this.reciter().id)?.name ?? this.reciter().name);
+  /** The index gives its place to the list of reciters */
+  protected readonly isPickingReciter = signal(false);
+  protected readonly hasRecitersFailed = signal(false);
+  private readonly others = signal<Reciter[]>([]);
+  private readonly haramReciters = computed(() => HARAM_RECITERS.map(({ id, ar, en }) => ({ id, name: this.lang() === 'en' ? en : ar })));
+  protected readonly reciterGroups = computed(() => {
+    const query = plain(this.query());
+    return [
+      { title: 'mushaf.haramReciters', reciters: this.haramReciters() },
+      { title: 'mushaf.otherReciters', reciters: this.others() },
+    ]
+      .map((group) => ({ ...group, reciters: group.reciters.filter(({ name }) => plain(name).includes(query)) }))
+      .filter(({ reciters }) => reciters.length);
+  });
 
   protected readonly recitation = new Recitation();
   private readonly picked = signal<string | null>(null);
@@ -107,11 +145,20 @@ export class MushafComponent {
   protected readonly legend = signal<{ label: { ar: string; en: string }; color: string }[]>([]);
 
   /** The open pages, right to left: an odd page is always on the right */
-  protected readonly pages = computed(() => {
-    const page = this.page();
-    if (!this.isWide() || this.step()) return [page];
-    const right = page % 2 ? page : page - 1;
-    return [right, right + 1];
+  protected readonly pages = computed(() => this.pagesWith(this.page()));
+  /** The neighbours wait for the first page, which the reader came for */
+  private readonly hasLoaded = signal(false);
+  /** The open pages with those before and after them, ready to slide in */
+  protected readonly leaves = computed(() => {
+    const pages = this.pages();
+    const open = { at: 0, pages };
+    if (!this.hasLoaded()) return [open];
+    const [before, after] = [pageNumber(pages[0] - 1), pageNumber(pages.at(-1)! + 1)];
+    return [
+      ...(before ? [{ at: -1, pages: this.pagesWith(before) }] : []),
+      open,
+      ...(after ? [{ at: 1, pages: this.pagesWith(after) }] : []),
+    ];
   });
 
   protected readonly isSaved = computed(() => this.pages().includes(this.bookmark()!));
@@ -146,13 +193,19 @@ export class MushafComponent {
     }));
   });
 
-  private swipeFrom: { x: number; y: number } | null = null;
+  private drag: { x: number; y: number; from: number; isTurning: boolean; lastX: number; time: number; speed: number } | null = null;
   private hintTimer = 0;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     const title = inject(Title);
     const translate = inject(TranslateService);
+
+    // Outside Angular, or every step of the finger would check the whole page
+    const zone = inject(NgZone);
+    afterNextRender(() =>
+      zone.runOutsideAngular(() => this.stage().nativeElement.addEventListener('pointermove', (event) => this.onDrag(event))),
+    );
 
     this.store.atlas().then((atlas) => this.atlas.set(atlas)).catch(() => {});
 
@@ -195,18 +248,45 @@ export class MushafComponent {
 
   protected go(page: number): void {
     const next = Math.min(LAST_PAGE, Math.max(1, page));
-    if (this.pages().includes(next)) {
-      this.page.set(next);
-      return;
-    }
-    const isForward = next > this.page();
-    this.page.set(next);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const before = this.pages();
     // A mushaf turns to the right, in every language of the site
-    this.stage().nativeElement.animate(
-      [{ transform: `translateX(${isForward ? -48 : 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' },
-    );
+    const by = next > this.page() ? 1 : -1;
+    this.page.set(next);
+    if (before.includes(next)) return;
+    const after = this.pages();
+    if (after[0] === before.at(-1)! + 1 || after.at(-1) === before[0] - 1) {
+      // The pages beside the new one are the only ones there to be seen on the way
+      const width = this.leafWidth();
+      this.slideFrom(Math.max(-width, Math.min(width, this.offset() - by * width)));
+    } else {
+      this.slideFrom(-48 * by, 0);
+    }
+  }
+
+  private pagesWith(page: number): number[] {
+    if (!this.isWide() || this.step()) return [page];
+    const right = page % 2 ? page : page - 1;
+    return [right, right + 1];
+  }
+
+  private leafWidth(): number {
+    return this.stage().nativeElement.clientWidth + PAGE_GAP;
+  }
+
+  /** How far the pages are from their place, also halfway through a turn */
+  private offset(): number {
+    return new DOMMatrixReadOnly(getComputedStyle(this.track().nativeElement).transform).m41;
+  }
+
+  private slideFrom(px: number, opacity = 1): void {
+    const track = this.track().nativeElement;
+    track.getAnimations().forEach((animation) => animation.cancel());
+    track.style.transform = '';
+    if (!px || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    track.animate([{ transform: `translateX(${px}px)`, opacity }, { transform: 'none', opacity: 1 }], {
+      duration: 200 + (160 * Math.abs(px)) / this.leafWidth(),
+      easing: 'cubic-bezier(.2,.8,.2,1)',
+    });
   }
 
   protected turn(by: 1 | -1): void {
@@ -214,11 +294,8 @@ export class MushafComponent {
   }
 
   protected onLoaded(): void {
-    const pages = this.pages();
-    this.store.trim(pages);
-    for (const near of [pages.at(-1)! + 1, pages[0] - 1]) {
-      if (pageNumber(near)) this.store.page(near).catch(() => {});
-    }
+    this.hasLoaded.set(true);
+    this.store.trim(this.leaves().flatMap(({ pages }) => pages));
   }
 
   protected onTap(verse: string | null): void {
@@ -254,16 +331,37 @@ export class MushafComponent {
     if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), hint === 'focusHint' ? 1800 : 4000);
   }
 
-  protected openIndex(): void {
+  protected openIndex(isPickingReciter = false): void {
     this.isMenuOpen.set(false);
+    this.query.set('');
+    this.isPickingReciter.set(isPickingReciter);
     this.isIndexOpen.set(true);
+    if (isPickingReciter) this.loadReciters();
+  }
+
+  protected closeIndex(): void {
+    this.isIndexOpen.set(false);
+    this.query.set('');
+    this.isPickingReciter.set(false);
+  }
+
+  protected loadReciters(): void {
+    this.hasRecitersFailed.set(false);
+    otherReciters(this.lang()).then(
+      (reciters) => this.others.set(reciters),
+      () => this.hasRecitersFailed.set(true),
+    );
+  }
+
+  protected isReciter(id: number): boolean {
+    return id === this.reciter().id;
   }
 
   protected openFrom(page: number | null, target: string | null = null): void {
     if (!page) return;
     this.recitation.stop();
     this.picked.set(target);
-    this.isIndexOpen.set(false);
+    this.closeIndex();
     this.go(page);
   }
 
@@ -280,8 +378,14 @@ export class MushafComponent {
     }
   }
 
-  protected pickReciter(event: Event): void {
-    this.reciter.set(Number((event.target as HTMLSelectElement).value));
+  protected pickReciter(reciter: Reciter): void {
+    this.reciter.set(reciter);
+    try {
+      localStorage.setItem(RECITER_KEY, JSON.stringify(reciter));
+    } catch {
+      // Private windows: the choice lasts until the page closes
+    }
+    this.closeIndex();
     const verse = this.recitation.verse();
     if (!verse) return;
     if (this.recitation.isPlaying()) this.recite(verse);
@@ -294,7 +398,7 @@ export class MushafComponent {
   private recite(target: string): void {
     const [surah, verse] = target.split(':').map((part) => parseInt(part, 10));
     this.picked.set(null);
-    this.recitation.play(this.reciter(), surah, verse);
+    this.recitation.play(this.reciter().id, surah, verse);
   }
 
   protected toggleBookmark(): void {
@@ -325,25 +429,62 @@ export class MushafComponent {
     if (event.key === 'ArrowLeft') this.turn(1);
     else if (event.key === 'ArrowRight') this.turn(-1);
     else if (event.key === 'Escape') {
-      this.isIndexOpen.set(false);
+      this.closeIndex();
       this.setFocus(false);
     }
   }
 
-  protected onSwipeStart(event: PointerEvent): void {
-    this.swipeFrom = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+  protected onDragStart(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' || !event.isPrimary) return;
+    this.drag = { x: event.clientX, y: event.clientY, from: 0, isTurning: false, lastX: event.clientX, time: event.timeStamp, speed: 0 };
+    // A touch catches the pages halfway through a turn
+    if (this.offset()) this.hold(event);
   }
 
-  protected onSwipeEnd(event: PointerEvent): void {
-    if (!this.swipeFrom) return;
-    const dx = event.clientX - this.swipeFrom.x;
-    const dy = event.clientY - this.swipeFrom.y;
-    this.swipeFrom = null;
-    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(dy)) this.turn(dx > 0 ? 1 : -1);
+  private hold(event: PointerEvent): void {
+    const track = this.track().nativeElement;
+    const from = this.offset();
+    Object.assign(this.drag!, { isTurning: true, from, x: event.clientX });
+    track.getAnimations().forEach((animation) => animation.cancel());
+    track.style.transform = `translateX(${from}px)`;
   }
 
-  protected swipeCancel(): void {
-    this.swipeFrom = null;
+  private onDrag(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || !event.isPrimary) return;
+    if (!drag.isTurning) {
+      const dx = Math.abs(event.clientX - drag.x);
+      if (dx < DRAG_FROM_PX || dx < Math.abs(event.clientY - drag.y)) return;
+      this.hold(event);
+    }
+    const elapsed = event.timeStamp - drag.time;
+    if (elapsed > 0) {
+      drag.speed = 0.4 * drag.speed + (0.6 * (event.clientX - drag.lastX)) / elapsed;
+      Object.assign(drag, { lastX: event.clientX, time: event.timeStamp });
+    }
+    const width = this.leafWidth();
+    const px = Math.max(-width, Math.min(width, drag.from + event.clientX - drag.x));
+    // The first and the last page give way a little, to show there is nothing after them
+    this.track().nativeElement.style.transform = `translateX(${this.canTurn(px > 0 ? 1 : -1) ? px : px / 4}px)`;
+  }
+
+  protected onDragEnd(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || !event.isPrimary) return;
+    this.drag = null;
+    if (!drag.isTurning) return;
+    const px = this.offset();
+    const by = px > 0 ? 1 : -1;
+    // A finger that rests before it lifts is not a flick
+    const speed = event.timeStamp - drag.time > 80 ? 0 : drag.speed * by;
+    const isFar = Math.abs(px) > this.leafWidth() / 3;
+    const isTurn = event.type === 'pointerup' && (speed > FLICK_SPEED || (isFar && speed > -FLICK_SPEED));
+    if (isTurn && this.canTurn(by)) this.turn(by);
+    else this.slideFrom(px);
+  }
+
+  private canTurn(by: 1 | -1): boolean {
+    return pageNumber(by > 0 ? this.pages().at(-1)! + 1 : this.pages()[0] - 1) !== null;
   }
 
   protected leave(): void {
