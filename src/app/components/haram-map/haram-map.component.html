@@ -3,7 +3,7 @@
   class="haram-map-button"
   [title]="'haramMap.title' | translate"
   [attr.aria-label]="'haramMap.title' | translate"
-  (click)="open()"
+  (click)="map.isOpen.set(true)"
 >
   <lucide-icon name="map-pinned" [size]="26"></lucide-icon>
 </button>
@@ -13,7 +13,7 @@
   class="haram-map-dialog"
   aria-labelledby="haram-map-title"
   (click)="closeOnBackdrop($event)"
-  (close)="url.set(null)"
+  (close)="map.isOpen.set(false)"
 >
   <div class="haram-map-panel">
     <header class="haram-map-header">

@@ -2,7 +2,7 @@ import uuid
 from decimal import Decimal
 from django.db import models
 from django.utils.text import slugify
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
 from django.core.cache import cache
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
@@ -191,6 +191,13 @@ class App(PublishedModel):
         blank=True,
         null=True,
         help_text="Main cover image - Urdu (PNG, JPG, WebP, max 5MB)"
+    )
+    cover_color = models.CharField(
+        max_length=7,
+        blank=True,
+        default='',
+        validators=[RegexValidator(r'^#[0-9a-fA-F]{6}$', 'اكتب اللون بهذه الصيغة: #1d6a5c')],
+        help_text="لون خلفية غلاف التطبيق في الموقع، ويمكن تركه فارغًا."
     )
     google_play_link = models.URLField(blank=True, null=True)
     app_store_link = models.URLField(blank=True, null=True)

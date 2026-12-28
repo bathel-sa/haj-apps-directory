@@ -12,6 +12,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AppService, QuranApp } from '../../services/app.service';
 import { Title, Meta } from '@angular/platform-browser';
 import { SeoService } from '../../services/seo.service';
+import { AppCoverComponent } from '../../components/app-cover/app-cover.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -28,7 +29,8 @@ import { takeUntil } from 'rxjs/operators';
     NzGridModule,
     NzRateModule,
     NzDividerModule,
-    TranslateModule
+    TranslateModule,
+    AppCoverComponent
   ],
   templateUrl: './developer.component.html',
   styleUrls: ['./developer.component.scss']

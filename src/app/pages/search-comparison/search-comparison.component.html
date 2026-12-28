@@ -196,7 +196,7 @@
     <div *ngIf="!modalLoading && modalApp" class="modal-body">
       <!-- Rating & Platform -->
       <div class="modal-meta-row">
-        <div class="modal-rating" *ngIf="modalApp.avg_rating">
+        <div class="modal-rating" *ngIf="modalApp.review_count">
           <nz-rate [ngModel]="modalRating" nzAllowHalf [nzDisabled]="true"></nz-rate>
           <span class="rating-value">{{ modalApp.avg_rating }}</span>
         </div>

@@ -47,6 +47,7 @@ interface BackendApp {
   avg_rating: string;
   review_count: number;
   view_count: number;
+  cover_color?: string;
   featured: boolean;
   platform: string;
   sort_order: number;
@@ -89,6 +90,8 @@ export interface QuranApp {
   Developer_Id?: string; // ID for robust developer page linking
   status: string;
   Apps_Avg_Rating: number;
+  Review_Count?: number;
+  Cover_Color?: string;
   categories: string[];
   screenshots_ar: string[];
   screenshots_en: string[];
@@ -149,6 +152,8 @@ export class AppService {
       Developer_Id: backendApp.developer?.id, // Include developer ID for robust linking
       status: backendApp.status,
       Apps_Avg_Rating: parseFloat(backendApp.avg_rating),
+      Review_Count: backendApp.review_count,
+      Cover_Color: backendApp.cover_color,
       categories: (backendApp.categories || []).map(cat => typeof cat === 'string' ? cat : cat.slug).filter(Boolean),
       screenshots_ar: backendApp.screenshots_ar || [],
       screenshots_en: backendApp.screenshots_en || [],

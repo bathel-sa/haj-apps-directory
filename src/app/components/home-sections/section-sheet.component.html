@@ -1,0 +1,52 @@
+<dialog
+  #dialog
+  aria-labelledby="section-sheet-title"
+  [class.closing]="isClosing()"
+  (cancel)="close($event)"
+  (close)="onClosed()"
+  (click)="onClick($event)"
+  (animationend)="onAnimationEnd($event)"
+>
+  @if (shown(); as section) {
+    <div class="content">
+      <header appSheetDrag (draggedAway)="close()">
+        <span class="grip" aria-hidden="true"></span>
+        <div class="titles">
+          <h2 id="section-sheet-title" tabindex="-1" autofocus>{{ section.title }}</h2>
+          <p>{{ section.countKey | translate: { count: section.apps.length } }}</p>
+        </div>
+        <button type="button" class="close" [attr.aria-label]="'home.close' | translate" (click)="close()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="m4 4 12 12M16 4 4 16" />
+          </svg>
+        </button>
+      </header>
+      <div class="sorts" role="group" [attr.aria-label]="'appList.filter.sort' | translate">
+        @for (option of sorts; track option.value) {
+          <button
+            type="button"
+            [attr.aria-pressed]="sort() === option.value"
+            (click)="sort.set(option.value); list.scrollTop = 0"
+          >
+            {{ option.label | translate }}
+          </button>
+        }
+      </div>
+      <ul #list>
+        @for (item of sorted(); track item.app.slug) {
+          <li>
+            <a [routerLink]="['/', lang(), 'app', item.app.slug]">
+              @if (item.app.applicationIcon; as icon) {
+                <img alt="" width="56" height="56" loading="lazy" decoding="async" [src]="icon" />
+              }
+              <span class="text">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.description }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</dialog>

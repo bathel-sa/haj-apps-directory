@@ -1,0 +1,50 @@
+@if (sections(); as list) {
+  @for (section of list; track section.id) {
+    @switch (section.type) {
+      @case ("spotlight") {
+        @let pick = section.apps[0];
+        <section [attr.aria-labelledby]="'home-' + section.id">
+          <a class="spotlight" [routerLink]="['/', lang(), 'app', pick.app.slug]">
+            <app-cover [app]="pick.app" [lang]="lang()" size="hero">
+              <h2 badge class="badge" [id]="'home-' + section.id">{{ section.title }}</h2>
+              <span class="pitch">
+                <strong class="name">{{ pick.name }}</strong>
+                <span class="reason">{{ section.subtitle || pick.description }}</span>
+              </span>
+            </app-cover>
+          </a>
+        </section>
+      }
+      @case ("cards") {
+        <section [attr.aria-labelledby]="'home-' + section.id">
+          <h2 [id]="'home-' + section.id">{{ section.title }}</h2>
+          <ul class="tiles">
+            @for (card of section.cards; track $index) {
+              <li>
+                @if (card.link) {
+                  <a class="tile" [routerLink]="card.link">
+                    <span class="tile-icon"><lucide-icon [name]="card.icon" [size]="20"></lucide-icon></span>{{ card.title }}
+                  </a>
+                } @else {
+                  <button type="button" class="tile" aria-haspopup="dialog" (click)="openOverlay(card.target)">
+                    <span class="tile-icon"><lucide-icon [name]="card.icon" [size]="20"></lucide-icon></span>{{ card.title }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @default {
+        <app-section-row [section]="section" [lang]="lang()"></app-section-row>
+      }
+    }
+  }
+  <a class="all-apps" [routerLink]="['/', lang(), 'apps']">{{ "home.allApps" | translate: { count: apps().length } }}</a>
+} @else {
+  <div class="spotlight-placeholder" aria-hidden="true"></div>
+  <app-section-row [lang]="lang()"></app-section-row>
+  <app-section-row [lang]="lang()"></app-section-row>
+}
+
+<app-section-sheet [section]="openSection()" [lang]="lang()" (closed)="closeSheet()"></app-section-sheet>

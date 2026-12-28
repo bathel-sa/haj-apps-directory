@@ -751,14 +751,6 @@
     }
   }
 }
-:host ::ng-deep .ant-layout-content {
-  min-height: 10vh !important;
-
-  @media (max-width: 768px) {
-    margin-bottom: 40px !important;
-  }
-}
-
 // Ensure nz-layout contains footer margin properly
 :host ::ng-deep nz-layout.app-layout {
   display: flex;
@@ -1565,7 +1557,7 @@ nz-footer.main-footer {
   }
 }
 :host ::ng-deep .ant-layout-content {
-  min-height: 10vh !important;
+  min-height: 100vh !important; // the footer stays below the screen while a page loads
 
   @media (max-width: 768px) {
     margin-bottom: 40px !important;

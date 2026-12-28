@@ -1,0 +1,62 @@
+@if (section(); as section) {
+  <section [attr.aria-labelledby]="'home-' + section.id">
+    <header>
+      <div class="titles">
+        <h2 [id]="'home-' + section.id">{{ section.title }}</h2>
+        <span class="count">{{ section.countKey | translate: { count: section.apps.length } }}</span>
+        @if (section.subtitle) {
+          <p>{{ section.subtitle }}</p>
+        }
+      </div>
+      <a
+        class="show-all"
+        [routerLink]="[]"
+        [queryParams]="{ section: section.category || section.id }"
+        queryParamsHandling="merge"
+        [state]="{ sheet: true }"
+        aria-haspopup="dialog"
+        [attr.aria-label]="('home.showAll' | translate) + ': ' + section.title"
+        >{{ "home.showAll" | translate }}</a
+      >
+    </header>
+    <div class="rail">
+      <ul #list (click)="remember()">
+        @for (item of section.apps.slice(0, section.visibleCount); track item.app.slug) {
+          <li #item>
+            <a class="card" [routerLink]="['/', lang(), 'app', item.app.slug]">
+              <app-cover [app]="item.app" [lang]="lang()" size="row"></app-cover>
+              <strong class="name">{{ item.name }}</strong>
+              <span class="description">{{ item.description }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+      <!-- For the mouse only: the keyboard reaches the cards themselves, which scroll into view -->
+      @if (hasPrevious()) {
+        <button type="button" class="arrow previous" tabindex="-1" [attr.aria-label]="'home.previous' | translate" (click)="scroll(-1)">
+          <lucide-icon name="chevron-right" [size]="24"></lucide-icon>
+        </button>
+      }
+      @if (hasNext()) {
+        <button type="button" class="arrow next" tabindex="-1" [attr.aria-label]="'home.next' | translate" (click)="scroll(1)">
+          <lucide-icon name="chevron-right" [size]="24"></lucide-icon>
+        </button>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="placeholder" aria-hidden="true">
+    <header><div class="titles"><h2>&nbsp;</h2></div></header>
+    <div class="rail">
+      <ul>
+        @for (item of [1, 2, 3, 4]; track item) {
+          <li>
+            <span class="cover"></span>
+            <strong class="name">&nbsp;</strong>
+            <span class="description">&nbsp;</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

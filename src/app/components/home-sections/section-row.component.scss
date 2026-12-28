@@ -1,0 +1,263 @@
+// themes.scss sets `color: inherit` on every element with a strong selector, hence !important on colours.
+// Colours and --gutter come from home-sections.
+:host {
+  display: block;
+  min-width: 0; // a grid item, which its long row must not widen
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+
+  .titles {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h2 {
+    display: inline-block;
+    margin: 0;
+    margin-inline-end: 4px;
+    color: inherit !important;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .count {
+    color: var(--muted) !important;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .show-all {
+    flex: none;
+    color: var(--link) !important;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 44px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #a87b1f;
+      border-radius: 10px;
+    }
+  }
+
+  p {
+    margin: 0 0 4px;
+    color: var(--muted) !important;
+    font-size: 16px;
+  }
+
+  @media (max-width: 820px) {
+    h2 {
+      font-size: 20px;
+    }
+
+    .count {
+      font-size: 14px;
+    }
+
+    .show-all,
+    p {
+      font-size: 15px;
+    }
+  }
+}
+
+.rail {
+  position: relative;
+  margin-top: 6px;
+}
+
+ul {
+  --shown: 4;
+  --gap: 16px;
+  --bleed: 5px; // room for the focus ring
+
+  display: flex;
+  gap: var(--gap);
+  margin: -5px calc(-1 * var(--bleed));
+  padding: 5px var(--bleed);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--bleed);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+
+  // Runs to the edge of the screen, so that a cut card shows there is more
+  @media (max-width: 1100px), (hover: none) {
+    --shown: 3.6;
+    --bleed: var(--gutter);
+  }
+
+  @media (max-width: 1100px) {
+    --shown: 2.6;
+  }
+
+  @media (max-width: 600px) {
+    --shown: 1.55;
+    --gap: 12px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+li {
+  flex: 0 0 calc((100% - (var(--shown) - 1) * var(--gap)) / var(--shown));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: block;
+  border-radius: 20px;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid #a87b1f;
+    outline-offset: 1px;
+  }
+}
+
+.name,
+.description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  @media (max-width: 820px) {
+    font-size: 16px;
+  }
+}
+
+.description {
+  color: var(--muted) !important;
+  font-size: 15px;
+  line-height: 1.5;
+
+  @media (max-width: 820px) {
+    font-size: 14px;
+  }
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 60px); // the middle of the covers: half of the two lines of text is about 32px
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 6px 24px rgba(#0d0b09, 0.22),
+    0 0 0 1px rgba(#0d0b09, 0.06);
+  color: #0d0b09 !important;
+  cursor: pointer;
+
+  lucide-icon {
+    display: flex;
+  }
+
+  &:hover {
+    background: #f3e6c4;
+  }
+
+  &.previous {
+    inset-inline-start: -18px;
+
+    lucide-icon {
+      rotate: 180deg;
+    }
+  }
+
+  &.next {
+    inset-inline-end: -18px;
+  }
+
+  :host-context([dir='rtl']) & lucide-icon {
+    scale: -1 1;
+  }
+
+  // A finger swipes the row itself
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.placeholder {
+  h2,
+  .cover,
+  .name,
+  .description {
+    background: var(--tile);
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  h2 {
+    width: 190px;
+    border-radius: 10px;
+  }
+
+  ul {
+    overflow: hidden;
+  }
+
+  .cover {
+    display: block;
+    aspect-ratio: 212 / 122;
+    border-radius: 20px;
+  }
+
+  .name,
+  .description {
+    width: 60%;
+    border-radius: 8px;
+  }
+
+  .description {
+    width: 85%;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placeholder * {
+    animation: none !important;
+  }
+}
+
+// Nastaliq letters are taller, and overflow: hidden would cut them
+h2:lang(ur),
+.name:lang(ur),
+.description:lang(ur) {
+  line-height: 2.3;
+}

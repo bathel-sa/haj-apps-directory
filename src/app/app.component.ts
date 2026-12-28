@@ -133,6 +133,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe(() => {
       this.hideChrome = !!this.route.snapshot.firstChild?.data?.['hideChrome'];
+      this.updateAddresses();
     });
 
     // Start preloading app images in background (non-blocking)
@@ -319,9 +320,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.metaService.updateTag({ property: "og:locale", content: "ur_PK" });
     }
 
-    // Add canonical URL
-    this.linkService.setCanonical(currentUrl);
-    
+    this.updateAddresses();
+  }
+
+  /** The address of this page for search engines, in one spelling: no query, and an app by its slug alone */
+  private updateAddresses() {
+    const [path] = this.router.url.split(/[?#]/);
+    this.linkService.setCanonical(`https://hajapps.org${path.replace(/_(\d+|[0-9a-f-]{36})$/i, '')}`);
+
     // Add alternate language tags (hreflang)
     // Extract base URL without language prefix (e.g. https://hajapps.org/app/1)
     const urlTree = this.router.parseUrl(this.router.url);

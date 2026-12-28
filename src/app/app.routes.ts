@@ -1,7 +1,7 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { RAMADAN_MODE } from './guards/ramadan-redirect.guard';
 
-/** Matches /:lang and /:lang/:category */
+/** Matches /:lang, /:lang/apps (all the apps) and /:lang/:category */
 function homeOrCategory(segments: UrlSegment[]): UrlMatchResult | null {
   if (segments.length < 1 || segments.length > 2) return null;
   const [lang, category] = segments;
@@ -78,12 +78,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/ramadan/ramadan.component').then(m => m.RamadanComponent)
   },
 
-  {
-    path: ':lang/apps',
-    data: { title: 'Apps' },
-    loadComponent: () => import('./pages/app-list/app-list.component').then(m => m.AppListComponent)
-  },
-
   ...(RAMADAN_MODE
     ? [
         {
@@ -95,8 +89,8 @@ export const routes: Routes = [
       ]
     : []),
 
-  // Home and category pages (must come AFTER all specific routes).
-  // One route for both, so choosing a category filters the list without rebuilding the page.
+  // Home, all apps and category pages (must come AFTER all specific routes).
+  // One route for them, so choosing a category filters the list without rebuilding the page.
   {
     matcher: homeOrCategory,
     data: { title: 'Home' },

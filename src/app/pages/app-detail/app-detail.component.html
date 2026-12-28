@@ -112,15 +112,17 @@
               </button>
             </div>
             <div class="hero-stats">
-              <div class="stat-item">
-                <span class="stat-value">
-                  <span class="rating-star">★</span>
-                  {{ app.Apps_Avg_Rating | number: "1.1-1" }}
-                </span>
-                <span class="stat-label">{{
-                  "appDetail.stats.rating" | translate
-                }}</span>
-              </div>
+              @if (app.Review_Count) {
+                <div class="stat-item">
+                  <span class="stat-value">
+                    <span class="rating-star">★</span>
+                    {{ app.Apps_Avg_Rating | number: "1.1-1" }}
+                  </span>
+                  <span class="stat-label">{{
+                    "appDetail.stats.rating" | translate
+                  }}</span>
+                </div>
+              }
               <div class="stat-item">
                 <span class="stat-value">{{ getStoreCount(app) }}</span>
                 <span class="stat-label">{{
@@ -815,44 +817,13 @@
             >
               <!-- Cover Image -->
               <div class="related-card-cover">
-                <app-optimized-image
-                  [src]="
-                    (currentLang === 'en'
-                      ? relatedApp.mainImage_en
-                      : currentLang === 'ur'
-                        ? (relatedApp.mainImage_ur || relatedApp.mainImage_ar)
-                        : relatedApp.mainImage_ar) ||
-                    'https://itqan.dev/images/home/hero-card-mushaf.svg'
-                  "
-                  [alt]="relatedApp.Name_En + ' screenshot'"
-                  cssClass="related-cover-image"
-                  width="400"
-                  height="240"
-                  aspectRatio="5/3"
-                  loading="lazy"
-                  fetchpriority="low"
-                ></app-optimized-image>
+                <app-cover [app]="relatedApp" [lang]="currentLang" size="card" />
               </div>
 
               <!-- Card Body -->
               <div class="related-card-body">
                 <!-- App Info Row -->
                 <div class="related-app-info">
-                  <div class="related-app-icon-wrapper">
-                    <app-optimized-image
-                      [src]="
-                        relatedApp.applicationIcon ||
-                        'https://itqan.dev/images/home/hero-card-mushaf.svg'
-                      "
-                      [alt]="relatedApp.Name_En + ' icon'"
-                      cssClass="related-app-icon"
-                      width="56"
-                      height="56"
-                      aspectRatio="1/1"
-                      loading="lazy"
-                      fetchpriority="low"
-                    ></app-optimized-image>
-                  </div>
                   <div class="related-app-details">
                     <h3 class="related-app-name">
                       {{
@@ -905,21 +876,23 @@
 
                 <!-- Stats Row -->
                 <div class="related-stats-row">
-                  <div class="related-stat-item">
-                    <div>
-                      <span class="related-stat-icon"
-                        ><img src="assets/images/starr.svg" alt="Rating star"
-                      /></span>
-                      <span class="related-stat-value" style="margin: 3px">
-                        {{
-                          relatedApp.Apps_Avg_Rating || 0 | number: "1.1-1"
-                        }}</span
-                      >
+                  @if (relatedApp.Review_Count) {
+                    <div class="related-stat-item">
+                      <div>
+                        <span class="related-stat-icon"
+                          ><img src="assets/images/starr.svg" alt="Rating star"
+                        /></span>
+                        <span class="related-stat-value" style="margin: 3px">
+                          {{
+                            relatedApp.Apps_Avg_Rating || 0 | number: "1.1-1"
+                          }}</span
+                        >
+                      </div>
+                      <span class="related-stat-label">{{
+                        currentLang === "en" ? "Rating" : "التقييمات"
+                      }}</span>
                     </div>
-                    <span class="related-stat-label">{{
-                      currentLang === "en" ? "Rating" : "التقييمات"
-                    }}</span>
-                  </div>
+                  }
                   <div class="related-stat-item">
                     <span class="related-stat-value">{{ getStoreCount(relatedApp) }}</span>
                     <span class="related-stat-label">{{

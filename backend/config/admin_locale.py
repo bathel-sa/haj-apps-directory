@@ -3,6 +3,7 @@
 from django.contrib.admin import AdminSite
 from django.contrib.admin.apps import AdminConfig
 from django.contrib.admin.views.main import ChangeList
+from django.utils import timezone
 from django.utils.translation import override
 
 
@@ -13,6 +14,7 @@ SECTIONS = {
     "metadata": "البيانات الوصفية",
     "submissions": "طلبات إضافة التطبيقات",
     "assistant": "المساعد",
+    "home": "الصفحة الرئيسية",
 }
 
 MODELS = {
@@ -26,6 +28,7 @@ MODELS = {
     ("submissions", "appsubmission"): ("طلب إضافة تطبيق", "طلبات إضافة التطبيقات"),
     ("submissions", "submissionstatuslog"): ("سجل حالة", "سجلات الحالات"),
     ("assistant", "assistantconversation"): ("محادثة", "محادثات المساعد"),
+    ("home", "homesection"): ("قسم", "أقسام الصفحة الرئيسية"),
 }
 
 HEADINGS = {
@@ -82,6 +85,7 @@ FIELDS = {
     "rejection_reason": "سبب الرفض", "changed_by": "عدّل بواسطة",
     "old_status": "الحالة السابقة", "new_status": "الحالة الجديدة",
     "notes": "الملاحظات", "conversation_id": "معرّف المحادثة",
+    "cover_color": "لون الغلاف",
 }
 
 LANGUAGE_FIELDS = {
@@ -104,7 +108,7 @@ CHOICES = {
 
 
 class AdminArabicMiddleware:
-    """Activate Arabic for admin requests without affecting the public API."""
+    """Activate Arabic and Makkah time for admin requests without affecting the public API."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -112,7 +116,8 @@ class AdminArabicMiddleware:
     def __call__(self, request):
         if not request.path_info.startswith("/admin/"):
             return self.get_response(request)
-        with override("ar"):
+        # Editors type dates in their own time. A named zone: PostgreSQL rejects a fixed offset.
+        with override("ar"), timezone.override("Asia/Riyadh"):
             request.LANGUAGE_CODE = "ar"
             response = self.get_response(request)
             response.headers.setdefault("Content-Language", "ar")
