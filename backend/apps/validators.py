@@ -69,6 +69,9 @@ def validate_image_file(file):
     Raises:
         ValidationError: If validation fails
     """
+    if getattr(file, '_committed', False):  # already stored: its size would be asked from R2
+        return
+
     # Check content type if available
     if hasattr(file, 'content_type'):
         if file.content_type not in ALLOWED_IMAGE_TYPES:
@@ -82,7 +85,7 @@ def validate_image_file(file):
         if file.size > MAX_IMAGE_SIZE:
             max_mb = MAX_IMAGE_SIZE // (1024 * 1024)
             raise ValidationError(
-                f'Image must be less than {max_mb}MB. Current size: {file.size // (1024 * 1024)}MB.',
+                f'الصورة أكبر من {max_mb} ميجابايت. صغّرها ثم جرّب مرة أخرى.',
                 code='file_too_large'
             )
 
