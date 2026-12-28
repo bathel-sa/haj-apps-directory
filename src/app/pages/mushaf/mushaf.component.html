@@ -131,33 +131,39 @@
       class="stage"
       #stage
       dir="rtl"
-      (pointerdown)="onSwipeStart($event)"
-      (pointerup)="onSwipeEnd($event)"
-      (pointercancel)="swipeCancel()"
+      (pointerdown)="onDragStart($event)"
+      (pointerup)="onDragEnd($event)"
+      (pointercancel)="onDragEnd($event)"
     >
-      @for (number of pages(); track $index) {
-        <section class="paper" [class.saved-page]="number === bookmark()">
-          @let at = placeOf(number);
-          <p class="caption">
-            @if (at) {
-              <span>{{ "mushaf.juz" | translate: { number: at.juz } }}</span>
-              <span>{{ "mushaf.surah" | translate: { name: at.surah } }}</span>
+      <div class="track" #track>
+        @for (leaf of leaves(); track leaf.pages[0]) {
+          <div class="leaf" [style.--at]="leaf.at" [attr.inert]="leaf.at ? '' : null">
+            @for (number of leaf.pages; track number) {
+              <section class="paper" [class.saved-page]="number === bookmark()">
+                @let place = placeOf(number);
+                <p class="caption">
+                  @if (place) {
+                    <span>{{ "mushaf.juz" | translate: { number: place.juz } }}</span>
+                    <span>{{ "mushaf.surah" | translate: { name: place.surah } }}</span>
+                  }
+                </p>
+                <app-mushaf-page
+                  [number]="number"
+                  [label]="('mushaf.page' | translate: { number: number }) + (place ? ' · ' + place.surah : '')"
+                  [marked]="marked()"
+                  [tajweed]="hasTajweed()"
+                  [step]="step()"
+                  [fill]="isPhone()"
+                  (tapped)="onTap($event)"
+                  (held)="onHold($event)"
+                  (loaded)="onLoaded()"
+                />
+                <p class="folio">{{ number }}</p>
+              </section>
             }
-          </p>
-          <app-mushaf-page
-            [number]="number"
-            [label]="('mushaf.page' | translate: { number: number }) + (at ? ' · ' + at.surah : '')"
-            [marked]="marked()"
-            [tajweed]="hasTajweed()"
-            [step]="step()"
-            [fill]="isPhone()"
-            (tapped)="onTap($event)"
-            (held)="onHold($event)"
-            (loaded)="onLoaded()"
-          />
-          <p class="folio">{{ number }}</p>
-        </section>
-      }
+          </div>
+        }
+      </div>
     </div>
     <button type="button" class="turn" (click)="turn(1)" [disabled]="pages().at(-1) === lastPage" [attr.aria-label]="'mushaf.next' | translate">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>

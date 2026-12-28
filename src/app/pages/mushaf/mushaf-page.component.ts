@@ -61,7 +61,6 @@ const MAX_CANVAS_PIXELS = 16e6;
   host: {
     '[class.scrolls]': '(height() ?? 0) > host.clientHeight',
     '(pointerdown)': 'onDown($event)',
-    '(pointermove)': 'onMove($event)',
     '(pointerup)': 'endHold()',
     '(pointercancel)': 'endHold()',
     '(click)': 'onClick($event)',
@@ -106,6 +105,7 @@ export class MushafPageComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    this.zone.runOutsideAngular(() => this.host.addEventListener('pointermove', (event) => this.onMove(event)));
     afterNextRender(() => {
       const observer = new ResizeObserver(() => this.size.set(`${this.host.clientWidth}x${this.host.clientHeight}`));
       observer.observe(this.host);
@@ -272,7 +272,7 @@ export class MushafPageComponent {
     });
   }
 
-  protected onMove(event: PointerEvent): void {
+  private onMove(event: PointerEvent): void {
     if (Math.hypot(event.clientX - this.from.x, event.clientY - this.from.y) < MOVED_PX) return;
     this.isTap = false;
     this.endHold();
