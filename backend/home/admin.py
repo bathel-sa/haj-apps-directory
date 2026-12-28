@@ -1,12 +1,15 @@
 from django.contrib import admin
 from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
 from django.forms import BaseInlineFormSet
 from django.utils.html import format_html_join
 from apps.models import App
+from apps.widgets import AdminImageWithPreview
 from config.admin_locale import ArabicAdminLabels
 from feedback.api import poll_result
-from .api import make_preview_token
-from .models import AutoRule, HomeSection, HomeSectionItem, SectionType
+from .api import make_preview_token, shown
+from .models import AutoRule, HomeBanner, HomeSection, HomeSectionItem, SectionType
 
 APP_TYPES = (SectionType.SPOTLIGHT, SectionType.COLLECTION, SectionType.EXPERT, SectionType.POLL)
 
@@ -49,6 +52,27 @@ class HomeSectionItemInline(ArabicAdminLabels, admin.TabularInline):
     extra = 1
 
 
+class HomeBannerInline(ArabicAdminLabels, admin.StackedInline):
+    model = HomeBanner
+    autocomplete_fields = ['app', 'category']
+    extra = 0
+    max_num = 8
+    formfield_overrides = {models.ImageField: {'widget': AdminImageWithPreview(preview_height=90)}}
+    fieldsets = [
+        (None, {'fields': [
+            ('sort_order', 'badge', 'is_active'),
+            ('title_ar', 'title_en', 'title_ur'),
+        ]}),
+        ('سطر إضافي وزر', {'classes': ['collapse'], 'fields': [
+            ('subtitle_ar', 'subtitle_en', 'subtitle_ur'),
+            ('button_ar', 'button_en', 'button_ur'),
+        ]}),
+        ('الصورة', {'fields': ['image_wide', 'image_phone', 'show_text']}),
+        ('الوجهة عند الضغط', {'fields': ['link', ('app', 'category', 'page')]}),
+        ('مدة الإعلان', {'fields': [('starts_at', 'ends_at')]}),
+    ]
+
+
 @admin.register(HomeSection)
 class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
     """
@@ -60,7 +84,7 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
     list_editable = ['sort_order', 'is_active']
     list_select_related = ['category']
     autocomplete_fields = ['category']
-    inlines = [HomeSectionItemInline]
+    inlines = [HomeSectionItemInline, HomeBannerInline]
     readonly_fields = ['poll_result']
 
     fieldsets = [
@@ -74,7 +98,8 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
             'description': '''
                 يظهر القسم في الموقع إذا اكتمل ما يحتاجه نوعه من التطبيقات المنشورة:
                 <ul>
-                <li>تطبيق بارز: تطبيق واحد.</li>
+                <li>بنر: تطبيق أو إعلان واحد على الأقل، وما زاد يتقلّب تلقائيًا.
+                    التطبيقات في الجدول، والإعلانات تحته في «إعلانات البنر».</li>
                 <li>تصنيف أو مجموعة مختارة: 3 تطبيقات على الأقل.</li>
                 <li>قائمة تلقائية: 3 تطبيقات على الأقل. ولا يدخل «الأعلى تقييمًا»
                     إلا تطبيق له 5 تقييمات محتسبة أو أكثر.</li>
@@ -110,7 +135,7 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
             *((names[option['app']], f"{option['percent']}%") for option in result['options']),
         ])
 
-    @admin.display(description='عدد التطبيقات المنشورة أو البطاقات')
+    @admin.display(description='عدد التطبيقات المنشورة أو البطاقات أو الإعلانات')
     def content_count(self, obj):
         if obj.type == SectionType.CARDS:
             return obj.items.count()
@@ -121,7 +146,12 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
             if obj.auto_rule == AutoRule.TOP_RATED:
                 published = published.filter(review_count__gt=0)
             return published.count()
-        return obj.items.filter(app__status='published').count()
+        count = obj.items.filter(app__status='published').count()
+        if obj.type == SectionType.SPOTLIGHT:
+            count += shown(obj.banners).filter(
+                Q(app=None) | Q(app__status='published'), Q(category=None) | Q(category__is_active=True)
+            ).count()
+        return count
 
     def changelist_view(self, request, extra_context=None):
         preview_url = f'https://hajapps.org/ar?preview={make_preview_token()}'

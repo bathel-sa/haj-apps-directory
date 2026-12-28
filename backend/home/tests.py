@@ -4,15 +4,17 @@ Test cases for the home page: API, admin validation and the seed command.
 
 import time
 from datetime import timedelta
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from PIL import ExifTags, Image
 
 from apps.models import App
 from categories.models import Category
@@ -92,29 +94,30 @@ class HomeAPITest(HomeTestCase):
                 'title': {'ar': 'تطبيق الأسبوع', 'en': 'App of the week', 'ur': 'ہفتے کی ایپ'},
                 'subtitle': {'ar': 'السبب', 'en': '', 'ur': ''},
                 'category': None, 'visible_count': 6, 'apps': ['app-2'], 'cards': [],
+                'slides': [{'app': 'app-2'}],
             },
             {
                 'id': category.id, 'type': 'category',
                 'title': {'ar': 'المناسك', 'en': 'Rituals', 'ur': 'مناسک'},
                 'subtitle': empty, 'category': 'rituals', 'visible_count': 3,
-                'apps': ['app-1', 'app-2', 'app-3'], 'cards': [],
+                'apps': ['app-1', 'app-2', 'app-3'], 'cards': [], 'slides': [],
             },
             {
                 'id': collection.id, 'type': 'collection',
                 'title': {'ar': 'قبل السفر', 'en': 'Before you travel', 'ur': 'قبل السفر'},
                 'subtitle': empty, 'category': None, 'visible_count': 6,
-                'apps': ['app-3', 'app-2', 'app-1'], 'cards': [],
+                'apps': ['app-3', 'app-2', 'app-1'], 'cards': [], 'slides': [],
             },
             {
                 'id': auto.id, 'type': 'auto',
                 'title': {'ar': 'الأكثر مشاهدة', 'en': 'الأكثر مشاهدة', 'ur': 'الأكثر مشاهدة'},
                 'subtitle': empty, 'category': None, 'visible_count': 6,
-                'apps': self.published_slugs('-view_count'), 'cards': [],
+                'apps': self.published_slugs('-view_count'), 'cards': [], 'slides': [],
             },
             {
                 'id': cards.id, 'type': 'cards',
                 'title': {'ar': 'ماذا تحتاج الآن؟', 'en': 'ماذا تحتاج الآن؟', 'ur': 'ماذا تحتاج الآن؟'},
-                'subtitle': empty, 'category': None, 'visible_count': 6, 'apps': [],
+                'subtitle': empty, 'category': None, 'visible_count': 6, 'apps': [], 'slides': [],
                 'cards': [
                     {
                         'title': {'ar': 'أحتاج إسعافًا', 'en': 'I need an ambulance', 'ur': 'أحتاج إسعافًا'},
@@ -218,6 +221,54 @@ class HomeAPITest(HomeTestCase):
         App.objects.filter(slug='app-1').update(status='draft')
         self.assertEqual(self.get_sections(), [])
 
+    def create_banner(self, section, title='إعلان', **fields):
+        return section.banners.create(**{'title_ar': title, **fields})
+
+    def test_banners_and_apps_in_one_order(self):
+        now, hour = timezone.now(), timedelta(hours=1)
+        section = HomeSection.objects.create(type='spotlight', title_ar='بنر')
+        self.create_banner(section, 'بلا رابط', sort_order=1)
+        section.items.create(app=self.apps[0], sort_order=2)
+        self.create_banner(
+            section, 'رابط', sort_order=3, title_en='Link', subtitle_ar='سطر', button_ar='سجّل',
+            badge='initiative', show_text=False, link='https://example.org/a',
+            image_wide='banners/wide.webp', image_phone='banners/phone.webp', ends_at=now + hour,
+        )
+        self.create_banner(section, 'صفحة', sort_order=4, page='live')
+        self.create_banner(section, 'تصنيف', sort_order=4, category=self.category)
+        self.create_banner(section, 'مسودة', app=self.draft)
+        self.create_banner(section, 'مخفي', is_active=False)
+        self.create_banner(section, 'لم يبدأ', starts_at=now + hour)
+        self.create_banner(section, 'انتهى', ends_at=now - hour)
+
+        def titles(**params):
+            [found] = self.get_sections(**params)
+            return [slide.get('app') or slide['title']['ar'] for slide in found['slides']]
+
+        self.assertEqual(titles(), ['بلا رابط', 'app-1', 'رابط', 'صفحة', 'تصنيف'])
+        self.assertEqual(titles(preview=make_preview_token())[5:], ['مخفي', 'لم يبدأ'])
+        [found] = self.get_sections()
+        self.assertEqual(found['apps'], ['app-1'])
+        self.assertEqual([(s['link_type'], s['target']) for s in found['slides'] if 'app' not in s], [
+            ('', ''), ('url', 'https://example.org/a'), ('page', 'live'), ('category', 'rituals'),
+        ])
+        slide = found['slides'][2]
+        self.assertTrue(slide.pop('image_wide').endswith('/banners/wide.webp'))
+        self.assertTrue(slide.pop('image_phone').endswith('/banners/phone.webp'))
+        self.assertEqual(slide, {
+            'title': {'ar': 'رابط', 'en': 'Link', 'ur': 'رابط'},
+            'subtitle': {'ar': 'سطر', 'en': '', 'ur': ''},
+            'button': {'ar': 'سجّل', 'en': '', 'ur': ''},
+            'badge': 'initiative', 'show_text': False,
+            'link_type': 'url', 'target': 'https://example.org/a',
+        })
+
+    def test_banner_without_apps(self):
+        section = HomeSection.objects.create(type='spotlight', title_ar='بنر')
+        self.assertEqual(self.get_sections(), [])
+        self.create_banner(section)
+        self.assertEqual(self.get_titles(), ['بنر'])
+
     def test_query_count_does_not_grow(self):
         def create_sections():
             self.create_collection()
@@ -226,11 +277,15 @@ class HomeAPITest(HomeTestCase):
             cards = HomeSection.objects.create(type='cards', title_ar='بطاقات')
             cards.items.create(title_ar='تصنيف', icon='bus', category=self.category)
             cards.items.create(title_ar='تطبيق', icon='bus', app=self.apps[0])
+            banners = HomeSection.objects.create(type='spotlight', title_ar='بنر')
+            self.create_banner(banners, app=self.apps[0])
+            self.create_banner(banners, category=self.category)
 
-        # sections, category, its apps, items, their apps, their categories, all published apps
+        # sections, category, its apps, items, their apps, their categories, all published apps,
+        # banners, their apps, their categories
         for _ in range(2):
             create_sections()
-            with self.assertNumQueries(7):
+            with self.assertNumQueries(10):
                 self.get_sections()
 
     def test_cover_color_in_app_list_and_detail(self):
@@ -252,14 +307,16 @@ class HomeAdminTest(HomeTestCase):
         self.add_url = reverse('admin:home_homesection_add')
         self.list_url = reverse('admin:home_homesection_changelist')
 
-    def post(self, items=(), url=None, **fields):
+    def post(self, items=(), url=None, banners=(), **fields):
         data = {
             'title_ar': 'قسم', 'auto_rule': 'newest', 'visible_count': 6, 'sort_order': 0,
-            'is_active': 'on', 'items-TOTAL_FORMS': len(items), 'items-INITIAL_FORMS': 0, **fields,
+            'is_active': 'on', 'items-TOTAL_FORMS': len(items), 'items-INITIAL_FORMS': 0,
+            'banners-TOTAL_FORMS': len(banners), 'banners-INITIAL_FORMS': 0, **fields,
         }
-        for number, item in enumerate(items):
-            for field, value in {'sort_order': 0, **item}.items():
-                data[f'items-{number}-{field}'] = value
+        for prefix, rows in (('items', items), ('banners', banners)):
+            for number, row in enumerate(rows):
+                for field, value in {'sort_order': 0, **row}.items():
+                    data[f'{prefix}-{number}-{field}'] = value
         return self.client.post(url or self.add_url, data)
 
     def assertRejected(self, message, *args, **kwargs):
@@ -277,6 +334,7 @@ class HomeAdminTest(HomeTestCase):
             self.add_url: ['إضافة قسم', 'نوع القسم', 'العنوان بالعربية', 'section_form.js'],
             reverse('admin:home_homesection_change', args=[section.pk]): [
                 'تعديل قسم', 'المعلومات الأساسية', 'وافق كتابةً', 'تطبيقات القسم أو بطاقاته', 'app-1',
+                'إعلانات البنر', 'صورة الجوال', 'الوجهة عند الضغط',
             ],
             reverse('admin:home_homesection_delete', args=[section.pk]): ['قبل السفر'],
             reverse('admin:index'): ['أقسام الصفحة الرئيسية'],
@@ -316,7 +374,7 @@ class HomeAdminTest(HomeTestCase):
         for data in (
             {'type': 'category', 'title_ar': '', 'category': category},
             {'type': 'auto'},
-            {'type': 'spotlight', 'items': [{'app': app}]},
+            {'type': 'spotlight', 'items': [{'app': app}], 'banners': [{'title_ar': 'إعلان', 'show_text': 'on'}]},
             {'type': 'expert', 'items': [{'app': app}]},
             {'type': 'poll', 'items': [{'app': app}, {'app': self.apps[1].pk}]},
             {'type': 'cards', 'items': [
@@ -346,6 +404,58 @@ class HomeAdminTest(HomeTestCase):
         self.assertRejected('اختر أيقونة البطاقة.', [{**card, 'icon': ''}], type='cards')
         self.assertRejected(one_target, [{**card, 'app': ''}], type='cards')
         self.assertRejected(one_target, [{**card, 'page': 'live'}], type='cards')
+
+    def upload(self, name='banner.png', size=(3000, 800), cut=None, extra=0, exif=None):
+        file = BytesIO()
+        # Pillow finds nothing wrong with a cut JPEG until it reads the pixels
+        Image.new('RGB', size, '#1d6a5c').save(file, 'JPEG' if cut or exif else 'PNG', exif=exif or b'')
+        return SimpleUploadedFile(name, file.getvalue()[:cut] + b'0' * extra, 'image/png')
+
+    def test_banner_is_saved_with_small_images(self):
+        saved = {}
+        turned = Image.Exif()
+        turned[ExifTags.Base.Orientation] = 6  # a phone held on its side
+
+        def save(storage, name, content):
+            saved[name] = Image.open(BytesIO(content.read()))
+            return name
+
+        with mock.patch('core.storage.R2Storage._save', save), \
+                mock.patch('core.storage.R2Storage.exists', return_value=False):
+            response = self.post(type='spotlight', banners=[{
+                'title_ar': 'إعلان', 'is_active': 'on', 'link': 'https://example.org',
+                'image_wide': self.upload(), 'image_phone': self.upload('ph.jpg', (380, 600), exif=turned),
+            }])
+            self.assertRedirects(response, self.list_url)
+            banner = HomeSection.objects.get().banners.get()
+            self.assertEqual({(image.format, image.size) for image in saved.values()},
+                             {('WEBP', (2560, 683)), ('WEBP', (600, 380))})
+            self.assertRegex(banner.image_wide.name, r'^banners/[0-9a-f]{32}\.webp$')
+            banner.title_ar = 'عنوان آخر'
+            banner.full_clean()
+            banner.save()
+            self.assertEqual(len(saved), 2, 'the images are not sent again')
+
+    def test_banner_validation(self):
+        banner = {'title_ar': 'إعلان', 'show_text': 'on'}
+        one = 'اختر وجهة واحدة فقط: رابطًا أو تطبيقًا أو تصنيفًا أو صفحة.'
+        for message, fields in (
+            ('أضف الصورة، أو أظهر النص.', {'show_text': ''}),
+            ('أضف صورة الكمبيوتر أيضًا.', {'image_phone': self.upload()}),
+            ('تعذّرت قراءة هذه الصورة.', {'image_wide': self.upload(cut=2000)}),
+            ('الصورة أكبر من 5 ميجابايت.', {'image_wide': self.upload(extra=5 * 1024 * 1024)}),
+            ('اختر وجهة للزر', {'button_ar': 'سجّل'}),
+            (one, {'link': 'https://example.org', 'page': 'live'}),
+            (one, {'app': self.apps[0].pk, 'category': self.category.pk}),
+            ('اكتب رابطًا آمنًا يبدأ بـ https', {'link': 'http://example.org'}),
+            ('name="banners-0-link" value="javascript:alert(1)"', {'link': 'javascript:alert(1)'}),
+            ('يجب أن يكون وقت الانتهاء بعد وقت البدء.', {
+                'starts_at_0': '2027-05-02', 'starts_at_1': '10:00',
+                'ends_at_0': '2027-05-01', 'ends_at_1': '10:00',
+            }),
+        ):
+            with self.subTest(fields=fields):
+                self.assertRejected(message, type='spotlight', banners=[{**banner, **fields}])
 
     def test_number_of_apps(self):
         apps = [{'app': self.create_app(f'more-{n}').pk} for n in range(7)]
