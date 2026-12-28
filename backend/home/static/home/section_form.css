@@ -1,11 +1,14 @@
-/* .form-row.field-* = the section's own fields; #items-group = its apps or cards. */
-body[data-section-type]:not([data-section-type="category"]) .form-row.field-category,
+/* .form-row.field-* = the section's own fields; #items-group = its apps or cards; #banners-group = its advertisements. */
+body[data-section-type]:not([data-section-type="category"]) .form-row.field-category:not(#banners-group *),
 body[data-section-type]:not([data-section-type="auto"]) .form-row.field-auto_rule,
 body[data-section-type="spotlight"] .form-row.field-visible_count,
 body[data-section-type="cards"] .form-row.field-visible_count,
+body[data-section-type="expert"] .form-row.field-visible_count,
+body[data-section-type="poll"] .form-row.field-visible_count,
 body[data-section-type=""] #items-group,
 body[data-section-type="category"] #items-group,
 body[data-section-type="auto"] #items-group,
+body[data-section-type]:not([data-section-type="spotlight"]) #banners-group,
 body[data-section-type]:not([data-section-type="cards"]) #items-group :is(
   .field-category, .field-page, .field-title_ar, .field-title_en, .field-title_ur, .field-icon,
   .column-category, .column-page, .column-title_ar, .column-title_en, .column-title_ur, .column-icon

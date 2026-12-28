@@ -1413,6 +1413,13 @@ nz-footer.main-footer {
       font-size: 13px;
       color: var(--text-secondary, #666);
       font-weight: 500;
+
+      a {
+        padding: 14px 6px;
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
     }
 
     .social-links {

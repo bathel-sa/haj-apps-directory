@@ -5,7 +5,7 @@ const path = require('path');
 
 /**
  * Sitemap Generator for Qasid (قاصد) - Hajj Apps Directory
- * Generates sitemap.xml with correct slug_id URLs, hreflang alternates, and proper encoding
+ * Generates sitemap.xml with hreflang alternates, from the apps that the API publishes
  */
 
 // Configuration
@@ -15,117 +15,37 @@ const CONFIG = {
   defaultLanguage: 'ar', // Arabic is the primary language
   outputPath: 'src/sitemap.xml',
   routesOutputPath: 'routes.txt',
-  dataPath: 'src/app/services/applicationsData.ts'
+  apiUrl: process.env.API_URL || 'https://api.hajapps.org/api'
 };
 
 // Static pages configuration
 const STATIC_PAGES = [
+  { path: 'apps', priority: 0.9, changefreq: 'weekly' },
+  { path: 'mushaf', priority: 0.9, changefreq: 'monthly' },
+  { path: 'hajj-umrah', priority: 0.9, changefreq: 'monthly' },
+  { path: 'choose', priority: 0.7, changefreq: 'monthly' },
   { path: 'about-us', priority: 0.6, changefreq: 'yearly' },
   { path: 'contact-us', priority: 0.6, changefreq: 'yearly' },
-  { path: 'submit-app', priority: 0.6, changefreq: 'yearly' },
-  { path: 'track-submission', priority: 0.5, changefreq: 'yearly' }
-];
-
-// Hajj app category slugs (synced with backend categories table)
-const CATEGORIES = [
-  'official-apps',
-  'rituals-guidance',
-  'transport-mobility',
-  'health-emergency',
-  'accommodation-services',
-  'spiritual-enrichment',
-  'maps-navigation',
-  'trip-management',
-  'communication-groups',
-  'utility-tools'
+  { path: 'privacy', priority: 0.5, changefreq: 'yearly' }
 ];
 
 /**
- * Create a URL slug from an app name (mirrors app-list.component.ts logic)
+ * The published apps and the categories, as they are when the site is built
  */
-function createAppSlug(name) {
-  return name
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '');
-}
-
-/**
- * Build the app URL param: "slug_id" format (e.g., "wahy_1_Wahy")
- * Mirrors getAppUrlParam() in app-list.component.ts
- */
-function buildAppUrlParam(appId, appNameEn) {
-  const slug = createAppSlug(appNameEn);
-  return `${slug}_${appId}`;
-}
-
-/**
- * Parse TypeScript data file to extract app objects and developers
- */
-function parseApplicationsData() {
+async function fetchData() {
+  const read = async (path) => {
+    const response = await fetch(`${CONFIG.apiUrl}/${path}/`);
+    if (!response.ok) throw new Error(`/${path}/ answered ${response.status}`);
+    return response.json();
+  };
   try {
-    const dataContent = fs.readFileSync(CONFIG.dataPath, 'utf8');
-
-    // Extract individual app objects using id + Name_En pairs
-    const apps = [];
-    const idPattern = /"id":\s*"([^"]+)"/g;
-    const nameEnPattern = /"Name_En":\s*"([^"]+)"/g;
-
-    // Extract all ids in order
-    const ids = [];
-    let idMatch;
-    while ((idMatch = idPattern.exec(dataContent)) !== null) {
-      ids.push(idMatch[1]);
-    }
-
-    // Extract all English names in order
-    const namesEn = [];
-    let nameMatch;
-    while ((nameMatch = nameEnPattern.exec(dataContent)) !== null) {
-      namesEn.push(nameMatch[1]);
-    }
-
-    // Pair them up
-    for (let i = 0; i < ids.length && i < namesEn.length; i++) {
-      apps.push({ id: ids[i], nameEn: namesEn[i] });
-    }
-
-    // Parse unique developer names for developer pages
-    const developers = new Set();
-    const developerMatches = dataContent.matchAll(/"Developer_Name_En":\s*"([^"]+)"/g);
-    for (const match of developerMatches) {
-      if (match[1] && match[1].trim()) {
-        developers.add(match[1].trim());
-      }
-    }
-
-    console.log(`📊 Parsed data:`);
-    console.log(`   Apps: ${apps.length}`);
-    console.log(`   Categories: ${CATEGORIES.length}`);
-    console.log(`   Developers: ${developers.size}`);
-
-    return {
-      apps,
-      categories: CATEGORIES,
-      developers: Array.from(developers)
-    };
-
+    const [apps, categories] = await Promise.all([read('apps'), read('categories')]);
+    return { apps: apps.results.map((app) => app.slug), categories: categories.map((category) => category.slug) };
   } catch (error) {
-    console.error('❌ Error parsing applications data:', error.message);
-    process.exit(1);
+    // The site itself is worth more than its sitemap
+    console.warn(`⚠️ No apps in the sitemap: ${error.message}`);
+    return { apps: [], categories: [] };
   }
-}
-
-/**
- * Create URL slug from developer name string
- */
-function createDeveloperSlug(text) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .trim();
 }
 
 /**
@@ -223,45 +143,24 @@ function generateSitemap(data) {
   });
   sitemap += '\n';
 
-  // 3. Individual App Pages (Priority 0.8) — using slug_id format
+  // 3. Individual App Pages (Priority 0.8)
   sitemap += `  <!-- Individual App Pages - Priority 0.8 -->\n`;
-  data.apps.forEach(app => {
-    const appUrlParam = buildAppUrlParam(app.id, app.nameEn);
-    // Encode the full param: slug_id may contain spaces or special chars in id
-    const encodedParam = encodeURIComponent(appUrlParam);
+  data.apps.forEach(slug => {
     CONFIG.languages.forEach(lang => {
-      const hreflangLinks = generateHreflangLinks(`/app/${encodedParam}`);
+      const hreflangLinks = generateHreflangLinks(`/app/${slug}`);
       sitemap += generateUrlEntry(
-        `${CONFIG.baseUrl}/${lang}/app/${encodedParam}`,
+        `${CONFIG.baseUrl}/${lang}/app/${slug}`,
         currentDate,
         'monthly',
         '0.8',
         hreflangLinks
       );
-      routesTxt += `/${lang}/app/${encodedParam}\n`;
+      routesTxt += `/${lang}/app/${slug}\n`;
     });
   });
   sitemap += '\n';
 
-  // 4. Developer Pages (Priority 0.7)
-  sitemap += `  <!-- Developer Pages - Priority 0.7 -->\n`;
-  data.developers.forEach(developer => {
-    const developerSlug = createDeveloperSlug(developer);
-    CONFIG.languages.forEach(lang => {
-      const hreflangLinks = generateHreflangLinks(`/developer/${developerSlug}`);
-      sitemap += generateUrlEntry(
-        `${CONFIG.baseUrl}/${lang}/developer/${developerSlug}`,
-        currentDate,
-        'monthly',
-        '0.7',
-        hreflangLinks
-      );
-      routesTxt += `/${lang}/developer/${developerSlug}\n`;
-    });
-  });
-  sitemap += '\n';
-
-  // 5. Static Pages (Priority 0.6)
+  // 4. Static Pages (Priority 0.6)
   sitemap += `  <!-- Static Pages - Priority 0.6 -->\n`;
   STATIC_PAGES.forEach(page => {
     CONFIG.languages.forEach(lang => {
@@ -291,11 +190,10 @@ function calculateStats(data) {
     homepage: langs,
     categories: data.categories.length * langs,
     apps: data.apps.length * langs,
-    developers: data.developers.length * langs,
     staticPages: STATIC_PAGES.length * langs,
   };
 
-  stats.total = stats.homepage + stats.categories + stats.apps + stats.developers + stats.staticPages;
+  stats.total = stats.homepage + stats.categories + stats.apps + stats.staticPages;
 
   return stats;
 }
@@ -303,12 +201,11 @@ function calculateStats(data) {
 /**
  * Main execution function
  */
-function main() {
+async function main() {
   console.log('🚀 Starting sitemap generation...\n');
 
   try {
-    // Parse data
-    const data = parseApplicationsData();
+    const data = await fetchData();
 
     // Calculate statistics
     const stats = calculateStats(data);
@@ -316,7 +213,6 @@ function main() {
     console.log(`   Homepage: ${stats.homepage} URLs`);
     console.log(`   Categories: ${stats.categories} URLs`);
     console.log(`   Apps: ${stats.apps} URLs`);
-    console.log(`   Developers: ${stats.developers} URLs`);
     console.log(`   Static Pages: ${stats.staticPages} URLs`);
     console.log(`   📊 Total: ${stats.total} URLs`);
 
@@ -349,4 +245,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { main, parseApplicationsData, generateSitemap };
+module.exports = { main, generateSitemap };

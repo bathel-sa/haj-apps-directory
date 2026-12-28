@@ -51,9 +51,24 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/hajj-umrah/hajj-umrah.component').then(m => m.HajjUmrahComponent)
   },
   {
+    path: ':lang/choose',
+    data: { title: 'Help me choose', hideMap: true },
+    loadComponent: () => import('./pages/choose/choose.component').then(m => m.ChooseComponent)
+  },
+  {
+    path: ':lang/bag',
+    data: { title: 'My bag', hideMap: true },
+    loadComponent: () => import('./pages/bag/bag.component').then(m => m.BagComponent)
+  },
+  {
     path: ':lang/contact-us',
     data: { title: 'Contact Us' },
     loadComponent: () => import('./pages/contact-us/contact-us.component').then(m => m.ContactUsComponent)
+  },
+  {
+    path: ':lang/privacy',
+    data: { title: 'Privacy' },
+    loadComponent: () => import('./pages/privacy/privacy.component').then(m => m.PrivacyComponent)
   },
   /*
   {

@@ -10,18 +10,19 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SheetDragDirective } from '../../directives/sheet-drag.directive';
 import type { Lang, SectionView } from '../../services/home.service';
+import { topRatedFirst } from '../app-rating/top-rated';
+import { AppRowComponent } from '../app-row/app-row.component';
 
-type Sort = 'suggested' | 'newest' | 'name';
+type Sort = 'suggested' | 'rating' | 'newest' | 'name';
 
 /** All the apps of a section, in a sheet that slides up. The address decides: it is open while there is a `section`. */
 @Component({
   selector: 'app-section-sheet',
   standalone: true,
-  imports: [RouterLink, TranslateModule, SheetDragDirective],
+  imports: [TranslateModule, SheetDragDirective, AppRowComponent],
   templateUrl: './section-sheet.component.html',
   styleUrls: ['./section-sheet.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,15 +40,20 @@ export class SectionSheetComponent {
   });
   protected readonly isClosing = linkedSignal(() => !!this.shown() && !this.section());
 
-  protected readonly sorts: { value: Sort; label: string }[] = [
+  protected readonly sorts = computed<{ value: Sort; label: string }[]>(() => [
     { value: 'suggested', label: 'home.suggested' },
+    ...(this.shown()?.apps.some(({ app }) => app.Review_Count) ? [{ value: 'rating' as const, label: 'rating.top' }] : []),
     { value: 'newest', label: 'appList.filter.newest' },
     { value: 'name', label: 'appList.filter.name' },
-  ];
+  ]);
   protected readonly sort = signal<Sort>('suggested');
   protected readonly sorted = computed(() => {
     const apps = this.shown()?.apps ?? [];
     switch (this.sort()) {
+      case 'rating': {
+        const compare = topRatedFirst(apps.map(({ app }) => app));
+        return [...apps].sort((a, b) => compare(a.app, b.app));
+      }
       case 'newest':
         return [...apps].sort((a, b) => (b.app.created_at || '').localeCompare(a.app.created_at || ''));
       case 'name':

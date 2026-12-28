@@ -1,0 +1,100 @@
+// themes.scss sets `color: inherit` on every element with a strong selector, hence !important on colours.
+// --muted, --tile, --line and --edge (the margin of a list that fills its box) come from the page or the sheet.
+:host {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+a {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--edge, 0);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--tile);
+    }
+  }
+
+  &:active {
+    background: var(--tile);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #a87b1f;
+    outline-offset: -3px;
+  }
+}
+
+img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 26%;
+  box-shadow: 0 0 0 1px var(--line);
+
+  :host(.out) & {
+    opacity: 0.4;
+  }
+}
+
+.text {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-content: center;
+  box-sizing: border-box;
+  min-height: 78px;
+  padding-block: 8px;
+
+  :host(:not(:last-child)) & {
+    border-bottom: 1px solid var(--line); // starts at the text, not under the icon
+  }
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    grid-column: 1 / -1;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  span {
+    color: var(--muted) !important;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  app-rating-mark {
+    color: var(--link, #8a6414) !important;
+  }
+
+  :host(.out) & strong {
+    color: var(--muted) !important;
+    font-weight: 400;
+    text-decoration: line-through;
+  }
+
+  // Nastaliq letters are taller, and overflow: hidden would cut them
+  :lang(ur) {
+    line-height: 2.3;
+  }
+}

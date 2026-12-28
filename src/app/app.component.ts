@@ -14,7 +14,6 @@ import { LanguageService } from "./services/language.service";
 import { ThemeService } from "./services/theme.service";
 import { ThemeToggleComponent } from "./components/theme-toggle/theme-toggle.component";
 import { PerformanceService } from "./services/performance.service";
-import { DeferredAnalyticsService } from "./services/deferred-analytics.service";
 import { Http2OptimizationService } from "./services/http2-optimization.service";
 import { AppImagePreloaderService } from "./services/app-image-preloader.service";
 import { NavbarScrollService, NavbarSearchState } from "./services/navbar-scroll.service";
@@ -28,6 +27,12 @@ import { LiveSheetComponent, LiveSheetService } from "./components/live-sheet/li
 
 
 // Icons globally registered in main.ts
+
+/** This year in Makkah, for the line of rights */
+const hijriYear = (digits: string) =>
+  new Intl.DateTimeFormat(`en-u-ca-islamic-umalqura-nu-${digits}`, { timeZone: "Asia/Riyadh", year: "numeric" })
+    .formatToParts()
+    .find(({ type }) => type === "year")!.value;
 
 @Component({
   selector: "app-root",
@@ -61,6 +66,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Hide header for internal tool pages
   public hideChrome = false;
+  /** Where its button would cover the buttons of a list */
+  public hideMap = false;
 
   // Navbar compact mode with inline search
   public isNavbarCompact = false;
@@ -83,7 +90,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private languageService: LanguageService,
     private themeService: ThemeService,
     private performanceService: PerformanceService,
-    private deferredAnalytics: DeferredAnalyticsService,
     private http2Optimization: Http2OptimizationService,
     private appImagePreloader: AppImagePreloaderService,
     private navbarScrollService: NavbarScrollService,
@@ -132,7 +138,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
     ).subscribe(() => {
-      this.hideChrome = !!this.route.snapshot.firstChild?.data?.['hideChrome'];
+      const { hideChrome, hideMap } = this.route.snapshot.firstChild?.data ?? {};
+      this.hideChrome = !!hideChrome;
+      this.hideMap = !!(hideChrome || hideMap);
       this.updateAddresses();
     });
 
@@ -173,16 +181,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.http2Optimization.generateHTTP2Report();
       this.http2Optimization.monitorHTTP2Usage();
     }, 1000);
-
-    // Track route changes for analytics (when analytics is ready)
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
-    ).subscribe((event: NavigationEnd) => {
-      // Track page view with deferred analytics
-      this.deferredAnalytics.trackPageView(event.urlAfterRedirects);
-    });
   }
+
+  readonly hijriYear = { arab: hijriYear('arab'), latn: hijriYear('latn') };
 
   readonly languages = [
     { code: 'ar', label: 'العربية', flagCode: 'sa' },

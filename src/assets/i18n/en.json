@@ -116,6 +116,123 @@
     "title": "Map of Al-Masjid Al-Haram",
     "close": "Close map"
   },
+  "rating": {
+    "title": "How was your experience?",
+    "stars": {
+      "one": "1 star",
+      "other": "{{count}} stars"
+    },
+    "tags": {
+      "easy": "Easy to use",
+      "offline": "Works offline",
+      "my_language": "Supports my language",
+      "elderly": "Good for older people"
+    },
+    "tagsLabel": "What is true of the app? (optional)",
+    "send": "Send",
+    "sending": "Sending…",
+    "failed": "Your rating could not be sent.",
+    "retry": "Try again",
+    "note": "No name, no sign-up, and you can change your rating",
+    "thanks": "Thank you, we have your rating",
+    "yours": "This is your rating",
+    "edit": "Change your rating",
+    "count": {
+      "one": "1 rating",
+      "other": "{{count}} ratings"
+    },
+    "soFar": "{{ratings}} so far, the average shows at 5",
+    "outOf": "{{average}} out of 5",
+    "label": "Rated {{average}} out of 5",
+    "noDetails": "The details could not be loaded.",
+    "rateApp": "Rate the app",
+    "top": "Top rated"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "pageTitle": "Privacy | Qasid",
+    "description": "What Qasid stores when you use the site, what stays in your browser, and how to delete your data",
+    "lead": "You use Qasid without an account or a name. We do not sell your data or use it to choose ads for you. This is what we store.",
+    "sections": [
+      {
+        "title": "Your ratings, votes and opinion",
+        "text": [
+          "When you rate an app or give your opinion on the site, we store your answer, its time and the language of the page. When you vote, we store your choice.",
+          "With the first answer your browser makes a random number, so that a new answer replaces the old one. Our server does not store the number itself, only a code made from it that cannot be read back.",
+          "With a rating we also store a code made from your internet (IP) address, which changes every day, so that we notice someone who sends many ratings. We do not store the address itself with it.",
+          "Your answers in “Help me choose” are stored for statistics only, without the random number and without the address."
+        ]
+      },
+      {
+        "title": "Visits to app pages",
+        "text": [
+          "When you open the page of an app, we record the time, the country and what your browser tells us: its type, the type of your device and the page you came from. This shows us which apps are wanted most.",
+          "With it we record a code made from the internet address, which changes every day, not the address itself. Our server also keeps a technical log of requests, with a part of the address, never all of it."
+        ]
+      },
+      {
+        "title": "Search",
+        "text": [
+          "The search by name happens inside your browser. The smart search sends your words to our server, which may send them to the Gemini service of Google. We keep only the words, for about a week, so do not write anything private in them."
+        ]
+      },
+      {
+        "title": "What stays in your browser",
+        "text": [
+          "These things are kept on your own device:"
+        ],
+        "list": [
+          "Your bag.",
+          "Your bookmark in the Mushaf and the reciter you chose.",
+          "A copy of your answers, to show them when you come back.",
+          "A copy of the list of apps and of the home page, so that the site opens faster.",
+          "The random number, sent only with your answers or with a request to delete them."
+        ]
+      },
+      {
+        "title": "Services from other companies",
+        "text": [
+          "Some content of the site comes to your browser directly from others. Each of them sees the internet address of your device and the type of your browser, like any site you visit, and has its own policy."
+        ],
+        "list": [
+          "Cloudflare: delivers the pages and pictures of the site to you.",
+          "Google Fonts: some of the fonts of the site.",
+          "GitHub: the flags in the list of languages.",
+          "itqan.dev: a stand-in picture when an app has no pictures.",
+          "YouTube: when you open the live broadcast.",
+          "maps.alharamain.gov.sa: when you open the map of Al-Masjid Al-Haram.",
+          "haramain.prh.gov.sa: when you open a book or play a lesson on the Hajj and Umrah page.",
+          "quran.ws and mp3quran.net: the pages of the Mushaf and its recitations, when you open the Mushaf."
+        ]
+      }
+    ],
+    "delete": {
+      "title": "Delete your data",
+      "text": [
+        "We delete from our server all the ratings, votes and opinions sent from this browser, and the random number from the browser.",
+        "The record of visits to app pages does not carry this number, so we do not know what in it is yours, and it is not deleted. You can clear everything else in your browser settings."
+      ],
+      "nothing": "You have not sent us any answer from this browser. Once you do, a button to delete it appears here.",
+      "button": "Delete my ratings and data",
+      "confirm": "Delete all your answers? They cannot be brought back.",
+      "yes": "Yes, delete them",
+      "no": "No, keep them",
+      "done": "Deleted.",
+      "failed": "Your data could not be deleted."
+    },
+    "contact": "A question about your data?",
+    "updated": "Last changed: 28 December 2026"
+  },
+  "banner": {
+    "slide": "{{number}} of {{count}}",
+    "pause": "Stop the banner",
+    "play": "Start the banner",
+    "badges": {
+      "ad": "Ad",
+      "new": "New",
+      "initiative": "Initiative"
+    }
+  },
   "home": {
     "spotlight": "Featured app",
     "needs": "What do you need now?",
@@ -125,6 +242,141 @@
     "next": "Next",
     "suggested": "Suggested",
     "close": "Close"
+  },
+  "choose": {
+    "pageTitle": "Help me choose: apps that suit your journey | Qasid",
+    "pageDescription": "Answer 3 short questions and get the Hajj and Umrah apps that suit where you are and what you need.",
+    "title": "Help me choose",
+    "three": "Only 3 questions",
+    "starters": "Start here",
+    "lead": "3 questions, then we suggest the right apps",
+    "questions": {
+      "stage": "Where are you now?",
+      "first": "Is this your first Hajj or Umrah?",
+      "need": "What do you need?"
+    },
+    "stages": {
+      "prepare": "Getting ready to travel",
+      "makkah": "In Makkah",
+      "mashair": "In Mina, Arafat or Muzdalifah",
+      "madinah": "In Madinah",
+      "home": "Back home"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "unsure": "I am not sure",
+    "result": "These suit you",
+    "answers": "Your answers",
+    "isFirst": "First time",
+    "isNotFirst": "Not the first time",
+    "iNeed": "I need {{need}}",
+    "because": "You are {{stage}} and need {{need}}",
+    "situations": {
+      "prepare": "getting ready to travel",
+      "makkah": "in Makkah",
+      "mashair": "at the holy sites",
+      "madinah": "in Madinah",
+      "home": "back home"
+    },
+    "needs": {
+      "hady-and-adahi": "a hady or an udhiyah",
+      "health-and-emergencies": "medical help",
+      "languages-and-translation": "translation",
+      "permits-and-pilgrim-services": "permits and services",
+      "quran-learning-and-review": "help to learn and review the Quran",
+      "rituals-and-guidance": "guidance",
+      "transport-and-mobility": "transport"
+    },
+    "firstTime": "Because it is your first time",
+    "fromCategory": "From “{{category}}”",
+    "purpose": {
+      "adahi": "To buy a sacrifice and have it carried out",
+      "almotawif": "To guide you and organise your journey",
+      "arafat-sermon": "To hear the Arafat sermon in translation",
+      "asefne": "To call an ambulance in an emergency",
+      "awrad": "For your daily dhikr and duas",
+      "careem": "To call a taxi",
+      "etloha-sah": "To correct your recitation",
+      "google-translate": "To translate text, speech and pictures",
+      "hajj-3d": "To explore the holy sites in 3D",
+      "hajj-mabror": "To see the Hajj journey on an interactive map",
+      "hajj-rulings": "To find fatwas about Hajj in one place",
+      "haramain-platform": "For the lessons, sermons and recitations of the Two Holy Mosques",
+      "hhr-train": "To travel between Makkah and Madinah",
+      "makkah-bus": "To get around in Makkah",
+      "mutamiroon": "To know the routes of tawaf and sa’i",
+      "nusuk": "For permits and bookings",
+      "quran-mobasher": "To learn the Quran with a live teacher",
+      "taahadoo-al-quran": "To keep track of your Quran review",
+      "taahod": "To review the Quran",
+      "tawakkalna": "For national services in one app",
+      "two-holy-mosques-services": "To use the services of the Two Holy Mosques",
+      "uber": "To get a car to your destination",
+      "unified-mobility-platform": "To book a cart inside the Haram"
+    },
+    "noMatch": "We found no app in “{{category}}” for where you are. These can help you now.",
+    "hint": "Every suggestion comes with its reason, and + adds it to your bag.",
+    "openBag": "Open my bag ({{count}})",
+    "again": "Answer again",
+    "back": "Back"
+  },
+  "bag": {
+    "pageTitle": "My bag | Qasid",
+    "pageDescription": "The Hajj and Umrah apps you chose, saved on your device without an account.",
+    "title": "My bag",
+    "lead": "Your list is saved on this device. Tap an app to download it",
+    "add": "Add to my bag",
+    "added": "In my bag ✓",
+    "addNamed": "{{name}} in my bag",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}} from my bag",
+    "removed": "Removed from your bag",
+    "undo": "Undo",
+    "undoNamed": "Undo removing {{name}}",
+    "empty": "Your bag is empty. Add the apps you need and find them here quickly.",
+    "allApps": "All apps",
+    "share": "Share my bag with my group",
+    "shareTitle": "The apps in my bag, from Qasid",
+    "shareHint": "Whoever opens the link sees the same apps and can save them",
+    "copied": "Link copied. Paste it in a message to your group.",
+    "copyFailed": "Sharing did not work. Copy this link and send it:",
+    "sharedTitle": "A bag shared with you",
+    "sharedLead": "Chosen by the person who sent you the link. Tap an app to download it",
+    "sharedEmpty": "We found no apps in this link.",
+    "save": "Save them in my bag",
+    "saveHint": "We add them to your bag, and what is in it stays",
+    "failed": "The apps could not be loaded.",
+    "retry": "Try again",
+    "open": "Open my bag"
+  },
+  "expert": {
+    "heading": "Picked by experts"
+  },
+  "poll": {
+    "hint": "Tap your choice",
+    "voted": "Thank you. You can change your choice.",
+    "failed": "No connection.",
+    "retry": "Try again",
+    "few": "Thank you. The result shows at 5 votes.",
+    "ended": "This poll has ended."
+  },
+  "opinion": {
+    "about": "Your opinion of Qasid",
+    "question": "Did you find what you need?",
+    "yes": "Yes",
+    "notYet": "Not yet",
+    "why": "What was the reason?",
+    "reasons": {
+      "missing_app": "I did not find the app",
+      "missing_info": "Information is missing",
+      "hard_to_use": "The site is hard to use",
+      "my_language": "My language is missing"
+    },
+    "send": "Send",
+    "suggest": "Contact us",
+    "thanks": "Thank you, your opinion helps us improve Qasid",
+    "failed": "It could not be sent.",
+    "retry": "Try again"
   },
   "loading": {
     "apps": "Loading applications...",
@@ -334,7 +586,7 @@
       "verified": "All applications are tested and approved by specialists.",
       "largest": "The largest collection of Hajj apps in one place",
       "opensource": "An open-source and transparent project.",
-      "free": "Completely free service with no ads",
+      "free": "Completely free service",
       "updated": "Continuous updates and addition of new applications"
     },
     "categories": "Application Categories",

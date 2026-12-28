@@ -13,12 +13,13 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule } from 'lucide-angular';
 import type { Lang, SectionView } from '../../services/home.service';
 import { AppCoverComponent } from '../app-cover/app-cover.component';
+import { RatingMarkComponent } from '../app-rating/rating-mark.component';
 
 /** A heading and a row of covers to scroll sideways; without a section it draws the loading placeholder. */
 @Component({
   selector: 'app-section-row',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LucideAngularModule, AppCoverComponent],
+  imports: [RouterLink, TranslateModule, LucideAngularModule, AppCoverComponent, RatingMarkComponent],
   templateUrl: './section-row.component.html',
   styleUrls: ['./section-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

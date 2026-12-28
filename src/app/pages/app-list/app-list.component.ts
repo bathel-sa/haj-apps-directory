@@ -39,6 +39,8 @@ import {
 import { SeoService, SITE_NAMES } from "../../services/seo.service";
 import { RAMADAN_MODE } from "../../guards/ramadan-redirect.guard";
 import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
+import { RatingMarkComponent } from "../../components/app-rating/rating-mark.component";
+import { topRatedFirst } from "../../components/app-rating/top-rated";
 import { PrayerHeroComponent } from "../../components/prayer-hero/prayer-hero.component";
 import { LiveSheetService } from "../../components/live-sheet/live-sheet.component";
 import { HomeSectionsComponent } from "../../components/home-sections/home-sections.component";
@@ -63,6 +65,7 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
     NzAlertModule,
     TranslateModule,
     AppCoverComponent,
+    RatingMarkComponent,
     PrayerHeroComponent,
     HomeSectionsComponent,
     LucideAngularModule,
@@ -92,7 +95,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   // Track if initial data load has completed (to avoid showing "no apps" before data arrives)
   initialLoadComplete = false;
   error: string | null = null;
-  sortBy: "featured" | "newest" | "name" = "featured";
+  sortBy: "featured" | "rating" | "newest" | "name" = "featured";
   isNameFilterOpen = false;
   isCategoryMenuOpen = false;
   currentLang: "en" | "ar" | "ur" = "en";
@@ -603,12 +606,17 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     return appsCountKey(this.filteredApps.length, this.currentLang);
   }
 
+  get hasRatings(): boolean {
+    return this.apps.some((app) => app.Review_Count);
+  }
+
   get sortedApps(): QuranApp[] {
     // Smart search results arrive ordered by relevance
     if (this.isSmartSearchActive) return this.filteredApps;
     const name = (app: QuranApp) => (this.currentLang === "en" ? app.Name_En : app.Name_Ar) || "";
     const compare = {
       featured: (a: QuranApp, b: QuranApp) => Number(b.featured) - Number(a.featured),
+      rating: topRatedFirst(this.apps),
       newest: (a: QuranApp, b: QuranApp) => (b.created_at || "").localeCompare(a.created_at || ""),
       name: (a: QuranApp, b: QuranApp) => name(a).localeCompare(name(b), this.currentLang),
     }[this.sortBy];
@@ -736,7 +744,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     // Add FAQ data for the homepage
     const faqData =
       this.selectedCategory === "all"
-        ? this.seoService.generateFAQStructuredData(this.currentLang)
+        ? this.seoService.generateFAQStructuredData(this.currentLang, this.apps.length)
         : null;
 
     // Add CollectionPage data for category pages

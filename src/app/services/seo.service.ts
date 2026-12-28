@@ -76,6 +76,7 @@ export class SeoService {
     return baseData;
   }
 
+  /** For the page of the app alone, and only with a public rating */
   private aggregateRating(app: any): any {
     return app.Review_Count ? {
       "@type": "AggregateRating",
@@ -126,7 +127,6 @@ export class SeoService {
       "image": app.applicationIcon,
       "applicationCategory": "MobileApplication",
       "operatingSystem": ["Android", "iOS"],
-      "aggregateRating": this.aggregateRating(app),
       "author": {
         "@type": "Organization",
         "name": lang === 'ar' ? app.Developer_Name_Ar : app.Developer_Name_En
@@ -249,7 +249,7 @@ export class SeoService {
   /**
    * Generate FAQ structured data
    */
-  generateFAQStructuredData(lang: 'ar' | 'en' | 'ur'): any {
+  generateFAQStructuredData(lang: 'ar' | 'en' | 'ur', appsCount: number): any {
     const faqs = lang === 'ar' ? [
       {
         question: "ما هو قاصد؟",
@@ -257,15 +257,15 @@ export class SeoService {
       },
       {
         question: "كم عدد التطبيقات المتوفرة في الدليل؟",
-        answer: "يحتوي الدليل على أكثر من 40 تطبيقاً متنوعاً للحج والعمرة، مع معلومات مفصلة عن كل تطبيق وتقييمات المستخدمين."
+        answer: `عدد التطبيقات في الدليل الآن ${appsCount}، ولكل تطبيق صفحة فيها وصفه وروابط تحميله.`
       },
       {
         question: "هل التطبيقات مجانية؟",
-        answer: "معظم التطبيقات المدرجة مجانية، ونوضح بوضوح التطبيقات المدفوعة مع تفاصيل الأسعار والميزات."
+        answer: "معظم التطبيقات المدرجة مجانية. وإن كان للتطبيق سعر فستجده في صفحته بمتجر التطبيقات."
       },
       {
         question: "كيف يتم اختيار التطبيقات؟",
-        answer: "نختار التطبيقات بناءً على معايير الجودة والأمان وتقييمات المستخدمين والميزات المتوفرة ومدى مطابقتها لتعاليم الإسلام."
+        answer: "نختار التطبيقات بناءً على معايير الجودة والأمان والميزات المتوفرة ومدى مطابقتها لتعاليم الإسلام."
       }
     ] : [
       {
@@ -274,15 +274,15 @@ export class SeoService {
       },
       {
         question: "How many apps are available in the directory?",
-        answer: "The directory contains over 40 diverse Hajj and Islamic applications, with detailed information about each app and user ratings."
+        answer: `The directory now has ${appsCount} apps, each with a page that holds its description and download links.`
       },
       {
         question: "Are the apps free?",
-        answer: "Most listed applications are free, and we clearly indicate paid apps with pricing details and features."
+        answer: "Most listed applications are free. If an app has a price, its page in the app store shows it."
       },
       {
         question: "How are apps selected?",
-        answer: "We select apps based on quality criteria, security, user ratings, available features, and compliance with Islamic teachings."
+        answer: "We select apps based on quality criteria, security, available features, and compliance with Islamic teachings."
       }
     ];
 

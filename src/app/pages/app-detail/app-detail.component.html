@@ -110,10 +110,11 @@
                 </svg>
                 {{ "appDetail.share" | translate }}
               </button>
+              <app-bag-button [slug]="app.slug"></app-bag-button>
             </div>
             <div class="hero-stats">
               @if (app.Review_Count) {
-                <div class="stat-item">
+                <button type="button" class="stat-item rate-link" (click)="scrollToRating()">
                   <span class="stat-value">
                     <span class="rating-star">★</span>
                     {{ app.Apps_Avg_Rating | number: "1.1-1" }}
@@ -121,7 +122,11 @@
                   <span class="stat-label">{{
                     "appDetail.stats.rating" | translate
                   }}</span>
-                </div>
+                </button>
+              } @else {
+                <button type="button" class="rate-link" (click)="scrollToRating()">
+                  {{ "rating.rateApp" | translate }}
+                </button>
               }
               <div class="stat-item">
                 <span class="stat-value">{{ getStoreCount(app) }}</span>
@@ -642,6 +647,14 @@
 
         <nz-divider></nz-divider>
 
+        <!-- A new one for each app, also when Back goes from one app to another -->
+        @for (slug of [app.slug]; track slug) {
+          <app-rating [app]="app" [lang]="currentLang"></app-rating>
+        }
+
+        <nz-divider></nz-divider>
+
+        @if ((currentLang === "en" ? app.screenshots_en : app.screenshots_ar)?.length) {
         <div class="screenshots-section">
           <!-- Section Title -->
           <div class="section-header">
@@ -679,54 +692,36 @@
           @if (status === 'loading') {
             <div class="swiper-loader"><span></span></div>
           }
-          <!-- Show swiper if screenshots exist -->
-          @if (
-            (currentLang === "en" ? app.screenshots_en : app.screenshots_ar)
-              ?.length
-          ) {
-            <swiper-container
-              #swiperContainer
-              init="false"
-              [dir]="currentLang === 'en' ? 'ltr' : 'rtl'"
-            >
-              @for (
-                screenshot of currentLang === "en"
-                  ? app.screenshots_en
-                  : app.screenshots_ar;
-                track screenshot;
-                let i = $index
-              ) {
-                <swiper-slide class="swiper-slide">
-                  <img
-                    [src]="screenshot"
-                    [alt]="app.Name_En + ' screenshot ' + (i + 1)"
-                    class="carousel-image clickable"
-                    loading="eager"
-                    [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
-                    decoding="async"
-                    (load)="status = 'success'"
-                    (click)="openLightbox(i)"
-                  />
-                </swiper-slide>
-              }
-            </swiper-container>
-          }
-          <!-- Show default image if no screenshots -->
-          @if (
-            !(currentLang === "en" ? app.screenshots_en : app.screenshots_ar)
-              ?.length
-          ) {
-            <div class="default-screenshot">
-              <img
-                src="https://itqan.dev/images/home/hero-card-mushaf.svg"
-                [alt]="app.Name_En + ' default image'"
-                class="carousel-image default-image"
-              />
-            </div>
-          }
+          <swiper-container
+            #swiperContainer
+            init="false"
+            [dir]="currentLang === 'en' ? 'ltr' : 'rtl'"
+          >
+            @for (
+              screenshot of currentLang === "en"
+                ? app.screenshots_en
+                : app.screenshots_ar;
+              track screenshot;
+              let i = $index
+            ) {
+              <swiper-slide class="swiper-slide">
+                <img
+                  [src]="screenshot"
+                  [alt]="app.Name_En + ' screenshot ' + (i + 1)"
+                  class="carousel-image clickable"
+                  loading="eager"
+                  [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
+                  decoding="async"
+                  (load)="status = 'success'"
+                  (click)="openLightbox(i)"
+                />
+              </swiper-slide>
+            }
+          </swiper-container>
         </div>
 
         <nz-divider></nz-divider>
+        }
 
         <div class="categories-section">
           <div class="section-header">

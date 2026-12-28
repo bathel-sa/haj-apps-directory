@@ -1,19 +1,57 @@
+<ng-template #starters>
+  <nav class="starters" [attr.aria-label]="'choose.starters' | translate">
+    <a class="starter dark" [routerLink]="['/', lang(), 'choose']">
+      <strong>{{ "choose.title" | translate }}</strong>
+      <span>{{ "choose.three" | translate }}</span>
+    </a>
+    <a class="starter" [routerLink]="['/', lang(), 'bag']">
+      <strong>{{ "bag.title" | translate }}</strong>
+      <span>{{ bagCountKey() | translate: { count: bagCount() } }}</span>
+    </a>
+  </nav>
+</ng-template>
+
 @if (sections(); as list) {
+  @if (!spotlight()) {
+    <ng-container [ngTemplateOutlet]="starters"></ng-container>
+  }
   @for (section of list; track section.id) {
     @switch (section.type) {
       @case ("spotlight") {
-        @let pick = section.apps[0];
-        <section [attr.aria-labelledby]="'home-' + section.id">
-          <a class="spotlight" [routerLink]="['/', lang(), 'app', pick.app.slug]">
-            <app-cover [app]="pick.app" [lang]="lang()" size="hero">
-              <h2 badge class="badge" [id]="'home-' + section.id">{{ section.title }}</h2>
-              <span class="pitch">
-                <strong class="name">{{ pick.name }}</strong>
-                <span class="reason">{{ section.subtitle || pick.description }}</span>
-              </span>
-            </app-cover>
+        <app-banner [section]="section" [lang]="lang()" (overlay)="openOverlay($event)"></app-banner>
+        @if (section === spotlight()) {
+          <ng-container [ngTemplateOutlet]="starters"></ng-container>
+        }
+      }
+      @case ("expert") {
+        @let follows = list[$index - 1]?.type === "expert";
+        <section [class.follows]="follows" [attr.aria-label]="section.title">
+          @if (!follows) {
+            <h2>{{ "expert.heading" | translate }}</h2>
+          }
+          <a
+            class="expert"
+            [routerLink]="[]"
+            [queryParams]="{ section: section.id }"
+            queryParamsHandling="merge"
+            [state]="{ sheet: true }"
+            aria-haspopup="dialog"
+          >
+            <span class="initial" aria-hidden="true">{{ section.title.charAt(0) }}</span>
+            <span class="who">
+              <strong>{{ section.title }}</strong>
+              <span>{{ section.subtitle }}</span>
+            </span>
+            <span class="icons">
+              @for (item of section.apps.slice(0, 3); track item.app.slug) {
+                <img alt="" width="44" height="44" loading="lazy" decoding="async" [attr.src]="item.app.applicationIcon" />
+              }
+            </span>
           </a>
         </section>
+      }
+      @case ("poll") {
+        <app-poll [section]="section"></app-poll>
       }
       @case ("cards") {
         <section [attr.aria-labelledby]="'home-' + section.id">
@@ -43,8 +81,12 @@
   <a class="all-apps" [routerLink]="['/', lang(), 'apps']">{{ "home.allApps" | translate: { count: apps().length } }}</a>
 } @else {
   <div class="spotlight-placeholder" aria-hidden="true"></div>
+  <ng-container [ngTemplateOutlet]="starters"></ng-container>
   <app-section-row [lang]="lang()"></app-section-row>
   <app-section-row [lang]="lang()"></app-section-row>
+}
+@if (asksOpinion) {
+  <app-site-opinion [class.waiting]="!sections()" [lang]="lang()"></app-site-opinion>
 }
 
 <app-section-sheet [section]="openSection()" [lang]="lang()" (closed)="closeSheet()"></app-section-sheet>

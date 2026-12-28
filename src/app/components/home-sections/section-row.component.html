@@ -26,7 +26,10 @@
             <a class="card" [routerLink]="['/', lang(), 'app', item.app.slug]">
               <app-cover [app]="item.app" [lang]="lang()" size="row"></app-cover>
               <strong class="name">{{ item.name }}</strong>
-              <span class="description">{{ item.description }}</span>
+              <span class="about">
+                <span class="description">{{ item.description }}</span>
+                <app-rating-mark [app]="item.app"></app-rating-mark>
+              </span>
             </a>
           </li>
         }

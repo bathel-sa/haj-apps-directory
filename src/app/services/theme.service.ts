@@ -1,5 +1,6 @@
 import { Injectable, signal, effect, PLATFORM_ID, Inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { recall, remember } from './memory';
 
 export type Theme = 'light' | 'dark' | 'auto';
 
@@ -44,7 +45,7 @@ export class ThemeService {
   setTheme(theme: Theme): void {
     this.theme.set(theme);
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem(this.THEME_STORAGE_KEY, theme);
+      remember(this.THEME_STORAGE_KEY, theme);
     }
   }
 
@@ -75,7 +76,7 @@ export class ThemeService {
   }
 
   private loadThemeFromStorage(): void {
-    const savedTheme = localStorage.getItem(this.THEME_STORAGE_KEY) as Theme;
+    const savedTheme = recall(this.THEME_STORAGE_KEY) as Theme;
     if (savedTheme && ['light', 'dark', 'auto'].includes(savedTheme)) {
       this.theme.set(savedTheme);
     } else {

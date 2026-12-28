@@ -1,0 +1,257 @@
+// themes.scss sets `color: inherit` on every element with a strong selector, hence !important on colours.
+// Colours come from home-sections.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+section {
+  position: relative;
+}
+
+ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &.many {
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+li {
+  --h: clamp(206px, 61.3cqi, 340px); // the height of app-cover
+
+  container-type: inline-size;
+  display: grid;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.spotlight {
+  display: grid;
+  min-height: max(221px, var(--h)); // as its placeholder, so that what follows stays in its place
+  border-radius: 28px;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    transition: box-shadow 0.25s;
+
+    &:hover {
+      box-shadow: 0 18px 44px rgba(#0d0b09, 0.28);
+    }
+  }
+}
+
+.badge {
+  padding: 0 12px;
+  border-radius: 14px;
+  background: #dfc27d;
+  color: #0d0b09 !important;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 28px;
+
+  @media (min-width: 821px) and (min-height: 521px) {
+    padding: 0 18px;
+    border-radius: 19px;
+    font-size: 17px;
+    line-height: 38px;
+  }
+}
+
+.pitch {
+  display: grid;
+  justify-items: start;
+
+  .name {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .reason {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    color: rgba(#fff, 0.86) !important;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  @media (min-width: 821px) and (min-height: 521px) {
+    .name {
+      font-size: 40px;
+      line-height: 1.25;
+    }
+
+    .reason {
+      margin-top: 8px;
+      font-size: 20px;
+    }
+  }
+}
+
+h2 {
+  margin: 0;
+}
+
+.banner {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: var(--tile);
+  color: #fff !important;
+  text-align: start;
+
+  &:is(button) {
+    cursor: pointer;
+  }
+
+  picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .reason {
+    -webkit-line-clamp: 4; // all of its 140 letters
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .text {
+    --reach: 60%;
+    --towards: to right;
+    --end: transparent;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px max(var(--h) * 0.087, 4cqi);
+    background: linear-gradient(to bottom right, #3a2f1a, #0d0b09 70%);
+
+    :host-context([dir="rtl"]) & {
+      --towards: to left;
+    }
+
+    @media (max-width: 820px) {
+      --reach: 90%;
+      --end: rgb(13 11 9 / 0.5);
+    }
+
+    > * {
+      max-width: calc(var(--reach) - 4cqi);
+    }
+  }
+
+  // Dark enough behind the text for any picture
+  picture + .text {
+    background: linear-gradient(var(--towards), rgb(13 11 9 / 0.82), rgb(13 11 9 / 0.6) var(--reach), var(--end));
+  }
+}
+
+.badge.ad {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 11 9 / 0.2); // on a white picture
+}
+
+.badge.corner {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+}
+
+.button {
+  padding: 0 20px;
+  border-radius: 20px;
+  background: #dfc27d;
+  color: #0d0b09 !important;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+// In the space above the next section, so that nothing moves
+.controls {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+
+  button {
+    display: grid;
+    place-items: center;
+    flex: 0 1 36px;
+    min-width: 24px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted) !important;
+    cursor: pointer;
+  }
+
+  .dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--muted);
+    transition: width 0.25s;
+  }
+
+  .dot[aria-current="true"]::before {
+    width: 22px;
+    background: #a87b1f;
+  }
+
+  lucide-icon {
+    display: flex;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #a87b1f;
+  outline-offset: 3px;
+}
+
+.many .spotlight:focus-visible {
+  outline-color: #dfc27d;
+  outline-offset: -5px; // the row cuts what is outside of it
+}
+
+// Nastaliq letters are taller, and overflow: hidden would cut them
+.pitch .name:lang(ur) {
+  line-height: 1.6;
+}
+
+.badge:lang(ur),
+.pitch .reason:lang(ur) {
+  line-height: 2.3;
+}

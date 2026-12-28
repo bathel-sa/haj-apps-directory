@@ -1,7 +1,9 @@
+from django import forms
 from django.contrib import admin
-from config.admin_locale import ArabicAdminLabels
+from config.admin_locale import FIELDS, ArabicAdminLabels
 from django.utils.html import format_html
-from .models import App, AppCrawledData, AppScreenshot
+from feedback.models import recounted
+from .models import App, AppCrawledData, AppScreenshot, AppStage
 from .widgets import AdminImageWithPreview, ColorTextInput
 from metadata.admin import AppMetadataValueInline
 
@@ -70,6 +72,7 @@ class AppAdmin(ArabicAdminLabels, admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name_en',)}
     readonly_fields = [
         'id', 'created_at', 'updated_at',
+        'avg_rating', 'review_count',
         'embedding_status'
     ]
     filter_horizontal = ['categories']
@@ -132,6 +135,7 @@ class AppAdmin(ArabicAdminLabels, admin.ModelAdmin):
             'fields': [
                 'developer',
                 'categories',
+                'stages',
                 'platform',
                 'featured',
                 'sort_order',
@@ -157,7 +161,18 @@ class AppAdmin(ArabicAdminLabels, admin.ModelAdmin):
             kwargs['widget'] = AdminImageWithPreview(preview_height=80)
         elif db_field.name == 'cover_color':
             kwargs['widget'] = ColorTextInput()
+        elif db_field.name == 'stages':
+            return forms.MultipleChoiceField(
+                label=FIELDS['stages'], help_text=db_field.help_text, required=False,
+                choices=AppStage.choices, widget=forms.CheckboxSelectMultiple,
+            )
         return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # save() also wrote the rating read with the page: one may have come in since.
+        with recounted(App.objects.filter(pk=obj.pk)):
+            pass
 
     def icon_preview(self, obj):
         """Display small icon preview in list view."""

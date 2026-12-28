@@ -26,6 +26,10 @@ $sand: #f7f2e6;
 
 // As the live sheet, on a light ground in both themes
 dialog {
+  --muted: #{$muted};
+  --tile: #{$sand};
+  --line: #{rgba($ink, 0.1)};
+
   position: fixed;
   inset: auto 0 0;
   width: min(640px, 100%);
@@ -161,6 +165,14 @@ header {
       color: #fff !important;
     }
   }
+
+  @media (max-width: 480px) {
+    gap: 6px;
+
+    button {
+      padding: 0 12px;
+    }
+  }
 }
 
 // One row for each app, as in a list of chats
@@ -170,67 +182,6 @@ ul {
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-}
-
-li a {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  padding-inline: var(--edge);
-  text-decoration: none;
-
-  @media (hover: hover) {
-    &:hover {
-      background: $sand;
-    }
-  }
-
-  &:active {
-    background: $sand;
-  }
-
-  &:focus-visible {
-    outline-offset: -3px;
-  }
-}
-
-img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 26%;
-  box-shadow: 0 0 0 1px rgba($ink, 0.1);
-}
-
-.text {
-  grid-column: 2;
-  display: grid;
-  align-content: center;
-  min-height: 78px;
-
-  li:not(:last-child) & {
-    border-bottom: 1px solid rgba($ink, 0.1); // starts at the text, not under the icon
-  }
-
-  strong,
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  strong {
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.5;
-  }
-
-  span {
-    color: $muted !important;
-    font-size: 15px;
-    line-height: 1.5;
-  }
 }
 
 // A phone on its side: leave the height to the apps
@@ -252,10 +203,6 @@ img {
 h2:lang(ur),
 p:lang(ur) {
   line-height: 1.9;
-}
-
-.text :lang(ur) {
-  line-height: 2.3;
 }
 
 @media (prefers-reduced-motion: reduce) {

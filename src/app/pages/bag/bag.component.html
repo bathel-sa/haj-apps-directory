@@ -1,0 +1,57 @@
+@let isShared = shared() !== null;
+<h1 tabindex="-1">{{ (isShared ? "bag.sharedTitle" : "bag.title") | translate }}</h1>
+
+@if (!catalog.apps().length && (isShared || bag.slugs().length)) {
+  @if (catalog.hasFailed()) {
+    <p class="failure" role="alert">
+      {{ "bag.failed" | translate }}
+      <button type="button" (click)="catalog.load()">{{ "bag.retry" | translate }}</button>
+    </p>
+  } @else {
+    <div class="placeholder" aria-hidden="true"></div>
+  }
+} @else {
+  @if (items().length) {
+    <p class="lead">{{ (isShared ? "bag.sharedLead" : "bag.lead") | translate }}</p>
+    <ul class="rows" aria-live="polite">
+      @for (item of items(); track item.app.slug) {
+        @let isOut = !isShared && !bag.has(item.app.slug);
+        <li appRow [class.out]="isOut" [item]="item" [lang]="lang" [note]="isOut ? ('bag.removed' | translate) : undefined">
+          @if (!isShared) {
+            <button
+              type="button"
+              class="take"
+              [attr.aria-label]="(isOut ? 'bag.undoNamed' : 'bag.removeNamed') | translate: { name: item.name }"
+              (click)="toggle(item.app.slug)"
+            >
+              {{ (isOut ? "bag.undo" : "bag.remove") | translate }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (isShared && items().length) {
+    <div class="actions">
+      <button type="button" class="pill gold" (click)="save()">{{ "bag.save" | translate }}</button>
+      <p class="lead">{{ "bag.saveHint" | translate }}</p>
+    </div>
+  } @else if (!isShared && count()) {
+    <div class="actions">
+      <button type="button" class="pill" (click)="share()">{{ "bag.share" | translate }}</button>
+      <p class="lead" role="status">
+        {{ (link() ? "bag.copyFailed" : isCopied() ? "bag.copied" : "bag.shareHint") | translate }}
+        @if (link()) {
+          <bdi class="link" dir="ltr">{{ link() }}</bdi>
+        }
+      </p>
+    </div>
+  } @else {
+    <p class="lead">{{ (isShared ? "bag.sharedEmpty" : "bag.empty") | translate }}</p>
+    <div class="actions">
+      <a class="pill gold" [routerLink]="['/', lang, 'choose']">{{ "choose.title" | translate }}</a>
+      <a class="quiet" [routerLink]="['/', lang, 'apps']">{{ "bag.allApps" | translate }}</a>
+    </div>
+  }
+}

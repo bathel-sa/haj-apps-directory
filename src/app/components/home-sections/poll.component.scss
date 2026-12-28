@@ -1,0 +1,142 @@
+// themes.scss sets `color: inherit` on every element with a strong selector, hence !important on colours.
+// Colours come from home-sections.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h2 {
+  color: inherit !important;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  @media (max-width: 820px) {
+    font-size: 20px;
+  }
+}
+
+p {
+  color: var(--muted) !important;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+li button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--tile);
+  font-size: 17px;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+
+  &[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid #c9973a;
+    border-radius: inherit;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: inset 0 0 0 2px #dfc27d;
+    }
+  }
+
+  > :not(.fill) {
+    position: relative; // above the fill
+  }
+}
+
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: #ead9a8;
+  transition: inline-size 0.6s ease-out;
+
+  :host-context(.dark-theme) & {
+    background: #5a4417;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 26%;
+  box-shadow: 0 0 0 1px rgba(#0d0b09, 0.1);
+}
+
+strong {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+svg {
+  flex: none;
+}
+
+.percent {
+  margin-inline-start: auto;
+  font-weight: 700;
+}
+
+.status {
+  min-height: 44px;
+  line-height: 44px;
+
+  button {
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--link) !important;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #a87b1f;
+  outline-offset: 2px;
+}
+
+// Nastaliq letters are taller, and overflow: hidden would cut them
+h2:lang(ur),
+p:lang(ur):not(.status),
+strong:lang(ur) {
+  line-height: 2.3;
+}

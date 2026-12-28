@@ -58,7 +58,7 @@ export class AppCoverComponent {
   /** Visible as soon as the page opens: load its images at once */
   readonly priority = input(false);
 
-  protected readonly isFirst = computed(() => this.priority() || this.size() === "hero");
+  protected readonly isFirst = computed(() => this.priority());
   protected readonly broken = signal<string | null>(null);
 
   protected readonly screenshot = computed(() => {

@@ -15,6 +15,7 @@ SECTIONS = {
     "submissions": "طلبات إضافة التطبيقات",
     "assistant": "المساعد",
     "home": "الصفحة الرئيسية",
+    "feedback": "آراء الزوار",
 }
 
 MODELS = {
@@ -29,6 +30,9 @@ MODELS = {
     ("submissions", "submissionstatuslog"): ("سجل حالة", "سجلات الحالات"),
     ("assistant", "assistantconversation"): ("محادثة", "محادثات المساعد"),
     ("home", "homesection"): ("قسم", "أقسام الصفحة الرئيسية"),
+    ("feedback", "apprating"): ("تقييم", "تقييمات التطبيقات"),
+    ("feedback", "sitefeedback"): ("رأي في الموقع", "الآراء في الموقع"),
+    ("feedback", "chooseranswer"): ("إجابة", "إجابات «ساعدني أختار»"),
 }
 
 HEADINGS = {
@@ -85,7 +89,7 @@ FIELDS = {
     "rejection_reason": "سبب الرفض", "changed_by": "عدّل بواسطة",
     "old_status": "الحالة السابقة", "new_status": "الحالة الجديدة",
     "notes": "الملاحظات", "conversation_id": "معرّف المحادثة",
-    "cover_color": "لون الغلاف",
+    "cover_color": "لون الغلاف", "stages": "مراحل الرحلة",
 }
 
 LANGUAGE_FIELDS = {
@@ -168,6 +172,10 @@ class ArabicAdminLabels:
                 for value, label in field.choices
             ]
         return field
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        # A read-only field is no form field: Django takes its label from here.
+        return super().get_form(request, obj, change, **{"labels": FIELDS, **kwargs})
 
     def get_fieldsets(self, request, obj=None):
         return [

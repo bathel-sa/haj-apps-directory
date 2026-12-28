@@ -1,0 +1,54 @@
+<header>
+  <h1>{{ "privacy.title" | translate }}</h1>
+  <p>{{ "privacy.lead" | translate }}</p>
+</header>
+
+<div class="text">
+  @for (section of "privacy.sections" | translate; track $index) {
+    <section>
+      <h2>{{ section.title }}</h2>
+      @for (paragraph of section.text; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      @if (section.list) {
+        <ul>
+          @for (item of section.list; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section>
+    <h2>{{ "privacy.delete.title" | translate }}</h2>
+    @for (paragraph of "privacy.delete.text" | translate; track $index) {
+      <p>{{ paragraph }}</p>
+    }
+    <div class="delete">
+      @if (!hasAnswers) {
+        <p>{{ "privacy.delete.nothing" | translate }}</p>
+      } @else if (step() === "start") {
+        <button type="button" class="danger" #focus (click)="go('asking')">{{ "privacy.delete.button" | translate }}</button>
+      } @else if (step() === "done") {
+        <p #focus tabindex="-1">
+          <strong>{{ "privacy.delete.done" | translate }}</strong>
+        </p>
+      } @else {
+        <p #focus tabindex="-1">
+          <strong>{{ (step() === "failed" ? "privacy.delete.failed" : "privacy.delete.confirm") | translate }}</strong>
+        </p>
+        <button type="button" class="danger" [attr.aria-busy]="step() === 'deleting'" (click)="forget()">
+          {{ (step() === "failed" ? "rating.retry" : "privacy.delete.yes") | translate }}
+        </button>
+        <button type="button" (click)="go('start')">{{ "privacy.delete.no" | translate }}</button>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>{{ "privacy.contact" | translate }}</h2>
+    <a [routerLink]="['/', lang, 'contact-us']">{{ "footer.contact_us" | translate }}</a>
+    <p class="updated">{{ "privacy.updated" | translate }}</p>
+  </section>
+</div>

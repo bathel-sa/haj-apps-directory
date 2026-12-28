@@ -5,10 +5,13 @@ Handles screenshots and main images with configurable dimensions and quality.
 """
 import logging
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageOps
 from django.core.files.base import ContentFile
 
 logger = logging.getLogger(__name__)
+
+# Pillow refuses a picture of twice as many pixels: a small file can unpack to all the memory of the server
+Image.MAX_IMAGE_PIXELS = 40_000_000
 
 # Screenshot configuration
 SCREENSHOT_MAX_WIDTH = 1920
@@ -35,7 +38,7 @@ def process_image(image_file, max_width, max_height, quality):
         ContentFile with processed image, or None if processing fails
     """
     try:
-        img = Image.open(image_file)
+        img = ImageOps.exif_transpose(Image.open(image_file))  # phones store the turn beside the picture
 
         # Convert RGBA/P to RGB (WebP doesn't need transparency for screenshots)
         if img.mode in ('RGBA', 'P'):

@@ -57,6 +57,7 @@ export interface App {
     name_ar: string;
     slug: string;
   }[];
+  stages?: string[];
   riwayah: string[];
   mushaf_type: string[];
   features: string[];
