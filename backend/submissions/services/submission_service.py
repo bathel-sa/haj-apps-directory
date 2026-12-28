@@ -269,7 +269,7 @@ class SubmissionService:
             logger.error(f"Failed to upload images for {submission.tracking_id}: {e}")
             raise ValueError(f"Failed to upload images to R2: {str(e)}")
 
-        # Create the App with R2 image URLs and default rating of 2.5
+        # Create the App with R2 image URLs
         app = App.objects.create(
             name_en=submission.app_name_en,
             name_ar=submission.app_name_ar,
@@ -288,7 +288,6 @@ class SubmissionService:
             developer=developer,
             status='published',
             platform=self._detect_platform(submission),
-            avg_rating=2.5,  # Default rating for newly approved apps
         )
 
         # Set categories
