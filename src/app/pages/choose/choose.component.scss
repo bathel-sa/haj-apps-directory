@@ -1,0 +1,102 @@
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  span {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: #e8dec5;
+
+    &.done {
+      background: #c9973a;
+    }
+  }
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 66px;
+    padding: 8px 14px;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    background: var(--tile);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: #c9973a;
+      }
+    }
+
+    &:active {
+      border-color: #c9973a;
+      background: #f3e6c4;
+      color: #0d0b09 !important;
+    }
+
+    &:lang(ur) {
+      line-height: 2;
+    }
+  }
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #dfc27d;
+  color: #0d0b09 !important;
+
+  lucide-icon {
+    display: flex;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+
+  li {
+    padding: 5px 14px;
+    border: 1px solid #c9973a;
+    border-radius: 20px;
+    background: #f3e6c4;
+    color: #0d0b09 !important;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    &:lang(ur) {
+      line-height: 2.1;
+    }
+  }
+}
+
+// The second tap of a double tap must not answer the next question
+.settling li {
+  animation: settle 0.35s;
+}
+
+@keyframes settle {
+  from,
+  to {
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,90 @@
+@let current = step();
+<div
+  class="progress"
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="3"
+  [attr.aria-valuenow]="current < 0 ? 3 : current"
+  [attr.aria-label]="'choose.title' | translate"
+>
+  @for (question of questions(); track question.param) {
+    <span [class.done]="current < 0 || $index <= current"></span>
+  }
+</div>
+
+@if (current >= 0) {
+  <h1 tabindex="-1">{{ "choose.questions." + questions()[current].param | translate }}</h1>
+  @if (current === 0) {
+    <p class="lead">{{ "choose.lead" | translate }}</p>
+  }
+} @else {
+  <h1 tabindex="-1">{{ "choose.result" | translate }}</h1>
+}
+
+@if ((current === 2 || current < 0) && !isReady()) {
+  @if (catalog.hasFailed()) {
+    <p class="failure" role="alert">
+      {{ "bag.failed" | translate }}
+      <button type="button" (click)="catalog.load()">{{ "bag.retry" | translate }}</button>
+    </p>
+  } @else {
+    <div class="placeholder" aria-hidden="true"></div>
+  }
+} @else if (current >= 0) {
+  <ul class="options settling">
+    @for (option of questions()[current].options; track option.value) {
+      <li>
+        <a [routerLink]="[]" [queryParams]="option.params" queryParamsHandling="merge" (click)="log(option.params)">
+          <span class="icon">
+            @if (option.icon) {
+              <lucide-icon [name]="option.icon" [size]="20"></lucide-icon>
+            } @else {
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path [attr.d]="option.path" />
+              </svg>
+            }
+          </span>
+          {{ option.label | translate }}
+        </a>
+      </li>
+    }
+  </ul>
+  @if (current > 0) {
+    <a class="quiet" [routerLink]="[]" [queryParams]="withoutLast()" queryParamsHandling="merge">
+      {{ "choose.back" | translate }}
+    </a>
+  }
+} @else {
+  @let answer = answers();
+  @let need = "choose.needs." + answer.need | translate;
+  <ul class="chips" [attr.aria-label]="'choose.answers' | translate">
+    <li>{{ "choose.stages." + answer.stage | translate }}</li>
+    <li>{{ (answer.isFirstTime ? "choose.isFirst" : "choose.isNotFirst") | translate }}</li>
+    @if (answer.need !== unsure) {
+      <li>{{ (knowsNeed() ? "choose.iNeed" : categoryName(answer.need)!) | translate: { need } }}</li>
+    }
+  </ul>
+  @if (hasNoMatch()) {
+    <p class="lead">{{ "choose.noMatch" | translate: { category: categoryName(answer.need) } }}</p>
+  }
+  <ul class="rows settling">
+    @for (suggestion of suggestions(); track suggestion.item.app.slug) {
+      <li
+        appRow
+        [item]="suggestion.item"
+        [lang]="lang"
+        [note]="
+          suggestion.reason
+            | translate: { stage: ('choose.situations.' + answer.stage | translate), need, category: suggestion.category }
+        "
+      >
+        <app-bag-button [slug]="suggestion.item.app.slug" [name]="suggestion.item.name"></app-bag-button>
+      </li>
+    }
+  </ul>
+  <p class="lead">{{ "choose.hint" | translate }}</p>
+  <div class="actions">
+    <a class="pill gold" [routerLink]="['/', lang, 'bag']">{{ "choose.openBag" | translate: { count: bagCount() } }}</a>
+    <a class="quiet" [routerLink]="['/', lang, 'choose']">{{ "choose.again" | translate }}</a>
+  </div>
+}
