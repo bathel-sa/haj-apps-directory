@@ -54,6 +54,7 @@ class AppSchema(BaseModel):
     main_image_en: str = Field(..., alias="main_image_en")
     main_image_ar: str = Field(..., alias="main_image_ar")
     main_image_ur: Optional[str] = Field(None, alias="main_image_ur")
+    cover_color: str = ""
     google_play_link: Optional[str] = None
     app_store_link: Optional[str] = None
     app_gallery_link: Optional[str] = None
@@ -92,6 +93,7 @@ class AppListSchema(BaseModel):
     application_icon: str
     main_image_en: str = Field(..., alias="main_image_en")
     main_image_ar: str = Field(..., alias="main_image_ar")
+    cover_color: str = ""
     avg_rating: float
     review_count: int
     view_count: int
@@ -251,6 +253,7 @@ class HybridAppListSchema(BaseModel):
     application_icon: str
     main_image_en: str = Field(..., alias="main_image_en")
     main_image_ar: str = Field(..., alias="main_image_ar")
+    cover_color: str = ""
     avg_rating: float
     review_count: int
     view_count: int
