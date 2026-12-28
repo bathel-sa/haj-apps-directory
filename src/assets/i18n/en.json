@@ -195,7 +195,7 @@
           "Some content of the site comes to your browser directly from others. Each of them sees the internet address of your device and the type of your browser, like any site you visit, and has its own policy."
         ],
         "list": [
-          "Cloudflare: delivers the pages and pictures of the site to you.",
+          "Cloudflare: delivers the pages and pictures of the site to you, and counts the visits without cookies.",
           "Google Fonts: some of the fonts of the site.",
           "GitHub: the flags in the list of languages.",
           "itqan.dev: a stand-in picture when an app has no pictures.",
