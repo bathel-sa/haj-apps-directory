@@ -35,6 +35,8 @@ interface RouteInfo {
   type: 'home' | 'app' | 'developer' | 'category' | 'other';
   lang: 'en' | 'ar' | 'ur';
   slug?: string;
+  /** The apps of a shared bag */
+  query?: string;
 }
 
 interface OGTags {
@@ -48,6 +50,13 @@ interface OGTags {
   locale: string;
 }
 
+// Pages that are neither the home nor from the database
+const PAGE_TITLES: Record<string, Record<RouteInfo['lang'], string>> = {
+  bag: { ar: 'وصلتك حقيبة تطبيقات', en: 'A bag of apps shared with you', ur: 'آپ کو بھیجا گیا ایپس کا بیگ' },
+  choose: { ar: 'ساعدني أختار: 3 أسئلة فقط', en: 'Help me choose: only 3 questions', ur: 'انتخاب میں مدد: صرف 3 سوال' },
+  privacy: { ar: 'الخصوصية', en: 'Privacy', ur: 'رازداری' },
+};
+
 // Helper functions
 const isCrawler = (userAgent: string): boolean => {
   return CRAWLER_USER_AGENTS.some(crawler =>
@@ -55,13 +64,14 @@ const isCrawler = (userAgent: string): boolean => {
   );
 };
 
-const parseRoute = (pathname: string): RouteInfo => {
+const parseRoute = ({ pathname, search }: URL): RouteInfo => {
   const parts = pathname.split('/').filter(Boolean);
   const lang = parts[0] === 'ar' || parts[0] === 'ur' ? parts[0] : 'en';
 
   if (parts.length <= 1) return { type: 'home', lang };
   if (parts[1] === 'app' && parts[2]) return { type: 'app', lang, slug: parts[2] };
   if (parts[1] === 'developer' && parts[2]) return { type: 'developer', lang, slug: parts[2] };
+  if (PAGE_TITLES[parts[1]]) return { type: 'other', lang, slug: parts[1], query: parts[1] === 'bag' ? search : '' };
   if (parts.length === 2) return { type: 'category', lang, slug: parts[1] };
   return { type: 'other', lang };
 };
@@ -168,13 +178,15 @@ const generateOGTags = (route: RouteInfo, data: any): OGTags => {
   }
 
   // Default/home page
+  const page = route.slug && PAGE_TITLES[route.slug];
   return {
-    title: siteTitle,
+    title: page ? page[route.lang] : siteTitle,
     description: siteTitle,
     image: DEFAULT_IMAGE,
     imageWidth: 1260,
     imageHeight: 630,
-    url: `${BASE_URL}/${route.lang}`,
+    // A chat opens this address and not the one that was sent
+    url: `${BASE_URL}/${route.lang}${page ? `/${route.slug}${route.query}` : ''}`,
     type: 'website',
     locale,
   };
@@ -187,7 +199,7 @@ const injectOGTags = (html: string, tags: OGTags): string => {
 
   const ogTagsHtml = `<!-- Dynamic OG Tags -->
     <meta property="og:type" content="${tags.type}" />
-    <meta property="og:url" content="${tags.url}" />
+    <meta property="og:url" content="${escapeHtml(tags.url)}" />
     <meta property="og:title" content="${escapeHtml(tags.title)}" />
     <meta property="og:description" content="${escapeHtml(tags.description)}" />
     <meta property="og:image" content="${tags.image}" />
@@ -196,7 +208,7 @@ const injectOGTags = (html: string, tags: OGTags): string => {
     <meta property="og:site_name" content="${escapeHtml(tags.title)}" />
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="${tags.url}" />
+    <meta name="twitter:url" content="${escapeHtml(tags.url)}" />
     <meta name="twitter:title" content="${escapeHtml(tags.title)}" />
     <meta name="twitter:description" content="${escapeHtml(tags.description)}" />
     <meta name="twitter:image" content="${tags.image}" />`;
@@ -236,7 +248,7 @@ export const onRequest = async (context: CFContext): Promise<Response> => {
 
   // 2. Check if crawler - inject dynamic OG tags
   if (isCrawler(userAgent)) {
-    const route = parseRoute(path);
+    const route = parseRoute(url);
     let data = null;
 
     // Fetch data based on route type
