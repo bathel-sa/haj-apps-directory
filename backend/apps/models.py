@@ -134,6 +134,15 @@ class AppFeature(models.TextChoices):
     NOTIFICATIONS = 'notifications', 'Notifications'
 
 
+class AppStage(models.TextChoices):
+    """Stages of the journey in which a pilgrim needs an app."""
+    PREPARE = 'prepare', 'أجهّز للسفر'
+    MAKKAH = 'makkah', 'في مكة'
+    MASHAIR = 'mashair', 'في المشاعر'
+    MADINAH = 'madinah', 'في المدينة'
+    HOME = 'home', 'عدت إلى بلدي'
+
+
 class App(PublishedModel):
     """
     Main App model for Quranic applications.
@@ -208,6 +217,7 @@ class App(PublishedModel):
     screenshots_ar = models.JSONField(default=list, blank=True)
 
     # Ratings and Statistics
+    # avg_rating and review_count are computed: see recounted() in feedback/models.py
     avg_rating = models.DecimalField(
         max_digits=3,
         decimal_places=2,
@@ -265,6 +275,12 @@ class App(PublishedModel):
         default=list,
         blank=True,
         help_text="List of app features. Valid values: offline, audio, translation, tafsir, bookmarks, search, tajweed, dark_mode, memorization, prayer_times, qibla, notifications"
+    )
+
+    stages = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="متى يحتاج الحاج أو المعتمر هذا التطبيق؟ يُستخدم في «ساعدني أختار». إن تركته فارغًا استخدم الموقع مراحله المعروفة إن وُجدت."
     )
 
     # Crawled content cache for AI embeddings
