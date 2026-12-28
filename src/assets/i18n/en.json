@@ -116,6 +116,16 @@
     "title": "Map of Al-Masjid Al-Haram",
     "close": "Close map"
   },
+  "home": {
+    "spotlight": "Featured app",
+    "needs": "What do you need now?",
+    "allApps": "All apps ({{count}})",
+    "showAll": "Show all",
+    "previous": "Previous",
+    "next": "Next",
+    "suggested": "Suggested",
+    "close": "Close"
+  },
   "loading": {
     "apps": "Loading applications...",
     "categories": "Loading categories..."
