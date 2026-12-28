@@ -11,9 +11,48 @@ http {
     include       /etc/nginx/mime.types;
     default_type  application/octet-stream;
 
-    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-                      '$status $body_bytes_sent "$http_referer" '
-                      '"$http_user_agent" "$http_x_forwarded_for"';
+    # The visitor's address, only as Cloudflare tells it: anyone else could write what he likes.
+    # The list is https://www.cloudflare.com/ips
+    set_real_ip_from 173.245.48.0/20;
+    set_real_ip_from 103.21.244.0/22;
+    set_real_ip_from 103.22.200.0/22;
+    set_real_ip_from 103.31.4.0/22;
+    set_real_ip_from 141.101.64.0/18;
+    set_real_ip_from 108.162.192.0/18;
+    set_real_ip_from 190.93.240.0/20;
+    set_real_ip_from 188.114.96.0/20;
+    set_real_ip_from 197.234.240.0/22;
+    set_real_ip_from 198.41.128.0/17;
+    set_real_ip_from 162.158.0.0/15;
+    set_real_ip_from 104.16.0.0/13;
+    set_real_ip_from 104.24.0.0/14;
+    set_real_ip_from 172.64.0.0/13;
+    set_real_ip_from 131.0.72.0/22;
+    set_real_ip_from 2400:cb00::/32;
+    set_real_ip_from 2606:4700::/32;
+    set_real_ip_from 2803:f800::/32;
+    set_real_ip_from 2405:b500::/32;
+    set_real_ip_from 2405:8100::/32;
+    set_real_ip_from 2a06:98c0::/29;
+    set_real_ip_from 2c0f:f248::/32;
+    real_ip_header CF-Connecting-IP;
+
+    # As the privacy page says: no full address, no search words and no device number in the log
+    map $remote_addr $network {
+        ~^(\d+\.\d+\.\d+)\.       $1.0;
+        ~^([0-9a-f]*:[0-9a-f]*:)  $1:;
+        default                   -;
+    }
+    map $request_uri $logged_path {
+        ~^/api/feedback/devices/  /api/feedback/devices/-;
+        ~^(?<path_only>[^?]*)     $path_only;
+    }
+    log_format  main  '$network [$time_local] "$request_method $logged_path" '
+                      '$status $body_bytes_sent "$http_user_agent"';
+
+    # Generous: many phones share the address of a mobile network
+    limit_req_zone $binary_remote_addr zone=feedback:5m rate=2r/s;
+    limit_req_status 429;
 
     access_log  /var/log/nginx/access.log  main;
 
@@ -63,21 +102,13 @@ http {
          add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
          add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
 
+        location /api/feedback/ {
+            limit_req zone=feedback burst=100 nodelay;
+            include /etc/nginx/proxy.conf;
+        }
+
         location / {
-            proxy_pass http://web:8000;
-            proxy_set_header Host              $host;
-            proxy_set_header X-Real-IP         $remote_addr;
-            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header X-Forwarded-Host  $host;
-            proxy_set_header X-Forwarded-Port  $server_port;
-
-            proxy_http_version 1.1;
-            proxy_set_header Upgrade   $http_upgrade;
-            proxy_set_header Connection "upgrade";
-
-            proxy_read_timeout  60s;
-            proxy_connect_timeout 75s;
+            include /etc/nginx/proxy.conf;
         }
     }
 }
