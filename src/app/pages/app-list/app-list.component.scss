@@ -851,6 +851,10 @@
   @media (max-width: 640px) {
     gap: 4px;
   }
+
+  app-rating-mark {
+    margin-inline-start: auto;
+  }
 }
 
 .category-tag {
@@ -891,6 +895,7 @@
     padding: 3px 6px;
     font-size: 10px;
     border-radius: 4px;
+    white-space: normal; // a long name would widen its card at 320px
   }
 }
 
@@ -991,47 +996,10 @@
 
 .stat-item {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
   flex: 1;
-
-  &:first-child {
-    align-items: flex-start;
-    text-align: left;
-    padding-inline-start: 16px;
-  }
-
-  &:last-child {
-    align-items: flex-end;
-    text-align: right;
-    padding-inline-end: 16px;
-  }
-
-  // No rating yet: the platform fills the row
-  &:only-child {
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-inline: 0;
-  }
-
-  @media (max-width: 640px) {
-    gap: 1px;
-  }
-}
-
-.stat-icon {
-  font-size: 14px;
-
-  @media (max-width: 640px) {
-    font-size: 12px;
-
-    img {
-      width: 12px;
-      height: 12px;
-    }
-  }
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .stat-value {
@@ -1066,6 +1034,7 @@
 // ============================================
 .card-actions {
   display: flex;
+  flex-wrap: wrap; // at 320px the two do not fit beside each other
   gap: 10px;
   margin-top: auto;
 

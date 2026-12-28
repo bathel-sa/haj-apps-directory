@@ -162,6 +162,9 @@
       <span class="bar-total" aria-live="polite">{{ totalKey | translate: { count: filteredApps.length } }}</span>
       <select [(ngModel)]="sortBy" [attr.aria-label]="'appList.filter.sort' | translate">
         <option value="featured">{{ "appList.filter.featured" | translate }}</option>
+        @if (hasRatings) {
+          <option value="rating">{{ "rating.top" | translate }}</option>
+        }
         <option value="newest">{{ "appList.filter.newest" | translate }}</option>
         <option value="name">{{ "appList.filter.name" | translate }}</option>
       </select>
@@ -396,27 +399,11 @@
                   </span>
                 </span>
               }
+              <app-rating-mark [app]="app"></app-rating-mark>
             </div>
 
             <!-- Stats Row -->
             <div class="stats-row">
-              <!-- Rating -->
-              @if (app.Review_Count) {
-                <div class="stat-item">
-                  <div>
-                    <span class="stat-icon"
-                      ><img src="assets/images/starr.svg" alt="Rating star"
-                    /></span>
-                    <span class="stat-value" style="margin: 3px">
-                      {{ app.Apps_Avg_Rating || 0 | number: "1.1-1" }}</span
-                    >
-                  </div>
-                  <span class="stat-label">{{
-                    currentLang === "en" ? "Rating" : "التقييمات"
-                  }}</span>
-                </div>
-              }
-
               <!-- Platform -->
               <div class="stat-item">
                 <span class="stat-value">{{
