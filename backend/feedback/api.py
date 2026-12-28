@@ -15,8 +15,8 @@ from pydantic import UUID4, Field, StrictBool, model_validator
 
 from apps.models import App, AppStage
 from apps.utils.user_agent_parser import get_client_ip, hash_ip_address
-from home.api import shown_sections
-from home.models import SectionType
+from home.api import shown
+from home.models import HomeSection, SectionType
 from .models import (
     MIN_RATINGS, AppRating, ChooserAnswer, Language, PollVote, RatingStatus, RatingTag,
     SiteFeedback, SiteReason, hash_device, recounted,
@@ -151,7 +151,7 @@ def poll_result(section):
 
 
 def _get_poll(section_id):
-    section = get_object_or_404(shown_sections(), pk=section_id, type=SectionType.POLL)
+    section = get_object_or_404(shown(HomeSection.objects), pk=section_id, type=SectionType.POLL)
     if len(_poll_apps(section)) < 2:  # the home page leaves it out
         raise Http404
     return section
