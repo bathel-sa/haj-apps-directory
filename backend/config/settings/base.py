@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'metadata',  # Dynamic metadata system for multi-filter API support
     'assistant',  # Dalil Assistant - guided app recommendation flow
     'home',  # Home page sections built by the content team
+    'feedback',  # Ratings, votes and opinions of visitors
 ]
 
 MIDDLEWARE = [
