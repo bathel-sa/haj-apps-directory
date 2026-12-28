@@ -189,6 +189,9 @@ All routes follow `/:lang/:page` pattern with language prefix (`en`/`ar`). Route
 | `/:lang/about-us` | AboutUsComponent | About page |
 | `/:lang/contact-us` | ContactUsComponent | Contact page |
 | `/:lang/search-comparison` | SearchComparisonComponent | Search comparison (hides chrome) |
+| `/:lang/choose` | ChooseComponent | "Help me choose": three questions, answers in the query string |
+| `/:lang/bag` | BagComponent | The visitor's bag, kept in the browser; `?apps=` is a shared bag |
+| `/:lang/privacy` | PrivacyComponent | Privacy page, with a button that deletes the visitor's answers |
 | `/:lang/ramadan` | RamadanComponent | Dedicated Ramadan page (hides footer) |
 | `/:lang/:category` | AppListComponent | **Must be LAST** - generic category listing |
 | `**` | Redirect to `/ar` | Fallback |
@@ -272,6 +275,15 @@ Django REST backend with endpoints:
 - `GET /api/categories/` - All categories
 - `POST /api/submissions/` - Submit new app
 - `GET /api/submissions/track/{trackingId}` - Track submission
+- `GET /api/home/` - Home page sections, managed at `/admin/home/homesection/`
+- `/api/feedback/` - Ratings, poll votes and "did you find what you need?", without accounts (`backend/feedback/`)
+
+Notes on feedback:
+- `App.avg_rating` and `App.review_count` are counted from the visitors' ratings. Never set them by hand; `python manage.py recount_ratings` counts them again.
+- An average is public from 5 ratings on. One network can add at most 4 ratings a day to an app.
+- The limits need the visitor's real address, which nginx takes from Cloudflare (`backend/nginx/nginx.conf.template`).
+- On preview deployments `functions/api/[[path]].ts` answers writes with a sample; nothing is stored.
+- What the privacy page says must stay true when any of this changes.
 
 ---
 
@@ -300,7 +312,7 @@ Service worker enabled in production (`ngsw-config.json`):
 ## 11. Build Pipeline & Bundle Budgets
 
 ### Build Pipeline
-1. `generate-sitemap.js` creates sitemap.xml
+1. `generate-sitemap.js` creates sitemap.xml from the apps and categories in the API (static pages only when the API does not answer)
 2. Angular build with environment config
 3. `compress-assets.js` adds Gzip/Brotli (staging/prod only)
 
@@ -341,7 +353,6 @@ Create `backend/apps/migrations/00XX_add_<app_slug>_app.py`:
 
 ```python
 from django.db import migrations
-from decimal import Decimal
 
 def add_app(apps, schema_editor):
     App = apps.get_model('apps', 'App')
@@ -370,7 +381,6 @@ def add_app(apps, schema_editor):
         screenshots_ar=[...],
         google_play_link='...',
         app_store_link='...',
-        avg_rating=Decimal('4.50'),
         status='published',
         platform='cross_platform',
         developer=developer,
