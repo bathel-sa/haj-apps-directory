@@ -288,12 +288,6 @@ nz-divider::before {
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(45, 138, 123, 0.3);
     }
-
-    @media (max-width: 480px) {
-      min-height: 44px;
-      padding: 0px 25px;
-      font-size: 14px;
-    }
   }
 
   .secondary-btn {
@@ -318,12 +312,53 @@ nz-divider::before {
       width: 16px;
       height: 16px;
     }
+  }
+}
 
-    @media (max-width: 480px) {
-      min-height: 44px;
-      padding: 6px 16px;
-      font-size: 14px;
-    }
+.rate-tool {
+  display: none;
+}
+
+// The name beside the icon, and all the actions in one row below them
+@media (max-width: 480px) {
+  .hero-container {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 14px;
+  }
+
+  .app-hero-icon {
+    grid-row: span 2;
+  }
+
+  .hero-details-col {
+    display: contents;
+  }
+
+  .app-hero-title {
+    align-self: end;
+  }
+
+  .hero-actions-stats-row {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    gap: 8px;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  app-bag-button {
+    display: contents;
+  }
+
+  .download-btn {
+    --circle: #0d0b09;
+    --sign: #fff;
   }
 }
 
