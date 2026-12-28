@@ -350,30 +350,30 @@
 
     <base href="/">
 
-    <!-- Stale deploy recovery: if cached HTML references JS files that no longer exist,
-         clear everything and reload. Uses capture phase to catch script load errors. -->
+    <!-- In the first minute of a deploy some files are not there yet, and browsers keep that "not found" for hours.
+         So when a script fails: ask for every file again past the cache, then open the page again. -->
     <script>
-      (function() {
-        var errors = 0;
-        var loaded = false;
-        window.addEventListener('load', function() {
-          loaded = true;
-          sessionStorage.removeItem('sw_recovery');
-        });
-        window.addEventListener('error', function(e) {
-          if (e.target && e.target.tagName === 'SCRIPT') {
-            errors++;
-            if (errors >= 3 && !loaded && !sessionStorage.getItem('sw_recovery')) {
-              sessionStorage.setItem('sw_recovery', '1');
-              if ('caches' in window) {
-                caches.keys().then(function(n) { n.forEach(function(k) { caches.delete(k); }); });
-              }
-              if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistrations().then(function(r) { r.forEach(function(sw) { sw.unregister(); }); });
-              }
-              setTimeout(function() { location.reload(); }, 300);
-            }
-          }
+      (function () {
+        var tries = 0;
+        try { tries = +sessionStorage.getItem('recovery'); } catch (e) { tries = 9; } // without a count it could go on for ever
+        var isBusy = false;
+        window.addEventListener('error', function (event) {
+          var script = event.target;
+          if (isBusy || tries > 4 || !script || script.type !== 'module') return;
+          isBusy = true;
+          sessionStorage.setItem('recovery', tries + 1);
+          var asked = {};
+          var ask = function (name) {
+            if (asked[name]) return;
+            asked[name] = true;
+            return fetch('/' + name, { cache: 'reload' })
+              .then(function (answer) { return answer.ok ? answer.text() : ''; })
+              .then(function (text) { return Promise.all((text.match(/chunk-[A-Z0-9]{8}\.js/g) || []).map(ask)); })
+              .catch(function () {});
+          };
+          setTimeout(function () {
+            ask(script.src.split('/').pop()).then(function () { location.reload(); });
+          }, 1000 + tries * 4000);
         }, true);
       })();
     </script>
