@@ -33,6 +33,7 @@
   --side: max(var(--h) * 0.087, 4cqi);
   --icon: calc(var(--h) * 0.243);
   --shot: calc(var(--h) * 0.544);
+  height: 100%; // of the tallest slide beside it
   border-radius: 24px;
   // Only darker than the colour, so the text stays readable
   background: linear-gradient(var(--shade, to bottom right), rgb(0 0 0 / 0.3), transparent 80%) var(--color);
