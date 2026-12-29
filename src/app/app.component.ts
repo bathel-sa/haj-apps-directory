@@ -13,7 +13,6 @@ import { ThemeService } from "./services/theme.service";
 import { ThemeToggleComponent } from "./components/theme-toggle/theme-toggle.component";
 import { PerformanceService } from "./services/performance.service";
 import { Http2OptimizationService } from "./services/http2-optimization.service";
-import { AppImagePreloaderService } from "./services/app-image-preloader.service";
 import { NavbarScrollService, NavbarSearchState } from "./services/navbar-scroll.service";
 import { LinkService } from "./services/link.service";
 import { Category } from "./services/api.service";
@@ -87,7 +86,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private themeService: ThemeService,
     private performanceService: PerformanceService,
     private http2Optimization: Http2OptimizationService,
-    private appImagePreloader: AppImagePreloaderService,
     private navbarScrollService: NavbarScrollService,
     private linkService: LinkService
   ) {
@@ -139,9 +137,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.hideMap = !!(hideChrome || hideMap);
       this.updateAddresses();
     });
-
-    // Start preloading app images in background (non-blocking)
-    this.appImagePreloader.startPreloadingInBackground();
 
     // Subscribe to navbar compact mode changes (desktop only)
     this.navbarScrollService.compactMode$
