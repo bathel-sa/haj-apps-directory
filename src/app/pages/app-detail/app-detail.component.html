@@ -756,15 +756,7 @@
           </div>
           <div class="categories categories-carousel" #categoriesCarousel>
             @for (category of app.categories; track category) {
-              <div
-                class="category-badge"
-                (click)="navigateToCategory(category)"
-                role="button"
-                [attr.aria-label]="'Filter by ' + category"
-                tabindex="0"
-                (keydown.enter)="navigateToCategory(category)"
-                (keydown.space)="navigateToCategory(category)"
-              >
+              <a class="category-badge" [routerLink]="['/', currentLang, category]">
                 <span
                   class="badge-icon"
                   [innerHTML]="getCategoryIcon(category)"
@@ -772,7 +764,7 @@
                 <span class="badge-name">
                   {{ getCategoryName(category) }}
                 </span>
-              </div>
+              </a>
             }
           </div>
         </div>
@@ -810,11 +802,7 @@
         </div>
         <div class="related-apps-carousel" #relatedCarousel>
           @for (relatedApp of relevantApps; track relatedApp) {
-            <article
-              class="related-app-card"
-              (click)="navigateToApp(relatedApp.id)"
-              [attr.aria-label]="'View details for ' + relatedApp.Name_En"
-            >
+            <article class="related-app-card">
               <!-- Cover Image -->
               <div class="related-card-cover">
                 <app-cover [app]="relatedApp" [lang]="currentLang" size="card" />
@@ -826,13 +814,13 @@
                 <div class="related-app-info">
                   <div class="related-app-details">
                     <h3 class="related-app-name">
-                      {{
+                      <a class="card-link" [routerLink]="['/', currentLang, 'app', relatedApp.slug]">{{
                         currentLang === "en"
                           ? relatedApp.Name_En
                           : currentLang === "ur"
                             ? (relatedApp.Name_Ur || relatedApp.Name_Ar)
                             : relatedApp.Name_Ar
-                      }}
+                      }}</a>
                     </h3>
                     <p class="related-app-description">
                       {{
@@ -859,7 +847,6 @@
                   @if (relatedApp.categories.length > 3) {
                     <span
                       class="related-category-tag related-category-more"
-                      (click)="$event.stopPropagation()"
                     >
                       +{{ relatedApp.categories.length - 3 }}
                       <span class="related-category-tooltip">
@@ -911,7 +898,7 @@
                 <div class="related-card-actions">
                   <button
                     class="related-btn-primary"
-                    (click)="navigateToAppDownloads(relatedApp.id, $event)"
+                    (click)="navigateToAppDownloads(relatedApp)"
                   >
                     {{
                       currentLang === "en" ? "Download App" : "تنزيل التطبيق"
@@ -919,7 +906,7 @@
                   </button>
                   <button
                     class="related-btn-secondary"
-                    (click)="shareRelatedApp(relatedApp.id, $event)"
+                    (click)="shareRelatedApp(relatedApp)"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
