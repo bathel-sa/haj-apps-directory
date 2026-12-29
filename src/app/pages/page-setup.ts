@@ -1,8 +1,7 @@
 import { ElementRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { SeoService } from '../services/seo.service';
 
 /** Where each address was scrolled to when it was left */
 const leftAt = new Map<string, number>();
@@ -14,17 +13,8 @@ const leftAt = new Map<string, number>();
 export function setUpPage(name: 'choose' | 'bag'): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const router = inject(Router);
-  const title = inject(Title);
-  const meta = inject(Meta);
 
-  inject(TranslateService)
-    .get([`${name}.pageTitle`, `${name}.pageDescription`])
-    .subscribe(({ [`${name}.pageTitle`]: heading, [`${name}.pageDescription`]: description }) => {
-      title.setTitle(heading);
-      meta.updateTag({ name: 'description', content: description });
-      meta.updateTag({ property: 'og:title', content: heading });
-      meta.updateTag({ property: 'og:description', content: description });
-    });
+  inject(SeoService).setPage(name);
 
   router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
     if (event instanceof NavigationStart) leftAt.set(router.url, window.scrollY);
