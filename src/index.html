@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar">
   <head>
-    <title>دليل تطبيقات الحج والعمرة</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!--page: functions/[[path]].ts puts the texts of each page here-->
+    <title>قاصد: دليل تطبيقات الحج والعمرة</title>
+    <meta name="description" content="تطبيقات الحج والعمرة في مكان واحد: التصاريح والنقل والمناسك والترجمة والصحة، مع مواقيت الصلاة في مكة والمصحف وخريطة المسجد الحرام.">
+    <!--/page-->
+    <meta name="robots" content="index, follow, max-image-preview:large">
 
     <!-- Content Security Policy for Angular dynamic module loading -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; script-src-elem 'self' 'unsafe-inline' https: blob:; worker-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' https: http://localhost:8000; media-src 'self' https:; object-src 'none'; frame-src 'self' https:; child-src 'self' blob:;">
@@ -61,13 +66,9 @@
       }
     </style>
     
-    <!-- Preload critical above-the-fold images -->
-    <link rel="preload" href="/assets/images/logo-svg.svg" as="image" type="image/svg+xml">
-    <link rel="preload" href="/assets/images/banner.webp" as="image" type="image/webp">
-    
-    <!-- Preload share image for social previews -->
-    <link rel="preload" href="/assets/images/preview/preview.png" as="image" type="image/png">
-    
+    <!-- The first moment of every page, and then its header -->
+    <link rel="preload" href="/assets/images/logo.svg?v=20260501" as="image" type="image/svg+xml">
+
     <!-- Critical CSS for above-the-fold content -->
     <style>
       /* Critical font fallback to prevent layout shift */
@@ -217,16 +218,38 @@
         height: 100%;
         object-fit: cover;
       }
+
+      /* The text of the page until the app starts. It waits a moment, so a fast start shows no flash. */
+      .first-view {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 0 24px 48px;
+        animation: first-view 0.3s 0.4s both;
+      }
+      @keyframes first-view {
+        from { opacity: 0; }
+      }
+      .first-view header {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .first-view img {
+        height: 72px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+      }
+      .first-view h1 {
+        font-size: 1.5rem;
+        line-height: 1.5;
+      }
+      .first-view a {
+        color: #7a5a12;
+      }
     </style>
-    
-    <!-- Enhanced preload directives for critical resources -->
-    <link rel="preload" href="/assets/images/logo-with-text.svg" as="image" fetchpriority="high">
-    <!-- Preload next-gen image formats with fallbacks -->
-    <link rel="preload" href="/assets/images/banner.avif" as="image" type="image/avif" fetchpriority="high">
-    <link rel="preload" href="/assets/images/banner.webp" as="image" type="image/webp" fetchpriority="high">
-    <link rel="preload" href="/assets/images/banner.png" as="image" type="image/png" fetchpriority="high">
-    
-    <!-- Note: Translation files are loaded on-demand, no need to preload -->
     
     <!-- Favicons and Icons -->
     <link rel="icon" type="image/svg+xml" href="/assets/images/fav/favicon.svg?v=20260505">
@@ -258,95 +281,23 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     
-    <!-- SEO and Language Configuration -->
-    <meta name=“google-site-verification” content=“SdNpzwXoDh15G_0vNzzYwI1oeDdwQLG9hBXZKfLxxg0" />
-    <!-- SEO Meta Tags -->
-    <meta name="title" content="دليل تطبيقات الحج والعمرة" />
-    <meta name="description" content="دليل تطبيقات الحج والعمرة. اكتشف أفضل تطبيقات الحج والعمرة - تطبيقات التنقل، الأدعية، المشاعر، الإرشاد والخدمات. دليلك الشامل لتطبيقات الحج المجانية والمدفوعة." />
-    <meta name="keywords" content="تطبيقات الحج, تطبيقات العمرة, دليل تطبيقات الحج والعمرة, Hajj Apps, Umrah Apps, Hajj Directory, تطبيقات إسلامية, تطبيقات المشاعر المقدسة, Islamic Apps, قاصد, Qasid, Bathel, باذل" />
-    <meta name="language" content="Arabic" />
-    <meta name="author" content="باذل" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    
-    <!-- Enhanced Structured Data for Website -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "قاصد - دليل تطبيقات الحج والعمرة",
-      "alternateName": ["Hajj and Umrah Apps Directory", "دليل تطبيقات الحج والعمرة", "Qasid"],
+      "name": "قاصد",
+      "alternateName": ["Qasid", "دليل تطبيقات الحج والعمرة", "Hajj and Umrah Apps Directory", "hajapps.org"],
       "url": "https://hajapps.org/",
-      "description": "دليل تطبيقات الحج والعمرة. اكتشف أفضل تطبيقات الحج والعمرة.",
-      "inLanguage": ["ar", "en"],
-      "about": {
-        "@type": "Thing",
-        "name": "Hajj Mobile Applications"
-      },
-      "audience": {
-        "@type": "Audience",
-        "audienceType": "Pilgrims and Muslims",
-        "geographicArea": "Worldwide"
-      },
+      "inLanguage": ["ar", "en", "ur"],
       "publisher": {
         "@type": "Organization",
         "name": "باذل",
         "alternateName": "Bathel",
-        "url": "https://hajapps.org/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://hajapps.org/assets/images/logo-with-text.png",
-          "width": 400,
-          "height": 100
-        },
-        "contactPoint": [{
-          "@type": "ContactPoint",
-          "contactType": "customer support",
-          "url": "https://hajapps.org/ar/contact-us",
-          "email": "info@bathel.sa",
-          "availableLanguage": ["Arabic", "English"]
-        }]
-      },
-      "potentialAction": [{
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://hajapps.org/{lang}?search={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
-      }],
-      "mainEntity": {
-        "@type": "ItemList",
-        "name": "Hajj Mobile Applications Directory",
-        "description": "Comprehensive collection of verified Hajj and Umrah mobile applications",
-        "itemListOrder": "https://schema.org/ItemListOrderAscending"
-      },
-      "keywords": [
-        "Hajj apps", "Umrah apps", "Islamic apps", "تطبيقات الحج", "تطبيقات العمرة", "تطبيقات إسلامية"
-      ]
+        "url": "https://bathel.sa/",
+        "sameAs": ["https://x.com/BathelFdn", "https://www.linkedin.com/company/bathelfdn/"]
+      }
     }
     </script>
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://hajapps.org/" />
-    <meta property="og:title" content="دليل تطبيقات الحج والعمرة" />
-    <meta property="og:description" content="دليل تطبيقات الحج والعمرة. اكتشف أفضل تطبيقات الحج والعمرة - تطبيقات التنقل، الأدعية، المشاعر، الإرشاد والخدمات." />
-    <meta property="og:image" content="https://hajapps.org/assets/images/preview/preview.png" />
-    <meta property="og:image:alt" content="دليل تطبيقات الحج والعمرة" />
-    <meta property="og:image:width" content="1260" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="ar_SA" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:site_name" content="قاصد - دليل تطبيقات الحج والعمرة" />
-
-    <!-- Twitter Card Meta Tags -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://hajapps.org/" />
-    <meta property="twitter:title" content="دليل تطبيقات الحج والعمرة" />
-    <meta property="twitter:description" content="دليل تطبيقات الحج والعمرة. اكتشف أفضل تطبيقات الحج والعمرة." />
-    <meta property="twitter:image" content="https://hajapps.org/assets/images/preview/preview.png" />
-    <meta property="twitter:image:alt" content="دليل تطبيقات الحج والعمرة" />
 
     <base href="/">
 
