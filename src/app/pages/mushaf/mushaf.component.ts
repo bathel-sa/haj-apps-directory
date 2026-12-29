@@ -19,6 +19,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { LiveSheetService } from '../../components/live-sheet/live-sheet.component';
+import { SeoService } from '../../services/seo.service';
 import { MushafPageComponent } from './mushaf-page.component';
 import { LAST_PAGE, MushafStore } from './mushaf-store';
 import { HARAM_RECITERS, Recitation, Reciter, otherReciters } from './recitation';
@@ -200,6 +201,7 @@ export class MushafComponent {
     const destroyRef = inject(DestroyRef);
     const title = inject(Title);
     const translate = inject(TranslateService);
+    const seo = inject(SeoService);
 
     // Outside Angular, or every step of the finger would check the whole page
     const zone = inject(NgZone);
@@ -214,8 +216,9 @@ export class MushafComponent {
     });
     effect(() => {
       this.lang();
-      const at = this.placeOf(this.page());
-      translate.get('mushaf.title').subscribe((name) => title.setTitle(at ? `${name} · ${at.surah}` : name));
+      const at = this.page() > 1 && this.placeOf(this.page());
+      if (at) translate.get('mushaf.title').subscribe((name) => title.setTitle(`${name} · ${at.surah}`));
+      else seo.setPage('mushaf');
     });
     // The page follows the reciter, unless the reader has moved elsewhere
     let last: string | null = null;
