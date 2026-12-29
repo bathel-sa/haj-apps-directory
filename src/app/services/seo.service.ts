@@ -1,6 +1,7 @@
 import { Injectable, Inject, DOCUMENT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import { fitTitle } from './summary';
 
 type Lang = 'ar' | 'en' | 'ur';
 
@@ -20,7 +21,7 @@ export class SeoService {
   setPage(page: string, values: Record<string, string | null> = {}): void {
     const key = `seo.${page}`;
     this.translate.get([`${key}.title`, `${key}.description`], values).subscribe((texts) => {
-      const title = texts[`${key}.title`];
+      const title = fitTitle(texts[`${key}.title`]);
       const description = texts[`${key}.description`];
       this.title.setTitle(title);
       this.meta.updateTag({ name: 'description', content: description });
