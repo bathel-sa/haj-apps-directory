@@ -1,4 +1,54 @@
 {
+  "seo": {
+    "home": {
+      "title": "Qasid: Hajj and Umrah Apps Directory",
+      "description": "Hajj and Umrah apps in one place: permits, transport, rituals, translation and health, with prayer times in Makkah, the Mushaf and a map of the Grand Mosque."
+    },
+    "apps": {
+      "title": "All Hajj and Umrah apps | Qasid",
+      "description": "The full list of Hajj and Umrah apps in the Qasid directory, each with a description and download links."
+    },
+    "category": {
+      "title": "{{name}} apps for Hajj and Umrah | Qasid",
+      "description": "{{name}} apps in the Qasid directory for Hajj and Umrah: {{apps}}. Each has a description and download links."
+    },
+    "app": {
+      "title": "{{name}}: {{short}} | Qasid",
+      "description": "{{description}}"
+    },
+    "developer": {
+      "title": "Apps by {{name}} | Qasid",
+      "description": "Hajj and Umrah apps by {{name}} in the Qasid directory, each with a description and download links."
+    },
+    "mushaf": {
+      "title": "Mushaf: read, and listen to the two Holy Mosques | Qasid",
+      "description": "Read the Mushaf page by page, listen to recitations from the two Holy Mosques, and open the verses about Hajj and Umrah directly."
+    },
+    "hajj-umrah": {
+      "title": "Hajj and Umrah guides, lessons and sermons | Qasid",
+      "description": "Hajj and Umrah guides in dozens of languages, with lessons and sermons from the two Holy Mosques."
+    },
+    "about-us": {
+      "title": "About Qasid | Hajj and Umrah Apps Directory",
+      "description": "Discover Qasid — your comprehensive guide to the best Hajj apps. An initiative by Bathel to simplify the pilgrim's digital journey"
+    },
+    "contact-us": {
+      "title": "Contact Us | Qasid",
+      "description": "Get in touch with the Qasid team — we welcome your feedback and suggestions"
+    },
+    "choose": {
+      "title": "Help me choose: apps that suit your journey | Qasid",
+      "description": "Answer 3 short questions and get the Hajj and Umrah apps that suit where you are and what you need."
+    },
+    "bag": {
+      "title": "My bag | Qasid",
+      "description": "The Hajj and Umrah apps you chose, saved on your device without an account."
+    },
+    "privacy": {
+      "title": "Privacy | Qasid",
+      "description": "What Qasid stores when you use the site, what stays in your browser, and how to delete your data"
+    }
+  },
   "live": {
     "title": "Live from Al-Masjid Al-Haram",
     "channel": "Saudi Quran channel",
@@ -150,8 +200,6 @@
   },
   "privacy": {
     "title": "Privacy",
-    "pageTitle": "Privacy | Qasid",
-    "description": "What Qasid stores when you use the site, what stays in your browser, and how to delete your data",
     "lead": "You use Qasid without an account or a name. We do not sell your data or use it to choose ads for you. This is what we store.",
     "sections": [
       {
@@ -244,8 +292,6 @@
     "close": "Close"
   },
   "choose": {
-    "pageTitle": "Help me choose: apps that suit your journey | Qasid",
-    "pageDescription": "Answer 3 short questions and get the Hajj and Umrah apps that suit where you are and what you need.",
     "title": "Help me choose",
     "three": "Only 3 questions",
     "starters": "Start here",
@@ -321,8 +367,6 @@
     "back": "Back"
   },
   "bag": {
-    "pageTitle": "My bag | Qasid",
-    "pageDescription": "The Hajj and Umrah apps you chose, saved on your device without an account.",
     "title": "My bag",
     "lead": "Your list is saved on this device. Tap an app to download it",
     "add": "Add to my bag",

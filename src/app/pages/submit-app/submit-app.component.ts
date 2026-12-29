@@ -214,7 +214,7 @@ export class SubmitAppComponent implements OnInit, OnDestroy {
       { name: this.currentLang === "ar" ? "أضف تطبيقك" : "Submit App", url: `https://hajapps.org/${this.currentLang}/submit-app` }
     ];
     
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(breadcrumbs, this.currentLang);
+    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(breadcrumbs);
     this.seoService.addStructuredData([breadcrumbData]);
   }
 

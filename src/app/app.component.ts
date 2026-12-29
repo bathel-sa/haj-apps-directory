@@ -1,4 +1,3 @@
-import { SITE_NAMES } from "./services/seo.service";
 import { AfterViewInit, Component, HostListener, Inject, OnInit, OnDestroy, PLATFORM_ID, inject } from "@angular/core";
 import { isPlatformBrowser, CommonModule } from "@angular/common";
 import { RouterOutlet, RouterLink, ActivatedRoute, Router, ActivatedRouteSnapshot, NavigationEnd } from "@angular/router";
@@ -9,13 +8,11 @@ import { NzSpaceModule } from "ng-zorro-antd/space";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { NzIconModule } from "ng-zorro-antd/icon";
-import { Title, Meta } from '@angular/platform-browser';
 import { LanguageService } from "./services/language.service";
 import { ThemeService } from "./services/theme.service";
 import { ThemeToggleComponent } from "./components/theme-toggle/theme-toggle.component";
 import { PerformanceService } from "./services/performance.service";
 import { Http2OptimizationService } from "./services/http2-optimization.service";
-import { AppImagePreloaderService } from "./services/app-image-preloader.service";
 import { NavbarScrollService, NavbarSearchState } from "./services/navbar-scroll.service";
 import { LinkService } from "./services/link.service";
 import { Category } from "./services/api.service";
@@ -83,15 +80,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) private readonly platformId: Object,
     private translate: TranslateService,
-    private titleService: Title,
-    private metaService: Meta,
     private route: ActivatedRoute,
     private router: Router,
     private languageService: LanguageService,
     private themeService: ThemeService,
     private performanceService: PerformanceService,
     private http2Optimization: Http2OptimizationService,
-    private appImagePreloader: AppImagePreloaderService,
     private navbarScrollService: NavbarScrollService,
     private linkService: LinkService
   ) {
@@ -129,7 +123,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((lang) => {
         this.currentLang = lang as 'en' | 'ar' | 'ur';
         this.isRtl = lang === 'ar' || lang === 'ur';
-        this.updateMetaTags();
+        this.updateAddresses();
       });
 
     // Listen for route changes to update chrome visibility only (NOT language)
@@ -143,9 +137,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.hideMap = !!(hideChrome || hideMap);
       this.updateAddresses();
     });
-
-    // Start preloading app images in background (non-blocking)
-    this.appImagePreloader.startPreloadingInBackground();
 
     // Subscribe to navbar compact mode changes (desktop only)
     this.navbarScrollService.compactMode$
@@ -273,57 +264,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(route, { state: { keepScroll: true } });
   }
 
-  private updateMetaTags() {
-    const currentUrl = `https://hajapps.org${this.router.url}`;
-    
-    if (this.currentLang === 'ar') {
-      this.metaService.updateTag({ name: "description", content: "كل ما تحتاجه من تطبيقات الحج… في مكان واحد. اكتشف أفضل تطبيقات الحج والعمرة - تطبيقات التنقل، الأدعية، المشاعر، الإرشاد والخدمات." });
-      this.metaService.updateTag({ name: "keywords", content: "تطبيقات الحج, تطبيقات العمرة, دليل تطبيقات الحج والعمرة, قاصد, باذل, Hajj Apps, Umrah Apps, Islamic Apps" });
-      this.metaService.updateTag({ name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" });
-      this.metaService.updateTag({ httpEquiv: "Content-Type", content: "text/html; charset=utf-8" });
-      this.metaService.updateTag({ name: "language", content: "ar" });
-      this.metaService.updateTag({ name: "author", content: "باذل" });
-      this.metaService.updateTag({ property: "og:type", content: "website" });
-      this.metaService.updateTag({ property: "og:url", content: currentUrl });
-      this.metaService.updateTag({ property: "og:description", content: "كل ما تحتاجه من تطبيقات الحج… في مكان واحد. اكتشف أفضل تطبيقات الحج والعمرة." });
-      this.metaService.updateTag({ property: "og:image", content: "https://hajapps.org/assets/images/preview/preview.png" });
-      this.metaService.updateTag({ property: "og:locale", content: "ar_SA" });
-      this.metaService.updateTag({ property: "twitter:card", content: "summary_large_image" });
-      this.metaService.updateTag({ property: "twitter:url", content: currentUrl });
-      this.metaService.updateTag({ property: "twitter:description", content: "كل ما تحتاجه من تطبيقات الحج… في مكان واحد. اكتشف أفضل تطبيقات الحج والعمرة." });
-      this.metaService.updateTag({ property: "twitter:image", content: "https://hajapps.org/assets/images/preview/preview.png" });
-    } else {
-      this.metaService.updateTag({ name: "description", content: "Everything you need in Hajj apps, in one place. Discover the best Hajj and Umrah apps - navigation, prayers, holy sites guidance, and services." });
-      this.metaService.updateTag({ name: "keywords", content: "Hajj Apps, Umrah Apps, Hajj Directory, Qasid, Bathel, Islamic Apps, تطبيقات الحج, تطبيقات العمرة" });
-      this.metaService.updateTag({ name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" });
-      this.metaService.updateTag({ httpEquiv: "Content-Type", content: "text/html; charset=utf-8" });
-      this.metaService.updateTag({ name: "language", content: "en" });
-      this.metaService.updateTag({ name: "author", content: "Bathel" });
-      this.metaService.updateTag({ property: "og:type", content: "website" });
-      this.metaService.updateTag({ property: "og:url", content: currentUrl });
-      this.metaService.updateTag({ property: "og:description", content: "Everything you need in Hajj apps, in one place. Discover the best Hajj and Umrah apps." });
-      this.metaService.updateTag({ property: "og:image", content: "https://hajapps.org/assets/images/preview/preview.png" });
-      this.metaService.updateTag({ property: "og:locale", content: "en_US" });
-      this.metaService.updateTag({ property: "twitter:card", content: "summary_large_image" });
-      this.metaService.updateTag({ property: "twitter:url", content: currentUrl });
-      this.metaService.updateTag({ property: "twitter:description", content: "Everything you need in Hajj apps, in one place. Discover the best Hajj and Umrah apps." });
-      this.metaService.updateTag({ property: "twitter:image", content: "https://hajapps.org/assets/images/preview/preview.png" });
-    }
-    
-    const siteName = SITE_NAMES[this.currentLang];
-    this.titleService.setTitle(siteName);
-    this.metaService.updateTag({ name: "title", content: siteName });
-    this.metaService.updateTag({ property: "og:title", content: siteName });
-    this.metaService.updateTag({ property: "og:site_name", content: siteName });
-    this.metaService.updateTag({ property: "twitter:title", content: siteName });
-    if (this.currentLang === 'ur') {
-      this.metaService.updateTag({ name: "language", content: "ur" });
-      this.metaService.updateTag({ property: "og:locale", content: "ur_PK" });
-    }
-
-    this.updateAddresses();
-  }
-
   /** The address of this page for search engines, in one spelling: no query, and an app by its slug alone */
   private updateAddresses() {
     const [path] = this.router.url.split(/[?#]/);
@@ -340,6 +280,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.linkService.setHreflang([
       { hreflang: 'ar', href: `${baseUrl}/ar${basePath}` },
       { hreflang: 'en', href: `${baseUrl}/en${basePath}` },
+      { hreflang: 'ur', href: `${baseUrl}/ur${basePath}` },
       { hreflang: 'x-default', href: `${baseUrl}/ar${basePath}` }
     ]);
   }

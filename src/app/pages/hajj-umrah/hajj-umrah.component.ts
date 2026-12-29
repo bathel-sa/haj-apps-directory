@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { map } from 'rxjs';
 // shortcut: a copy of the platform's list from its `checked` date, refresh it when they add material
 import library from '../../../assets/hajj-library.json';
 import { LiveSheetService } from '../../components/live-sheet/live-sheet.component';
+import { SeoService } from '../../services/seo.service';
 
 type Talk = (typeof library.talks)[number];
 const FIRST_LANGUAGES = 8;
@@ -62,13 +62,8 @@ export class HajjUmrahComponent {
   protected readonly time = signal(0);
 
   constructor() {
-    const title = inject(Title);
-    const translate = inject(TranslateService);
     const liveSheet = inject(LiveSheetService);
-    effect(() => {
-      this.lang();
-      translate.get('hajj.title').subscribe((name) => title.setTitle(name));
-    });
+    inject(SeoService).setPage('hajj-umrah');
     this.audio.onplay = () => this.isPlaying.set(true);
     this.audio.onpause = () => this.isPlaying.set(false);
     this.audio.ontimeupdate = () => this.time.set(this.audio.currentTime);

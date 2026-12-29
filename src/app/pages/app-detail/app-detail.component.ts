@@ -24,7 +24,7 @@ import { NzGridModule } from "ng-zorro-antd/grid";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { AppService, QuranApp } from "../../services/app.service";
 import { ApiService, Category } from "../../services/api.service";
-import { DomSanitizer, SafeHtml, Title, Meta } from "@angular/platform-browser";
+import { DomSanitizer, SafeHtml, Title } from "@angular/platform-browser";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { categories } from "../../services/applicationsData";
 import { NzRateModule } from "ng-zorro-antd/rate";
@@ -37,6 +37,7 @@ import { AppCoverComponent } from "../../components/app-cover/app-cover.componen
 import { AppRatingComponent } from "../../components/app-rating/app-rating.component";
 import { BagButtonComponent } from "../../components/bag-button/bag-button.component";
 import { SeoService } from "../../services/seo.service";
+import { summary } from "../../services/summary";
 import { environment } from "../../../environments/environment";
 // register Swiper custom elements
 register();
@@ -66,7 +67,7 @@ type AppDetailStatus = 'loading' | 'success' | 'not-found' | 'error';
     BagButtonComponent,
   ],
   templateUrl: "./app-detail.component.html",
-  styleUrls: ["./app-detail.component.scss", "../../components/icon-tool.scss"],
+  styleUrls: ["./app-detail.component.scss", "../../components/icon-tool.scss", "../../components/card-link.scss"],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppDetailComponent implements OnInit, AfterViewInit {
@@ -109,7 +110,6 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     private router: Router,
     private seoService: SeoService,
     private titleService: Title,
-    private metaService: Meta,
     private cdr: ChangeDetectorRef,
     private nzImageService: NzImageService,
     @Inject(DOCUMENT) private document: Document,
@@ -174,6 +174,9 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       // Load app data when ID changes (or on initial load)
       if (newId) {
         this.status = 'loading';
+        this.app = undefined; // the page before it must not stay while this one loads
+        this.relevantApps = [];
+        this.isExpanded = false;
         // Scroll to top of page when loading new app detail (unless fragment is present)
         if (isPlatformBrowser(this.platformId)) {
           const fragment = this.route.snapshot.fragment;
@@ -269,115 +272,15 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     });
   }
 
-  // Add a method to handle navigation to a related app
-  navigateToApp(lookupId: string) {
-    // Clear current app data before navigation to prevent stale data display
-    this.app = undefined;
-    this.status = 'loading';
-    this.relevantApps = [];
-    this.cdr.detectChanges();
-
-    // Find the app in relevantApps to get its slug
-    const targetApp = this.relevantApps.find((app) => app.id === lookupId);
-
-    let slug = targetApp?.slug || "";
-
-    // Normalize the slug: convert spaces to hyphens
-    slug = slug
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    // If no slug after normalization, generate from app name
-    if (!slug && targetApp) {
-      slug = targetApp.Name_En.toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
-    }
-
-    // Extract just the name part of the slug if it includes a numeric prefix (like "1-wahy" -> "wahy")
-    if (slug && slug.includes("-")) {
-      const parts = slug.split("-");
-      // If first part is numeric, remove it
-      if (/^\d+$/.test(parts[0])) {
-        slug = parts.slice(1).join("-");
-      }
-    }
-
-    slug = slug || lookupId;
-
-    // Format: "slug_lookupId" (e.g., "wahy_1")
-    const urlParam = `${slug}_${lookupId}`;
-    this.router.navigate([`/${this.currentLang}/app/${urlParam}`]).then(() => {
-      if (isPlatformBrowser(this.platformId)) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      this.isExpanded = false;
-    });
-  }
-
-  /**
-   * Navigate to related app's detail page and scroll to downloads section
-   */
-  navigateToAppDownloads(lookupId: string, event: Event) {
-    event.stopPropagation();
-
-    // Find the app in relevantApps to get its slug BEFORE clearing
-    const targetApp = this.relevantApps.find((app) => app.id === lookupId);
-
-    // Clear current app data before navigation to prevent stale data display
-    this.app = undefined;
-    this.status = 'loading';
-    this.relevantApps = [];
-    this.cdr.detectChanges();
-
-    let slug = targetApp?.slug || "";
-
-    // Normalize the slug: convert spaces to hyphens
-    slug = slug
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    // If no slug after normalization, generate from app name
-    if (!slug && targetApp) {
-      slug = targetApp.Name_En.toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
-    }
-
-    // Extract just the name part of the slug if it includes a numeric prefix
-    if (slug && slug.includes("-")) {
-      const parts = slug.split("-");
-      if (/^\d+$/.test(parts[0])) {
-        slug = parts.slice(1).join("-");
-      }
-    }
-
-    slug = slug || lookupId;
-
-    // Format: "slug_lookupId" (e.g., "wahy_1")
-    const urlParam = `${slug}_${lookupId}`;
-    this.router
-      .navigate([`/${this.currentLang}/app/${urlParam}`], {
-        fragment: "downloads",
-      })
-      .then(() => {
-        this.isExpanded = false;
-      });
+  navigateToAppDownloads(app: QuranApp) {
+    this.router.navigate(["/", this.currentLang, "app", app.slug], { fragment: "downloads" });
   }
 
   /**
    * Share related app link using Web Share API or clipboard fallback
    */
-  async shareRelatedApp(lookupId: string, event: Event): Promise<void> {
-    event.stopPropagation();
-
+  async shareRelatedApp(targetApp: QuranApp): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
-
-    // Find the app in relevantApps
-    const targetApp = this.relevantApps.find((app) => app.id === lookupId);
-    if (!targetApp) return;
 
     const appName = this.currentLang === "en" ? targetApp.Name_En
       : this.currentLang === "ur" ? (targetApp.Name_Ur || targetApp.Name_Ar)
@@ -386,32 +289,7 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       : this.currentLang === "ur" ? (targetApp.Short_Description_Ur || targetApp.Short_Description_Ar || targetApp.Short_Description_En)
       : targetApp.Short_Description_Ar;
 
-    let slug = targetApp.slug || "";
-
-    // Normalize the slug
-    slug = slug
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    if (!slug) {
-      slug = targetApp.Name_En.toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
-    }
-
-    // Extract just the name part of the slug if it includes a numeric prefix
-    if (slug && slug.includes("-")) {
-      const parts = slug.split("-");
-      if (/^\d+$/.test(parts[0])) {
-        slug = parts.slice(1).join("-");
-      }
-    }
-
-    slug = slug || lookupId;
-
-    const urlParam = `${slug}_${lookupId}`;
-    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${urlParam}`;
+    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${targetApp.slug}`;
 
     const shareData = {
       title: appName,
@@ -461,36 +339,6 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       nzRotate: 0,
       nzNoAnimation: false,
     });
-  }
-
-  // Add a method to handle category click navigation
-  navigateToCategory(categoryName: string) {
-    // Try multiple ways to get the language
-    const langFromParamMap = this.route.snapshot.paramMap.get("lang");
-    const langFromParams = this.route.snapshot.params["lang"];
-    const finalLang = langFromParamMap || langFromParams || this.currentLang;
-
-    const targetPath = `/${finalLang}/${categoryName.toLowerCase()}`;
-
-    // Use Angular router for proper navigation with route parameters
-    this.router
-      .navigate([targetPath], {
-        replaceUrl: false, // Don't replace the current URL, preserve history
-      })
-      .then((success) => {
-        if (!success && isPlatformBrowser(this.platformId)) {
-          // Fallback to direct navigation if router fails
-          const fullUrl = `${window.location.origin}${targetPath}`;
-          window.location.href = fullUrl;
-        }
-      })
-      .catch(() => {
-        // Fallback to direct navigation
-        if (isPlatformBrowser(this.platformId)) {
-          const fullUrl = `${window.location.origin}${targetPath}`;
-          window.location.href = fullUrl;
-        }
-      });
   }
 
   ngAfterViewInit() {
@@ -563,6 +411,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     return this.sanitizer.bypassSecurityTrustHtml(foundCategory?.icon || "");
   }
 
+  get descriptionText(): string | null {
+    if (!this.app) return null;
+    if (this.currentLang === "en") return this.app.Description_En;
+    return (this.currentLang === "ur" && this.app.Description_Ur) || this.app.Description_Ar;
+  }
+
   shouldShowReadMore(text: string | null): boolean {
     if (text === null) return false;
     // Only show read more button if text is long enough
@@ -591,14 +445,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
   }
 
   private handleNotFoundSEO() {
-    this.metaService.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     this.titleService.setTitle(
       (this.currentLang === 'ar' || this.currentLang === 'ur') ? 'التطبيق غير موجود - قاصد' : 'App Not Found - Qasid'
     );
   }
 
   private handleGenericErrorSEO() {
-    this.metaService.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     this.titleService.setTitle(
       (this.currentLang === 'ar' || this.currentLang === 'ur') ? 'خطأ في التحميل - قاصد' : 'Error Loading App - Qasid'
     );
@@ -607,18 +459,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
   private updateSeoData() {
     if (!this.app) return;
 
-    // Remove noindex tag if previously set (e.g. from a prior 404 state)
-    this.metaService.removeTag("name='robots'");
-
     const appName = this.currentLang === "en" ? this.app.Name_En
       : this.currentLang === "ur" ? (this.app.Name_Ur || this.app.Name_Ar)
       : this.app.Name_Ar;
     const appDescription = this.currentLang === "en" ? this.app.Short_Description_En
       : this.currentLang === "ur" ? (this.app.Short_Description_Ur || this.app.Short_Description_Ar || this.app.Short_Description_En)
       : this.app.Short_Description_Ar;
-    const fullDescription = this.currentLang === "en" ? this.app.Description_En
-      : this.currentLang === "ur" ? (this.app.Description_Ur || this.app.Description_Ar)
-      : this.app.Description_Ar;
 
     // Preload first screenshot for LCP optimization
     const screenshots =
@@ -629,99 +475,21 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       this.addPreloadLink(screenshots[0]);
     }
 
-    // Update page title and meta tags
-    const title =
-      (this.currentLang === "ar" || this.currentLang === "ur")
-        ? `${appName} - من قاصد`
-        : `${appName} - Qasid`;
-
-    this.titleService.setTitle(title);
-    this.metaService.updateTag({ name: "title", content: title });
-    this.metaService.updateTag({
-      name: "description",
-      content: `${appDescription} - ${fullDescription?.substring(0, 150)}...`,
+    this.seoService.setPage("app", {
+      name: appName,
+      short: appDescription?.replace(/[.۔]$/, "") ?? "",
+      description: summary(this.descriptionText || appDescription),
     });
 
-    // Update Open Graph tags
-    this.metaService.updateTag({ property: "og:title", content: title });
-    this.metaService.updateTag({
-      property: "og:description",
-      content: appDescription || "",
-    });
-    const ogImageUrl = `${environment.apiUrl}/apps/${this.app.slug}/og-image/?lang=${this.currentLang}`;
-    this.metaService.updateTag({
-      property: "og:image",
-      content: ogImageUrl,
-    });
-    this.metaService.updateTag({
-      property: "og:url",
-      content: `https://hajapps.org/${this.currentLang}/app/${this.app.slug}_${this.app.id}`,
-    });
-    this.metaService.updateTag({ property: "og:type", content: "website" });
-
-    // Update Twitter Card tags
-    this.metaService.updateTag({
-      property: "twitter:card",
-      content: "summary_large_image",
-    });
-    this.metaService.updateTag({ property: "twitter:title", content: title });
-    this.metaService.updateTag({
-      property: "twitter:description",
-      content: appDescription || "",
-    });
-    this.metaService.updateTag({
-      property: "twitter:image",
-      content: ogImageUrl,
-    });
-
-    // Add app-specific keywords
-    const keywords = [
-      (this.currentLang === "ar" || this.currentLang === "ur") ? "تطبيق حج" : "Hajj app",
-      (this.currentLang === "ar" || this.currentLang === "ur") ? "تطبيق إسلامي" : "Islamic app",
-      appName,
-      ...this.app.categories.map((cat) =>
-        (this.currentLang === "ar" || this.currentLang === "ur") ? `تطبيقات ${cat}` : `${cat} apps`,
-      ),
-    ];
-    this.metaService.updateTag({
-      name: "keywords",
-      content: keywords.join(", "),
-    });
-
-    // Add enhanced structured data for the app
-    const appStructuredData = this.seoService.generateEnhancedAppStructuredData(
-      this.app,
-      this.currentLang,
-    );
-
-    // Add breadcrumb structured data
-    const breadcrumbs = [
-      {
-        name: (this.currentLang === "ar" || this.currentLang === "ur") ? "الرئيسية" : "Home",
-        url: `https://hajapps.org/${this.currentLang}`,
-      },
-      {
-        name: (this.currentLang === "ar" || this.currentLang === "ur") ? "التطبيقات" : "Apps",
-        url: `https://hajapps.org/${this.currentLang}`,
-      },
-      {
-        name: appName,
-        url: `https://hajapps.org/${this.currentLang}/app/${this.app.id}`,
-      },
-    ];
-
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(
-      breadcrumbs,
-      this.currentLang,
-    );
-    const organizationData = this.seoService.generateOrganizationStructuredData(
-      this.currentLang,
-    );
-
-    // Combine structured data
-    const combinedData = [appStructuredData, breadcrumbData, organizationData];
-
-    this.seoService.addStructuredData(combinedData);
+    const home = `https://hajapps.org/${this.currentLang}`;
+    this.seoService.addStructuredData([
+      this.seoService.generateAppStructuredData(this.app, this.currentLang),
+      this.seoService.generateBreadcrumbStructuredData([
+        { name: this.translateService.instant("header.home"), url: home },
+        { name: this.translateService.instant("appList.apps.title"), url: `${home}/apps` },
+        { name: appName, url: `${home}/app/${this.app.slug}` },
+      ]),
+    ]);
   }
 
   getPlatformLabel(platform: string): string {

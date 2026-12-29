@@ -25,7 +25,6 @@ import { NzAlertModule } from "ng-zorro-antd/alert";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import type { QuranApp } from "../../services/app.service";
 import { ApiService, Category } from "../../services/api.service";
-import { Title, Meta } from "@angular/platform-browser";
 import { combineLatest, of, Subject } from "rxjs";
 import {
   catchError,
@@ -36,7 +35,7 @@ import {
   switchMap,
   debounceTime,
 } from "rxjs/operators";
-import { SeoService, SITE_NAMES } from "../../services/seo.service";
+import { SeoService } from "../../services/seo.service";
 import { RAMADAN_MODE } from "../../guards/ramadan-redirect.guard";
 import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
 import { RatingMarkComponent } from "../../components/app-rating/rating-mark.component";
@@ -71,7 +70,7 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
     LucideAngularModule,
   ],
   templateUrl: "./app-list.component.html",
-  styleUrls: ["./app-list.component.scss", "./categories-bar.scss"],
+  styleUrls: ["./app-list.component.scss", "./categories-bar.scss", "../../components/card-link.scss"],
 })
 export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   protected readonly liveSheet = inject(LiveSheetService);
@@ -125,8 +124,6 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     private route: ActivatedRoute,
     private router: Router,
     private seoService: SeoService,
-    private titleService: Title,
-    private metaService: Meta,
     private cdr: ChangeDetectorRef,
     private navbarScrollService: NavbarScrollService,
   ) {
@@ -284,6 +281,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe((apiCategories) => {
         this.categories = apiCategories;
+        if (this.apps.length) this.updateSeoData(); // the apps came first: the title waited for the name
       });
   }
 
@@ -602,6 +600,13 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
+  /** A category has its own heading, the one of its title in the search results */
+  get heading(): string {
+    if (this.selectedCategory === "all") return this.translateService.instant("appList.hero.title");
+    const name = this.categories.length ? this.getCategoryName(this.selectedCategory) : "";
+    return name && this.translateService.instant("seo.category.title", { name }).split(" | ")[0];
+  }
+
   get totalKey(): string {
     return appsCountKey(this.filteredApps.length, this.currentLang);
   }
@@ -694,117 +699,31 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private updateSeoData() {
-    const categoryName = this.selectedCategory === "all"
-      ? ((this.currentLang === "ar" || this.currentLang === "ur") ? "جميع التطبيقات" : "All Apps")
-      : this.getCategoryName(this.selectedCategory);
+    const isCategory = this.selectedCategory !== "all";
+    if (isCategory && !this.categories.length) return;
 
-    // Update page title and meta tags
-    if (this.selectedCategory === "all") {
-      this.titleService.setTitle(SITE_NAMES[this.currentLang]);
-      if ((this.currentLang === "ar" || this.currentLang === "ur")) {
-        this.metaService.updateTag({
-          name: "description",
-          content: "كل ما تحتاجه من تطبيقات الحج… في مكان واحد. اكتشف أفضل تطبيقات الحج والعمرة - تطبيقات التنقل، الأدعية، المشاعر، الإرشاد والخدمات.",
-        });
-      } else {
-        this.metaService.updateTag({
-          name: "description",
-          content: "Everything you need in Hajj apps, in one place. Discover the best Hajj and Umrah apps - navigation, prayers, holy sites guidance, and services.",
-        });
-      }
-    } else {
-      if ((this.currentLang === "ar" || this.currentLang === "ur")) {
-        this.titleService.setTitle(`${categoryName} - قاصد`);
-        this.metaService.updateTag({
-          name: "description",
-          content: `أفضل ${categoryName} لحجاج بيت الله الكرام - تطبيقات مجانية ومدفوعة مختارة بعناية`,
-        });
-      } else {
-        this.titleService.setTitle(`${categoryName} - Qasid`);
-        this.metaService.updateTag({
-          name: "description",
-          content: `Best ${categoryName} for Hajj and Umrah - Carefully curated free and premium Islamic mobile applications.`,
-        });
-      }
-    }
-
-    // Add structured data for rich snippets
-    const websiteData = this.seoService.generateWebsiteStructuredData(
-      this.currentLang,
-    );
-    const itemListData = this.seoService.generateItemListStructuredData(
-      this.filteredApps,
-      this.selectedCategory === "all" ? null : this.selectedCategory,
-      this.currentLang,
-    );
-    const organizationData = this.seoService.generateOrganizationStructuredData(
-      this.currentLang,
-    );
-
-    // Add FAQ data for the homepage
-    const faqData =
-      this.selectedCategory === "all"
-        ? this.seoService.generateFAQStructuredData(this.currentLang, this.apps.length)
-        : null;
-
-    // Add CollectionPage data for category pages
-    const collectionData =
-      this.selectedCategory !== "all"
-        ? this.seoService.generateCollectionPageStructuredData(
-            this.selectedCategory,
-            this.filteredApps,
-            this.currentLang,
-          )
-        : null;
-
-    // Combine structured data
-    const combinedData = [
-      websiteData,
-      itemListData,
-      organizationData,
-      ...(faqData ? [faqData] : []),
-      ...(collectionData ? [collectionData] : []),
-    ];
-
-    this.seoService.addStructuredData(combinedData);
-
-    // Add breadcrumb structured data
-    const breadcrumbs = [
-      {
-        name: (this.currentLang === "ar" || this.currentLang === "ur") ? "الرئيسية" : "Home",
-        url: `https://hajapps.org/${this.currentLang}`,
-      },
-    ];
-
-    if (this.selectedCategory !== "all") {
-      breadcrumbs.push({
-        name: categoryName,
-        url: `https://hajapps.org/${this.currentLang}/${this.selectedCategory}`,
-      });
-    }
-
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(
-      breadcrumbs,
-      this.currentLang,
-    );
-
-    // Add breadcrumb data separately to avoid conflicts (browser only)
-    if (isPlatformBrowser(this.platformId)) {
-      const script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.textContent = JSON.stringify(breadcrumbData);
-
-      // Remove existing breadcrumb script
-      const existingBreadcrumb = document.querySelector(
-        'script[type="application/ld+json"][data-type="breadcrumb"]',
+    const name = this.getCategoryName(this.selectedCategory);
+    if (isCategory) {
+      const apps = this.filteredApps.map((app) =>
+        this.currentLang === "en" ? app.Name_En : (this.currentLang === "ur" && app.Name_Ur) || app.Name_Ar,
       );
-      if (existingBreadcrumb) {
-        existingBreadcrumb.remove();
-      }
-
-      script.setAttribute("data-type", "breadcrumb");
-      document.head.appendChild(script);
+      this.seoService.setPage("category", { name, apps: apps.join(this.currentLang === "en" ? ", " : "، ") });
+    } else {
+      this.seoService.setPage(this.route.snapshot.url[1] ? "apps" : "home");
     }
+
+    const home = `https://hajapps.org/${this.currentLang}`;
+    this.seoService.addStructuredData([
+      this.seoService.generateItemListStructuredData(this.filteredApps, this.currentLang),
+      ...(isCategory
+        ? [
+            this.seoService.generateBreadcrumbStructuredData([
+              { name: this.translateService.instant("header.home"), url: home },
+              { name, url: `${home}/${this.selectedCategory}` },
+            ]),
+          ]
+        : []),
+    ]);
   }
 
   searchWithSuggestion(): void {
@@ -945,24 +864,10 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * Get the URL parameter for an app (slug_id format without numeric prefix)
-   */
-  getAppUrlParam(app: QuranApp): string {
-    const slug = app.slug || app.Name_En.toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    // Return format: "slug_appId" (e.g., "wahy_abc-123-uuid")
-    return `${slug}_${app.id}`;
-  }
-
-  /**
    * Navigate to app detail page and scroll to downloads section
    */
-  navigateToDownloads(app: QuranApp, event: Event): void {
-    event.stopPropagation();
-    const appUrlParam = this.getAppUrlParam(app);
-    this.router.navigate(['/', this.currentLang, 'app', appUrlParam], {
+  navigateToDownloads(app: QuranApp): void {
+    this.router.navigate(['/', this.currentLang, 'app', app.slug], {
       fragment: 'downloads'
     });
   }
@@ -970,9 +875,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Share app link using Web Share API or clipboard fallback
    */
-  async shareApp(app: QuranApp, event: Event): Promise<void> {
-    event.stopPropagation();
-
+  async shareApp(app: QuranApp): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
     const appName = this.currentLang === "en" ? app.Name_En
@@ -982,8 +885,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       : this.currentLang === "ur" ? (app.Short_Description_Ur || app.Short_Description_Ar || app.Short_Description_En)
       : app.Short_Description_Ar;
 
-    const appUrlParam = this.getAppUrlParam(app);
-    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${appUrlParam}`;
+    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${app.slug}`;
 
     const shareData = {
       title: appName,

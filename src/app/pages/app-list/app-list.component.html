@@ -1,7 +1,7 @@
 <app-prayer-hero [lang]="currentLang">
   <div class="hero-content">
     <!-- Hero Title -->
-    <h1 class="hero-title">{{ "appList.hero.title" | translate }}</h1>
+    <h1 class="hero-title">{{ heading }}</h1>
     <p class="hero-subtitle">{{ "appList.hero.subtitle" | translate }}</p>
 
     <!-- Search Section -->
@@ -319,9 +319,6 @@
       @for (app of sortedApps; track app.id; let i = $index) {
         <article
           class="app-card"
-          [routerLink]="['/', currentLang, 'app', getAppUrlParam(app)]"
-          itemscope
-          itemtype="https://schema.org/SoftwareApplication"
         >
           <!-- Cover Image -->
           <div class="card-cover">
@@ -362,10 +359,10 @@
             <!-- App Info Row -->
             <div class="app-info">
               <div class="app-details">
-                <h3 class="app-name" itemprop="name">
-                  {{ currentLang === "en" ? app.Name_En : (currentLang === "ur" ? (app.Name_Ur || app.Name_Ar) : app.Name_Ar) }}
+                <h3 class="app-name">
+                  <a class="card-link" [routerLink]="['/', currentLang, 'app', app.slug]">{{ currentLang === "en" ? app.Name_En : (currentLang === "ur" ? (app.Name_Ur || app.Name_Ar) : app.Name_Ar) }}</a>
                 </h3>
-                <p class="app-description" itemprop="description">
+                <p class="app-description">
                   {{
                     currentLang === "en"
                       ? app.Short_Description_En
@@ -387,7 +384,6 @@
               @if (app.categories.length > 3) {
                 <span
                   class="category-tag category-more"
-                  (click)="$event.stopPropagation()"
                 >
                   +{{ app.categories.length - 3 }}
                   <span class="category-tooltip">
@@ -419,11 +415,11 @@
             <div class="card-actions">
               <button
                 class="btn-primary"
-                (click)="navigateToDownloads(app, $event)"
+                (click)="navigateToDownloads(app)"
               >
                 {{ currentLang === "en" ? "Download App" : "تنزيل التطبيق" }}
               </button>
-              <button class="btn-secondary" (click)="shareApp(app, $event)">
+              <button class="btn-secondary" (click)="shareApp(app)">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -443,7 +439,7 @@
 
             <!-- AI Reasoning Tooltip (smart search only) -->
             @if (app.ai_reasoning) {
-              <div class="ai-info-wrapper" (click)="$event.stopPropagation()">
+              <div class="ai-info-wrapper">
                 <span class="ai-info-icon">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

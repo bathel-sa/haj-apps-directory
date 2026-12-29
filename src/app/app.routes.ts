@@ -9,6 +9,9 @@ function homeOrCategory(segments: UrlSegment[]): UrlMatchResult | null {
 }
 
 export const routes: Routes = [
+  // Not left to the "not found" page: that one asks search engines to forget the address
+  { path: '', pathMatch: 'full', redirectTo: 'ar' },
+
   // Specific routes MUST come before generic category route
   // Use exact path matching to prevent `:lang/:category` from matching developer routes
   {

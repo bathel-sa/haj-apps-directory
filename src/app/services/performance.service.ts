@@ -21,9 +21,6 @@ export class PerformanceService {
 
     // Monitor Core Web Vitals
     this.observeCoreWebVitals();
-    
-    // Preload critical resources
-    this.preloadCriticalResources();
   }
 
   /**
@@ -69,28 +66,6 @@ export class PerformanceService {
     } catch (error) {
       console.warn(`Performance observer for ${entryType} not supported`, error);
     }
-  }
-
-  /**
-   * Preload critical resources
-   */
-  private preloadCriticalResources(): void {
-    const criticalResources = [
-      '/assets/images/logo-with-text.svg',
-      '/assets/i18n/en.json',
-      '/assets/i18n/ar.json'
-    ];
-
-    criticalResources.forEach(resource => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.href = resource;
-      link.as = resource.endsWith('.json') ? 'fetch' : 'image';
-      if (resource.endsWith('.json')) {
-        link.crossOrigin = 'anonymous';
-      }
-      document.head.appendChild(link);
-    });
   }
 
   /**

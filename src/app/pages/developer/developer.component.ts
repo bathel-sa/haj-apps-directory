@@ -10,7 +10,6 @@ import { NzRateModule } from 'ng-zorro-antd/rate';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AppService, QuranApp } from '../../services/app.service';
-import { Title, Meta } from '@angular/platform-browser';
 import { SeoService } from '../../services/seo.service';
 import { AppCoverComponent } from '../../components/app-cover/app-cover.component';
 import { Subject } from 'rxjs';
@@ -52,8 +51,6 @@ export class DeveloperComponent implements OnInit, OnDestroy {
     private router: Router,
     private appService: AppService,
     private translateService: TranslateService,
-    private titleService: Title,
-    private metaService: Meta,
     private seoService: SeoService
   ) {
     console.log('🏗️ DeveloperComponent constructor called');
@@ -63,8 +60,7 @@ export class DeveloperComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((event) => {
         this.currentLang = event.lang as 'en' | 'ar' | 'ur';
-        this.updatePageTitle();
-      });
+          });
   }
 
   ngOnInit() {
@@ -183,7 +179,6 @@ export class DeveloperComponent implements OnInit, OnDestroy {
       this.developerInfo = null;
     }
 
-    this.updatePageTitle();
     this.updateSeoData();
     this.loading = false;
 
@@ -199,17 +194,6 @@ export class DeveloperComponent implements OnInit, OnDestroy {
     this.developerApps = [];
     this.developerInfo = null;
     this.loading = false;
-  }
-
-  private updatePageTitle() {
-    if (this.developerInfo) {
-      const developerName = this.currentLang === 'en'
-        ? this.developerInfo.name_en
-        : this.developerInfo.name_ar;
-
-      const prefix = this.currentLang === 'en' ? 'Apps by' : 'تطبيقات';
-      this.titleService.setTitle(`${prefix} ${developerName} - Qasid`);
-    }
   }
 
   navigateToApp(appId: string) {
@@ -253,62 +237,13 @@ export class DeveloperComponent implements OnInit, OnDestroy {
   private updateSeoData() {
     if (!this.developerInfo) return;
 
-    const developerName = this.currentLang === 'en' ? this.developerInfo.name_en : this.developerInfo.name_ar;
-    const isRtl = this.currentLang === 'ar' || this.currentLang === 'ur';
-    const title = isRtl ?
-      `تطبيقات ${developerName} - قاصد` :
-      `${developerName} Apps - Qasid`;
-
-    const description = isRtl ?
-      `اكتشف ${this.developerApps.length} تطبيق من تطوير ${developerName}. تطبيقات الحج والمناسك المتاحة للتحميل المجاني.` :
-      `Discover ${this.developerApps.length} apps developed by ${developerName}. Hajj and Islamic applications available for free download.`;
-
-    // Set page title and meta tags
-    this.titleService.setTitle(title);
-    this.metaService.updateTag({ name: 'description', content: description });
-    this.metaService.updateTag({ property: 'og:title', content: title });
-    this.metaService.updateTag({ property: 'og:description', content: description });
-    this.metaService.updateTag({ property: 'twitter:title', content: title });
-    this.metaService.updateTag({ property: 'twitter:description', content: description });
-
-    // Add developer structured data
-    const developerData = this.seoService.generateDeveloperStructuredData(this.developerInfo, this.currentLang);
-    
-    // Add breadcrumb structured data
-    const breadcrumbs = [
-      {
-        name: isRtl ? 'الرئيسية' : 'Home',
-        url: `https://hajapps.org/${this.currentLang}`
-      },
-      {
-        name: isRtl ? 'المطورون' : 'Developers',
-        url: `https://hajapps.org/${this.currentLang}`
-      },
-      {
-        name: developerName,
-        url: `https://hajapps.org/${this.currentLang}/developer/${this.developerParam}`
-      }
-    ];
-    
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(breadcrumbs, this.currentLang);
-    const organizationData = this.seoService.generateOrganizationStructuredData(this.currentLang);
-
-    // Add ItemList for developer's apps
-    const itemListData = this.seoService.generateItemListStructuredData(
-      this.developerApps,
-      null,
-      this.currentLang
+    const { name_en, name_ar } = this.developerInfo;
+    this.seoService.setPage('developer', {
+      name: (this.currentLang === 'en' ? name_en : name_ar) || name_en || name_ar,
+    });
+    this.seoService.addStructuredData(
+      this.seoService.generateItemListStructuredData(this.developerApps, this.currentLang),
     );
-
-    // Combine structured data
-    const combinedData = [
-      developerData,
-      breadcrumbData,
-      organizationData,
-      itemListData
-    ];
-
-    this.seoService.addStructuredData(combinedData);
   }
 
   visitDeveloperWebsite() {

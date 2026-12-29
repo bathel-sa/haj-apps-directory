@@ -116,7 +116,7 @@ export class TrackSubmissionComponent implements OnInit, OnDestroy {
       { name: this.currentLang === "ar" ? "تتبع الطلب" : "Track Submission", url: `https://hajapps.org/${this.currentLang}/track-submission` }
     ];
     
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(breadcrumbs, this.currentLang);
+    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(breadcrumbs);
     this.seoService.addStructuredData([breadcrumbData]);
   }
 

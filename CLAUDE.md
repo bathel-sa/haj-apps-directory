@@ -218,7 +218,6 @@ Performance optimization services:
 - **CriticalResourcePreloaderService** - Prioritize essential asset loading
 - **Http2OptimizationService** - HTTP/2 feature leveraging
 - **PerformanceService** - General performance utilities
-- **AppImagePreloaderService** - Image preloading
 - **ImageOptimizationService** - Image delivery optimization
 
 Other utilities:
@@ -283,6 +282,13 @@ Notes on feedback:
 - The limits need the visitor's real address, which nginx takes from Cloudflare (`backend/nginx/nginx.conf.template`).
 - On preview deployments `functions/api/[[path]].ts` answers writes with a sample; nothing is stored.
 - What the privacy page says must stay true when any of this changes.
+
+Notes on search engines:
+- The app draws its pages in the browser. `functions/[[path]].ts` puts the title, description, canonical address, languages and main text of each page into the HTML for everybody, and answers an unknown page with 404.
+- The titles and descriptions are in the translations under `seo`. The function and `SeoService.setPage()` read the same ones, so change them there only.
+- A new page without data from the API goes into `PLAIN_PAGES` in the function, `PAGES` in `generate-sitemap.js` and `seo` in the three translations.
+- `*.pages.dev` addresses ask search engines not to list them.
+- A card that opens a page holds a real link (`components/card-link.scss`), because search engines do not follow a click handler.
 
 ---
 
