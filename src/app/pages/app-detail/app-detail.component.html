@@ -90,12 +90,16 @@
           <div class="hero-actions-stats-row">
             <div class="hero-actions">
               <button
-                class="download-btn primary-btn"
+                class="download-btn primary-btn tool"
                 (click)="scrollToDownloads()"
               >
-                {{ "appDetail.downloadApp" | translate }}
+                <svg class="short" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" />
+                </svg>
+                <span class="long">{{ "appDetail.downloadApp" | translate }}</span>
+                <span class="short">{{ "appDetail.download" | translate }}</span>
               </button>
-              <button class="share-btn secondary-btn" (click)="shareApp()">
+              <button class="share-btn secondary-btn tool" (click)="shareApp()">
                 <svg
                   width="16"
                   height="16"
@@ -111,6 +115,12 @@
                 {{ "appDetail.share" | translate }}
               </button>
               <app-bag-button [slug]="app.slug"></app-bag-button>
+              <button type="button" class="rate-tool tool" (click)="scrollToRating()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z" />
+                </svg>
+                {{ "appDetail.rate" | translate }}
+              </button>
             </div>
             <div class="hero-stats">
               @if (app.Review_Count) {

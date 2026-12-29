@@ -63,18 +63,24 @@ button {
   font-size: 15px;
   white-space: nowrap;
 
-  @media (max-width: 480px) {
-    max-width: 100%;
-    padding: 0 16px;
-    font-size: 14px; // as "download" and "share"
-    white-space: normal;
-  }
-
   &.in {
     background: #dfc27d;
   }
 
   &:lang(ur) {
     line-height: 2.3;
+  }
+}
+
+// On the page of an app its button is one of the icons in the row, and the link stands below them all
+@media (max-width: 480px) {
+  .in.tool {
+    --circle: #dfc27d;
+  }
+
+  a {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
   }
 }

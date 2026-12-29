@@ -66,7 +66,7 @@ type AppDetailStatus = 'loading' | 'success' | 'not-found' | 'error';
     BagButtonComponent,
   ],
   templateUrl: "./app-detail.component.html",
-  styleUrls: ["./app-detail.component.scss"],
+  styleUrls: ["./app-detail.component.scss", "../../components/icon-tool.scss"],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppDetailComponent implements OnInit, AfterViewInit {
