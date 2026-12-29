@@ -24,7 +24,7 @@ import { NzGridModule } from "ng-zorro-antd/grid";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { AppService, QuranApp } from "../../services/app.service";
 import { ApiService, Category } from "../../services/api.service";
-import { DomSanitizer, SafeHtml, Title, Meta } from "@angular/platform-browser";
+import { DomSanitizer, SafeHtml, Title } from "@angular/platform-browser";
 import { NzDividerModule } from "ng-zorro-antd/divider";
 import { categories } from "../../services/applicationsData";
 import { NzRateModule } from "ng-zorro-antd/rate";
@@ -37,6 +37,7 @@ import { AppCoverComponent } from "../../components/app-cover/app-cover.componen
 import { AppRatingComponent } from "../../components/app-rating/app-rating.component";
 import { BagButtonComponent } from "../../components/bag-button/bag-button.component";
 import { SeoService } from "../../services/seo.service";
+import { summary } from "../../services/summary";
 import { environment } from "../../../environments/environment";
 // register Swiper custom elements
 register();
@@ -109,7 +110,6 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     private router: Router,
     private seoService: SeoService,
     private titleService: Title,
-    private metaService: Meta,
     private cdr: ChangeDetectorRef,
     private nzImageService: NzImageService,
     @Inject(DOCUMENT) private document: Document,
@@ -563,6 +563,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     return this.sanitizer.bypassSecurityTrustHtml(foundCategory?.icon || "");
   }
 
+  get descriptionText(): string | null {
+    if (!this.app) return null;
+    if (this.currentLang === "en") return this.app.Description_En;
+    return (this.currentLang === "ur" && this.app.Description_Ur) || this.app.Description_Ar;
+  }
+
   shouldShowReadMore(text: string | null): boolean {
     if (text === null) return false;
     // Only show read more button if text is long enough
@@ -591,14 +597,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
   }
 
   private handleNotFoundSEO() {
-    this.metaService.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     this.titleService.setTitle(
       (this.currentLang === 'ar' || this.currentLang === 'ur') ? 'التطبيق غير موجود - قاصد' : 'App Not Found - Qasid'
     );
   }
 
   private handleGenericErrorSEO() {
-    this.metaService.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     this.titleService.setTitle(
       (this.currentLang === 'ar' || this.currentLang === 'ur') ? 'خطأ في التحميل - قاصد' : 'Error Loading App - Qasid'
     );
@@ -607,18 +611,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
   private updateSeoData() {
     if (!this.app) return;
 
-    // Remove noindex tag if previously set (e.g. from a prior 404 state)
-    this.metaService.removeTag("name='robots'");
-
     const appName = this.currentLang === "en" ? this.app.Name_En
       : this.currentLang === "ur" ? (this.app.Name_Ur || this.app.Name_Ar)
       : this.app.Name_Ar;
     const appDescription = this.currentLang === "en" ? this.app.Short_Description_En
       : this.currentLang === "ur" ? (this.app.Short_Description_Ur || this.app.Short_Description_Ar || this.app.Short_Description_En)
       : this.app.Short_Description_Ar;
-    const fullDescription = this.currentLang === "en" ? this.app.Description_En
-      : this.currentLang === "ur" ? (this.app.Description_Ur || this.app.Description_Ar)
-      : this.app.Description_Ar;
 
     // Preload first screenshot for LCP optimization
     const screenshots =
@@ -629,99 +627,21 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
       this.addPreloadLink(screenshots[0]);
     }
 
-    // Update page title and meta tags
-    const title =
-      (this.currentLang === "ar" || this.currentLang === "ur")
-        ? `${appName} - من قاصد`
-        : `${appName} - Qasid`;
-
-    this.titleService.setTitle(title);
-    this.metaService.updateTag({ name: "title", content: title });
-    this.metaService.updateTag({
-      name: "description",
-      content: `${appDescription} - ${fullDescription?.substring(0, 150)}...`,
+    this.seoService.setPage("app", {
+      name: appName,
+      short: appDescription?.replace(/[.۔]$/, "") ?? "",
+      description: summary(this.descriptionText || appDescription),
     });
 
-    // Update Open Graph tags
-    this.metaService.updateTag({ property: "og:title", content: title });
-    this.metaService.updateTag({
-      property: "og:description",
-      content: appDescription || "",
-    });
-    const ogImageUrl = `${environment.apiUrl}/apps/${this.app.slug}/og-image/?lang=${this.currentLang}`;
-    this.metaService.updateTag({
-      property: "og:image",
-      content: ogImageUrl,
-    });
-    this.metaService.updateTag({
-      property: "og:url",
-      content: `https://hajapps.org/${this.currentLang}/app/${this.app.slug}_${this.app.id}`,
-    });
-    this.metaService.updateTag({ property: "og:type", content: "website" });
-
-    // Update Twitter Card tags
-    this.metaService.updateTag({
-      property: "twitter:card",
-      content: "summary_large_image",
-    });
-    this.metaService.updateTag({ property: "twitter:title", content: title });
-    this.metaService.updateTag({
-      property: "twitter:description",
-      content: appDescription || "",
-    });
-    this.metaService.updateTag({
-      property: "twitter:image",
-      content: ogImageUrl,
-    });
-
-    // Add app-specific keywords
-    const keywords = [
-      (this.currentLang === "ar" || this.currentLang === "ur") ? "تطبيق حج" : "Hajj app",
-      (this.currentLang === "ar" || this.currentLang === "ur") ? "تطبيق إسلامي" : "Islamic app",
-      appName,
-      ...this.app.categories.map((cat) =>
-        (this.currentLang === "ar" || this.currentLang === "ur") ? `تطبيقات ${cat}` : `${cat} apps`,
-      ),
-    ];
-    this.metaService.updateTag({
-      name: "keywords",
-      content: keywords.join(", "),
-    });
-
-    // Add enhanced structured data for the app
-    const appStructuredData = this.seoService.generateEnhancedAppStructuredData(
-      this.app,
-      this.currentLang,
-    );
-
-    // Add breadcrumb structured data
-    const breadcrumbs = [
-      {
-        name: (this.currentLang === "ar" || this.currentLang === "ur") ? "الرئيسية" : "Home",
-        url: `https://hajapps.org/${this.currentLang}`,
-      },
-      {
-        name: (this.currentLang === "ar" || this.currentLang === "ur") ? "التطبيقات" : "Apps",
-        url: `https://hajapps.org/${this.currentLang}`,
-      },
-      {
-        name: appName,
-        url: `https://hajapps.org/${this.currentLang}/app/${this.app.id}`,
-      },
-    ];
-
-    const breadcrumbData = this.seoService.generateBreadcrumbStructuredData(
-      breadcrumbs,
-      this.currentLang,
-    );
-    const organizationData = this.seoService.generateOrganizationStructuredData(
-      this.currentLang,
-    );
-
-    // Combine structured data
-    const combinedData = [appStructuredData, breadcrumbData, organizationData];
-
-    this.seoService.addStructuredData(combinedData);
+    const home = `https://hajapps.org/${this.currentLang}`;
+    this.seoService.addStructuredData([
+      this.seoService.generateAppStructuredData(this.app, this.currentLang),
+      this.seoService.generateBreadcrumbStructuredData([
+        { name: this.translateService.instant("header.home"), url: home },
+        { name: this.translateService.instant("appList.apps.title"), url: `${home}/apps` },
+        { name: appName, url: `${home}/app/${this.app.slug}` },
+      ]),
+    ]);
   }
 
   getPlatformLabel(platform: string): string {
