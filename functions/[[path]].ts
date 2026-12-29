@@ -8,7 +8,7 @@
 import ar from '../src/assets/i18n/ar.json';
 import en from '../src/assets/i18n/en.json';
 import ur from '../src/assets/i18n/ur.json';
-import { summary } from '../src/app/services/summary';
+import { fitTitle, summary } from '../src/app/services/summary';
 
 interface CFContext {
   request: Request;
@@ -21,6 +21,7 @@ const SITE = 'https://hajapps.org';
 const TEXTS = { ar, en, ur };
 /** The pages that need nothing from the API */
 const PLAIN_PAGES = ['mushaf', 'hajj-umrah', 'choose', 'about-us', 'contact-us', 'privacy'];
+const LISTS = ['apps/', 'categories/'];
 
 type Lang = keyof typeof TEXTS;
 
@@ -30,7 +31,11 @@ interface Page {
   /** Without the language, as it stands in the canonical address */
   path: string;
   body?: string;
+  /** In place of the title without the name of the site */
+  heading?: string;
   icon?: string;
+  /** What the app asks the API for as it starts */
+  requests?: string[];
   isMissing?: boolean;
   isHidden?: boolean;
 }
@@ -126,6 +131,8 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
         ...fill('app', { name: pick(detail, 'name'), short: short.replace(/[.۔]$/, ''), description: summary(text || short) }),
         path: `app/${detail.slug}`,
         icon: detail.application_icon,
+        heading: pick(detail, 'name'),
+        requests: name === detail.slug ? [`apps/${name}`, 'categories/'] : [],
         body: `<h2>${texts.appDetail.description}</h2><p>${escapeHtml(summary(text, Infinity))}</p>
 <ul>${stores.map(([href, store]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(store)}</a></li>`).join('')}</ul>
 <p>${categoryLinks(detail.categories ?? []).join(' ')}</p>${related.length ? `<h2>${texts.appDetail.relevantApps}</h2>${listOf(related)}` : ''}`,
@@ -136,7 +143,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       return { ...unknown, ...(detail && fill('developer', { name: pick(detail, 'name') || detail.name_en })), isHidden: true };
     }
     if (name) return { ...unknown, isMissing: true };
-    if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: listOf(apps) };
+    if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: listOf(apps), requests: [...LISTS, ...(page ? [] : ['home/'])] };
     // A chat shows the title of a bag to the person who receives it
     if (page === 'bag') return { ...seo.bag, ...(search && { title: texts.bag.sharedTitle }), path: page + search, isHidden: true };
     if (PLAIN_PAGES.includes(page)) return { ...seo[page], path: page };
@@ -151,6 +158,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       }),
       path: page,
       body: listOf(own),
+      requests: LISTS,
     };
   };
 
@@ -159,6 +167,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
 
 export const onRequest = async ({ request, next, waitUntil }: CFContext): Promise<Response> => {
   const url = new URL(request.url);
+  if (url.hostname.startsWith('www.')) return Response.redirect(SITE + url.pathname + url.search, 301);
   const response = await next();
   if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
@@ -167,7 +176,10 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
     return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
   }
 
-  const { lang, title, description, path, body = '', nav, icon, isMissing, isHidden } = await pageOf(url, waitUntil);
+  const page = await pageOf(url, waitUntil);
+  const { lang, description, path, body = '', nav, icon, requests = [], isMissing, isHidden } = page;
+  const title = fitTitle(page.title);
+  const isPreview = url.hostname.endsWith('.pages.dev');
   const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
   const [t, d] = [escapeHtml(title), escapeHtml(description)];
   const image = escapeHtml(icon || `${SITE}/assets/images/preview/preview.png`);
@@ -187,8 +199,10 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
     <meta property="og:image:width" content="${width}">
     <meta property="og:image:height" content="${height}">
     <meta property="og:locale" content="${{ ar: 'ar_SA', en: 'en_US', ur: 'ur_PK' }[lang]}">
-    <meta name="twitter:card" content="summary_large_image">`;
-  const [heading] = title.split(' | ');
+    <meta name="twitter:card" content="summary_large_image">
+    ${[`/assets/i18n/${lang}.json`, ...requests.map((path) => `${isPreview ? '/api' : API}/${path}`)]
+      .map((href) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(href)}">`).join('')}`;
+  const heading = page.heading ?? page.title.split(' | ')[0];
   const start = isMissing
     ? ''
     : `<div class="first-view"><header><img src="${icon ? image : '/assets/images/logo.svg?v=20260501'}" alt=""><h1>${escapeHtml(heading)}</h1><p>${d}</p></header>${body}${nav}</div>`;
@@ -201,6 +215,6 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
 
   const headers = new Headers(response.headers);
   headers.delete('etag'); // it stands for the file, not for this text
-  if (isMissing || isHidden || url.hostname.endsWith('.pages.dev')) headers.set('X-Robots-Tag', 'noindex');
+  if (isMissing || isHidden || isPreview) headers.set('X-Robots-Tag', 'noindex');
   return new Response(html, { status: isMissing ? 404 : response.status, headers });
 };
