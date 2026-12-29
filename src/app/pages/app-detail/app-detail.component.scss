@@ -2097,3 +2097,77 @@ html[dir="rtl"] .content-section {
     width: auto;
   }
 }
+
+// themes.scss sets `color: inherit` on every element with a strong selector, hence !important on colours
+.no-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 80vh;
+  padding: 116px 20px 40px; // below the header
+  color: #0d0b09 !important;
+  font-size: 17px;
+  line-height: 1.7;
+  text-align: center;
+
+  :host-context(.dark-theme) & {
+    color: #fff8e6 !important;
+  }
+
+  &:lang(ur) {
+    line-height: 2.3;
+  }
+
+  img {
+    width: 150px;
+
+    :host-context(.dark-theme) & {
+      filter: invert(1);
+    }
+  }
+
+  h1 {
+    margin: 0;
+    color: inherit !important;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .ambulance {
+    padding: 10px 20px;
+    border-radius: 16px;
+    background: #a82a2c;
+    color: #fff !important;
+
+    a {
+      color: inherit !important;
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  }
+
+  .action {
+    margin-top: 8px;
+    padding: 12px 32px;
+    border: 0;
+    border-radius: 999px;
+    background: #0d0b09;
+    color: #fff !important;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    :host-context(.dark-theme) & {
+      background: #dfc27d;
+      color: #0d0b09 !important;
+    }
+  }
+}
