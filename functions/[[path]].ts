@@ -1,283 +1,192 @@
 /**
- * Cloudflare Pages Function - OG Tags + Asset 404 Handler
+ * Cloudflare Pages Function for every page.
  *
- * Features:
- * 1. Intercept crawler requests and inject dynamic OG tags
- * 2. Return proper 404 for missing static assets (prevents HTML-as-JS errors)
+ * The app draws its pages in the browser, so the file it starts from is the same for all of them and has no text.
+ * This puts the title, the description, the addresses and the main text of the page into it: for search engines, for
+ * chats that show a card, and for the reader until the app starts. Everybody gets the same.
  */
+import ar from '../src/assets/i18n/ar.json';
+import en from '../src/assets/i18n/en.json';
+import ur from '../src/assets/i18n/ur.json';
+import { summary } from '../src/app/services/summary';
 
 interface CFContext {
   request: Request;
   next: () => Promise<Response>;
 }
 
-// Crawler User-Agents to detect
-const CRAWLER_USER_AGENTS = [
-  'WhatsApp',
-  'facebookexternalhit',
-  'Facebot',
-  'Twitterbot',
-  'LinkedInBot',
-  'TelegramBot',
-  'Slackbot',
-  'Discordbot',
-  'Pinterest',
-  'Googlebot',
-  'bingbot',
-];
+const API = 'https://api.hajapps.org/api';
+const SITE = 'https://hajapps.org';
+const TEXTS = { ar, en, ur };
+/** The pages that need nothing from the API */
+const PLAIN_PAGES = ['mushaf', 'hajj-umrah', 'choose', 'about-us', 'contact-us', 'privacy'];
 
-const API_BASE = 'https://api.hajapps.org/api';
-const BASE_URL = 'https://hajapps.org';
-const DEFAULT_IMAGE = `${BASE_URL}/assets/images/preview/preview.png`;
+type Lang = keyof typeof TEXTS;
 
-// Types
-interface RouteInfo {
-  type: 'home' | 'app' | 'developer' | 'category' | 'other';
-  lang: 'en' | 'ar' | 'ur';
-  slug?: string;
-  /** The apps of a shared bag */
-  query?: string;
-}
-
-interface OGTags {
+interface Page {
   title: string;
   description: string;
-  image: string;
-  imageWidth?: number;
-  imageHeight?: number;
-  url: string;
-  type: string;
-  locale: string;
+  /** Without the language, as it stands in the canonical address */
+  path: string;
+  body?: string;
+  icon?: string;
+  isMissing?: boolean;
+  isHidden?: boolean;
 }
 
-// Pages that are neither the home nor from the database
-const PAGE_TITLES: Record<string, Record<RouteInfo['lang'], string>> = {
-  bag: { ar: 'وصلتك حقيبة تطبيقات', en: 'A bag of apps shared with you', ur: 'آپ کو بھیجا گیا ایپس کا بیگ' },
-  choose: { ar: 'ساعدني أختار: 3 أسئلة فقط', en: 'Help me choose: only 3 questions', ur: 'انتخاب میں مدد: صرف 3 سوال' },
-  privacy: { ar: 'الخصوصية', en: 'Privacy', ur: 'رازداری' },
-};
+const isLang = (text: string): text is Lang => Object.hasOwn(TEXTS, text);
 
-// Helper functions
-const isCrawler = (userAgent: string): boolean => {
-  return CRAWLER_USER_AGENTS.some(crawler =>
-    userAgent.toLowerCase().includes(crawler.toLowerCase())
-  );
-};
+const escapeHtml = (text: unknown): string =>
+  String(text ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-const parseRoute = ({ pathname, search }: URL): RouteInfo => {
-  const parts = pathname.split('/').filter(Boolean);
-  const lang = parts[0] === 'ar' || parts[0] === 'ur' ? parts[0] : 'en';
-
-  if (parts.length <= 1) return { type: 'home', lang };
-  if (parts[1] === 'app' && parts[2]) return { type: 'app', lang, slug: parts[2] };
-  if (parts[1] === 'developer' && parts[2]) return { type: 'developer', lang, slug: parts[2] };
-  if (PAGE_TITLES[parts[1]]) return { type: 'other', lang, slug: parts[1], query: parts[1] === 'bag' ? search : '' };
-  if (parts.length === 2) return { type: 'category', lang, slug: parts[1] };
-  return { type: 'other', lang };
-};
-
-const escapeHtml = (text: string): string => {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-};
-
-// API fetchers
-const fetchAppData = async (slug: string): Promise<any> => {
+/** Null when the API has no such thing, and when it does not answer */
+const read = async (path: string, seconds = 300): Promise<any> => {
   try {
-    const response = await fetch(`${API_BASE}/apps/${slug}`);
-    if (!response.ok) return null;
-    return response.json();
+    const response = await fetch(`${API}/${path}`, {
+      signal: AbortSignal.timeout(2500),
+      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': seconds, '300-599': -1 } },
+    } as RequestInit);
+    return response.ok ? await response.json() : null;
   } catch {
     return null;
   }
 };
 
-const fetchDeveloperData = async (slug: string): Promise<any> => {
-  try {
-    const response = await fetch(`${API_BASE}/developers/${slug}`);
-    if (!response.ok) return null;
-    return response.json();
-  } catch {
-    return null;
-  }
-};
+const pageOf = async ({ pathname, search }: URL): Promise<Page & { lang: Lang; nav: string }> => {
+  const [first = 'ar', page = '', name = ''] = pathname.split('/').filter(Boolean);
+  const lang = isLang(first) ? first : 'ar';
+  const texts = TEXTS[lang];
+  const seo: Record<string, { title: string; description: string }> = texts.seo;
+  const slug = name.replace(/_(\d+|[0-9a-f-]{36})$/i, ''); // the app also links to itself as slug_id
 
-const fetchCategoryData = async (slug: string): Promise<any> => {
-  try {
-    const response = await fetch(`${API_BASE}/categories/${slug}`);
-    if (!response.ok) return null;
-    return response.json();
-  } catch {
-    return null;
-  }
-};
+  const [appList, categories, detail] = await Promise.all([
+    read('apps/'),
+    read('categories/'),
+    // shortcut: the API counts each of these as a view of the app, so keep one for an hour until it can tell them apart
+    page === 'app' && slug
+      ? read(`apps/${encodeURIComponent(slug)}`, 3600)
+      : page === 'developer' && read(`developers/${encodeURIComponent(name)}`),
+  ]);
+  const apps: any[] = appList?.results ?? [];
 
-// OG tag generation
-const generateOGTags = (route: RouteInfo, data: any): OGTags => {
-  // App page
-  if (route.type === 'app' && data) {
-    const title = route.lang === 'ar' ? data.name_ar : data.name_en;
-    const description = route.lang === 'ar'
-      ? (data.short_description_ar || data.description_ar)
-      : (data.short_description_en || data.description_en);
-
-    const hasAppIcon = !!data.application_icon;
-    return {
-      title: title || 'Quran App',
-      description: description || '',
-      image: data.application_icon || DEFAULT_IMAGE,
-      imageWidth: hasAppIcon ? 512 : 1200,
-      imageHeight: hasAppIcon ? 512 : 630,
-      url: `${BASE_URL}/${route.lang}/app/${data.slug}`,
-      type: 'website',
-      locale: route.lang === 'ar' ? 'ar_SA' : 'en_US',
-    };
-  }
-
-  const isAr = route.lang === 'ar';
-  const siteTitle = {
-    ar: 'دليل تطبيقات الحج والعمرة',
-    en: 'Hajj and Umrah Apps Directory',
-    ur: 'حج اور عمرہ ایپس کی ڈائریکٹری',
-  }[route.lang];
-  const locale = { ar: 'ar_SA', en: 'en_US', ur: 'ur_PK' }[route.lang];
-
-  // Developer page
-  if (route.type === 'developer' && data) {
-    const name = isAr ? (data.name_ar || data.name_en) : (data.name_en || data.name_ar);
-    const hasLogo = !!data.logo_url;
-    return {
-      title: `${name} - ${siteTitle}`,
-      description: siteTitle,
-      image: data.logo_url || DEFAULT_IMAGE,
-      imageWidth: hasLogo ? 512 : 1200,
-      imageHeight: hasLogo ? 512 : 630,
-      url: `${BASE_URL}/${route.lang}/developer/${data.slug}`,
-      type: 'website',
-      locale,
-    };
-  }
-
-  // Category page
-  if (route.type === 'category' && data) {
-    const categoryName = isAr ? data.name_ar : data.name_en;
-    return {
-      title: categoryName || siteTitle,
-      description: siteTitle,
-      image: DEFAULT_IMAGE,
-      imageWidth: 1260,
-      imageHeight: 630,
-      url: `${BASE_URL}/${route.lang}/${route.slug}`,
-      type: 'website',
-      locale,
-    };
-  }
-
-  // Default/home page
-  const page = route.slug && PAGE_TITLES[route.slug];
-  return {
-    title: page ? page[route.lang] : siteTitle,
-    description: siteTitle,
-    image: DEFAULT_IMAGE,
-    imageWidth: 1260,
-    imageHeight: 630,
-    // A chat opens this address and not the one that was sent
-    url: `${BASE_URL}/${route.lang}${page ? `/${route.slug}${route.query}` : ''}`,
-    type: 'website',
-    locale,
+  const pick = (item: any, field: string): string => item[`${field}_${lang}`] || item[`${field}_ar`] || '';
+  const link = (path: string, text: string) => `<a href="/${[lang, path].filter(Boolean).join('/')}">${escapeHtml(text)}</a>`;
+  const listOf = (items: any[]) =>
+    `<ul>${items.map((app) => `<li>${link(`app/${app.slug}`, pick(app, 'name'))}: ${escapeHtml(pick(app, 'short_description'))}</li>`).join('')}</ul>`;
+  const categoryLinks = (items: any[]) => items.map((category) => link(category.slug, pick(category, 'name')));
+  const fill = (key: string, values: Record<string, string>) => {
+    const put = (text: string) => text.replace(/{{(\w+)}}/g, (_, value) => values[value]);
+    return { title: put(seo[key].title), description: put(seo[key].description) };
   };
+
+  const nav = `<nav><ul>${[
+    link('', texts.header.home),
+    link('apps', texts.appList.apps.title),
+    ...categoryLinks(categories ?? []),
+    link('mushaf', texts.mushaf.title),
+    link('hajj-umrah', texts.hajj.title),
+    link('choose', texts.choose.title),
+    link('about-us', texts.aboutUs.title),
+    link('contact-us', texts.contactUs.title),
+  ].map((item) => `<li>${item}</li>`).join('')}</ul></nav>`;
+
+  const describe = (): Page => {
+    const unknown = { ...seo.home, path: [page, name].filter(Boolean).join('/') };
+    if (first !== lang) return { ...unknown, isMissing: true };
+
+    if (page === 'app' && slug) {
+      if (!detail) {
+        // The API answers an unknown app with an error, as when it is down: only the whole list can tell
+        const isKnown = !appList || appList.next || apps.some((app) => app.slug === slug || String(app.id) === slug);
+        return { ...unknown, isMissing: !isKnown };
+      }
+      const text = pick(detail, 'description');
+      const short = pick(detail, 'short_description');
+      const related = apps.filter((app) => app.slug !== detail.slug && app.categories?.includes(detail.categories?.[0]?.slug));
+      const stores = [
+        [detail.google_play_link, texts.appDetail.playStore],
+        [detail.app_store_link, texts.appDetail.appStore],
+        [detail.app_gallery_link, texts.appDetail.huaweiStore],
+      ].filter(([href]) => href);
+      return {
+        ...fill('app', { name: pick(detail, 'name'), short: short.replace(/[.۔]$/, ''), description: summary(text || short) }),
+        path: `app/${detail.slug}`,
+        icon: detail.application_icon,
+        body: `<h2>${texts.appDetail.description}</h2><p>${escapeHtml(summary(text, Infinity))}</p>
+<ul>${stores.map(([href, store]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(store)}</a></li>`).join('')}</ul>
+<p>${categoryLinks(detail.categories ?? []).join(' ')}</p>${related.length ? `<h2>${texts.appDetail.relevantApps}</h2>${listOf(related)}` : ''}`,
+      };
+    }
+    if (page === 'developer' && name) {
+      // Thin pages: the apps are what to find
+      return { ...unknown, ...(detail && fill('developer', { name: pick(detail, 'name') || detail.name_en })), isHidden: true };
+    }
+    if (name) return { ...unknown, isMissing: true };
+    if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: listOf(apps) };
+    // A chat shows the title of a bag to the person who receives it
+    if (page === 'bag') return { ...seo.bag, ...(search && { title: texts.bag.sharedTitle }), path: page + search, isHidden: true };
+    if (PLAIN_PAGES.includes(page)) return { ...seo[page], path: page };
+
+    const category = categories?.find((category: any) => category.slug === page);
+    if (!category) return { ...unknown, isMissing: !!categories };
+    const own = apps.filter((app) => app.categories?.includes(page));
+    return {
+      ...fill('category', {
+        name: pick(category, 'name'),
+        apps: own.map((app) => pick(app, 'name')).join(lang === 'en' ? ', ' : '، '),
+      }),
+      path: page,
+      body: listOf(own),
+    };
+  };
+
+  return { ...describe(), lang, nav };
 };
 
-// HTML injection
-const injectOGTags = (html: string, tags: OGTags): string => {
-  const widthTag = tags.imageWidth ? `\n    <meta property="og:image:width" content="${tags.imageWidth}" />` : '';
-  const heightTag = tags.imageHeight ? `\n    <meta property="og:image:height" content="${tags.imageHeight}" />` : '';
-
-  const ogTagsHtml = `<!-- Dynamic OG Tags -->
-    <meta property="og:type" content="${tags.type}" />
-    <meta property="og:url" content="${escapeHtml(tags.url)}" />
-    <meta property="og:title" content="${escapeHtml(tags.title)}" />
-    <meta property="og:description" content="${escapeHtml(tags.description)}" />
-    <meta property="og:image" content="${tags.image}" />
-    <meta property="og:image:alt" content="${escapeHtml(tags.title)}" />${widthTag}${heightTag}
-    <meta property="og:locale" content="${tags.locale}" />
-    <meta property="og:site_name" content="${escapeHtml(tags.title)}" />
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="${escapeHtml(tags.url)}" />
-    <meta name="twitter:title" content="${escapeHtml(tags.title)}" />
-    <meta name="twitter:description" content="${escapeHtml(tags.description)}" />
-    <meta name="twitter:image" content="${tags.image}" />`;
-
-  // Replace existing OG tags block (from og:type to twitter:image:alt)
-  const ogRegex = /<meta property="og:type"[\s\S]*?<meta property="twitter:image:alt"[^>]*>/;
-
-  if (ogRegex.test(html)) {
-    return html.replace(ogRegex, ogTagsHtml);
-  }
-
-  // Fallback: inject before </head>
-  return html.replace('</head>', `${ogTagsHtml}\n  </head>`);
-};
-
-export const onRequest = async (context: CFContext): Promise<Response> => {
-  const { request, next } = context;
+export const onRequest = async ({ request, next }: CFContext): Promise<Response> => {
   const url = new URL(request.url);
-  const path = url.pathname;
-  const userAgent = request.headers.get('user-agent') || '';
+  const response = await next();
+  if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
-  // 1. Check if static asset request (JS, CSS, fonts, images, source maps)
-  const isStaticAsset = /\.(js|css|map|woff2?|ttf|eot|ico|png|jpg|jpeg|webp|svg|gif)$/i.test(path);
-
-  if (isStaticAsset) {
-    const response = await next();
-    // If Cloudflare returned HTML for a missing asset, return 404 instead
-    const contentType = response.headers.get('content-type') || '';
-    if (contentType.includes('text/html')) {
-      return new Response('Not found', {
-        status: 404,
-        headers: { 'Content-Type': 'text/plain' }
-      });
-    }
-    return response;
+  // A file that is not there comes back as the start page
+  if (/\.(js|css|map|woff2?|ttf|eot|ico|png|jpg|jpeg|webp|svg|gif)$/i.test(url.pathname)) {
+    return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
   }
 
-  // 2. Check if crawler - inject dynamic OG tags
-  if (isCrawler(userAgent)) {
-    const route = parseRoute(url);
-    let data = null;
+  const { lang, title, description, path, body = '', nav, icon, isMissing, isHidden } = await pageOf(url);
+  const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
+  const [t, d] = [escapeHtml(title), escapeHtml(description)];
+  const image = escapeHtml(icon || `${SITE}/assets/images/preview/preview.png`);
+  const [width, height] = icon ? [512, 512] : [1260, 630];
 
-    // Fetch data based on route type
-    if (route.type === 'app' && route.slug) {
-      data = await fetchAppData(route.slug);
-    } else if (route.type === 'developer' && route.slug) {
-      data = await fetchDeveloperData(route.slug);
-    } else if (route.type === 'category' && route.slug) {
-      data = await fetchCategoryData(route.slug);
-    }
+  const head = `<title>${t}</title>
+    <meta name="description" content="${d}">
+    <link rel="canonical" href="${address(lang)}">
+    ${Object.keys(TEXTS).map((code) => `<link rel="alternate" hreflang="${code}" href="${address(code)}">`).join('')}
+    <link rel="alternate" hreflang="x-default" href="${address('ar')}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${escapeHtml(TEXTS[lang].seo.home.title)}">
+    <meta property="og:url" content="${address(lang)}">
+    <meta property="og:title" content="${t}">
+    <meta property="og:description" content="${d}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:width" content="${width}">
+    <meta property="og:image:height" content="${height}">
+    <meta property="og:locale" content="${{ ar: 'ar_SA', en: 'en_US', ur: 'ur_PK' }[lang]}">
+    <meta name="twitter:card" content="summary_large_image">`;
+  const [heading] = title.split(' | ');
+  const start = isMissing
+    ? ''
+    : `<div class="first-view"><header><img src="${icon ? image : '/assets/images/logo.svg?v=20260501'}" alt=""><h1>${escapeHtml(heading)}</h1><p>${d}</p></header>${body}${nav}</div>`;
 
-    // Get original HTML response
-    const response = await next();
-    const html = await response.text();
+  // Functions as the second argument: a "$" in a text is only a "$"
+  const html = (await response.text())
+    .replace(/<html lang="ar"/, () => `<html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"`)
+    .replace(/<!--page:[\s\S]*?<!--\/page-->/, () => head)
+    .replace('<app-root></app-root>', () => `<app-root>${start}</app-root>`);
 
-    // Generate and inject OG tags
-    const ogTags = generateOGTags(route, data);
-    const modifiedHtml = injectOGTags(html, ogTags);
-
-    // Return modified response with same headers
-    return new Response(modifiedHtml, {
-      status: response.status,
-      headers: {
-        ...Object.fromEntries(response.headers),
-        'Content-Type': 'text/html; charset=utf-8',
-      },
-    });
-  }
-
-  // 3. Non-crawler, non-static: normal routing
-  return next();
+  const headers = new Headers(response.headers);
+  headers.delete('etag'); // it stands for the file, not for this text
+  if (isMissing || isHidden || url.hostname.endsWith('.pages.dev')) headers.set('X-Robots-Tag', 'noindex');
+  return new Response(html, { status: isMissing ? 404 : response.status, headers });
 };
