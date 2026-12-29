@@ -13,6 +13,7 @@ import { summary } from '../src/app/services/summary';
 interface CFContext {
   request: Request;
   next: () => Promise<Response>;
+  waitUntil: (work: Promise<unknown>) => void;
 }
 
 const API = 'https://api.hajapps.org/api';
@@ -39,20 +40,33 @@ const isLang = (text: string): text is Lang => Object.hasOwn(TEXTS, text);
 const escapeHtml = (text: unknown): string =>
   String(text ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-/** Null when the API has no such thing, and when it does not answer */
-const read = async (path: string, seconds = 300): Promise<any> => {
-  try {
-    const response = await fetch(`${API}/${path}`, {
-      signal: AbortSignal.timeout(2500),
-      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': seconds, '300-599': -1 } },
-    } as RequestInit);
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
+/**
+ * Null when the API has no such thing, and when it does not answer.
+ * An answer is kept for a day. One older than `seconds` is still used, and renewed after the page has gone out, so
+ * that readers do not wait for the API.
+ */
+const read = async (waitUntil: CFContext['waitUntil'], path: string, seconds = 300): Promise<any> => {
+  const cache: Cache = (caches as any).default;
+  const key = `${SITE}/_kept/${path}`;
+  const renew = async () => {
+    try {
+      const response = await fetch(`${API}/${path}`, { signal: AbortSignal.timeout(2500) });
+      if (!response.ok) return null;
+      const text = await response.text();
+      const headers = { 'Cache-Control': 'max-age=86400', 'X-Kept-At': String(Date.now()) };
+      waitUntil(cache.put(key, new Response(text, { headers })));
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  };
+  const kept = await cache.match(key);
+  if (!kept) return renew();
+  if (Date.now() - Number(kept.headers.get('X-Kept-At')) > seconds * 1000) waitUntil(renew());
+  return kept.json();
 };
 
-const pageOf = async ({ pathname, search }: URL): Promise<Page & { lang: Lang; nav: string }> => {
+const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil']): Promise<Page & { lang: Lang; nav: string }> => {
   const [first = 'ar', page = '', name = ''] = pathname.split('/').filter(Boolean);
   const lang = isLang(first) ? first : 'ar';
   const texts = TEXTS[lang];
@@ -60,12 +74,12 @@ const pageOf = async ({ pathname, search }: URL): Promise<Page & { lang: Lang; n
   const slug = name.replace(/_(\d+|[0-9a-f-]{36})$/i, ''); // the app also links to itself as slug_id
 
   const [appList, categories, detail] = await Promise.all([
-    read('apps/'),
-    read('categories/'),
-    // shortcut: the API counts each of these as a view of the app, so keep one for an hour until it can tell them apart
+    read(waitUntil, 'apps/'),
+    read(waitUntil, 'categories/'),
+    // shortcut: the API counts each of these as a view of the app, so renew once an hour until it can tell them apart
     page === 'app' && slug
-      ? read(`apps/${encodeURIComponent(slug)}`, 3600)
-      : page === 'developer' && read(`developers/${encodeURIComponent(name)}`),
+      ? read(waitUntil, `apps/${encodeURIComponent(slug)}`, 3600)
+      : page === 'developer' && read(waitUntil, `developers/${encodeURIComponent(name)}`),
   ]);
   const apps: any[] = appList?.results ?? [];
 
@@ -143,7 +157,7 @@ const pageOf = async ({ pathname, search }: URL): Promise<Page & { lang: Lang; n
   return { ...describe(), lang, nav };
 };
 
-export const onRequest = async ({ request, next }: CFContext): Promise<Response> => {
+export const onRequest = async ({ request, next, waitUntil }: CFContext): Promise<Response> => {
   const url = new URL(request.url);
   const response = await next();
   if (!response.headers.get('content-type')?.includes('text/html')) return response;
@@ -153,7 +167,7 @@ export const onRequest = async ({ request, next }: CFContext): Promise<Response>
     return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
   }
 
-  const { lang, title, description, path, body = '', nav, icon, isMissing, isHidden } = await pageOf(url);
+  const { lang, title, description, path, body = '', nav, icon, isMissing, isHidden } = await pageOf(url, waitUntil);
   const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
   const [t, d] = [escapeHtml(title), escapeHtml(description)];
   const image = escapeHtml(icon || `${SITE}/assets/images/preview/preview.png`);
