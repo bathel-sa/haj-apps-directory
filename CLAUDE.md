@@ -218,7 +218,6 @@ Performance optimization services:
 - **CriticalResourcePreloaderService** - Prioritize essential asset loading
 - **Http2OptimizationService** - HTTP/2 feature leveraging
 - **PerformanceService** - General performance utilities
-- **AppImagePreloaderService** - Image preloading
 - **ImageOptimizationService** - Image delivery optimization
 
 Other utilities:
@@ -289,6 +288,7 @@ Notes on search engines:
 - The titles and descriptions are in the translations under `seo`. The function and `SeoService.setPage()` read the same ones, so change them there only.
 - A new page without data from the API goes into `PLAIN_PAGES` in the function, `PAGES` in `generate-sitemap.js` and `seo` in the three translations.
 - `*.pages.dev` addresses ask search engines not to list them.
+- A card that opens a page holds a real link (`components/card-link.scss`), because search engines do not follow a click handler.
 
 ---
 
