@@ -199,6 +199,16 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /** The app of the ambulance left the stores: whoever opens an old link to it still needs the number */
+  protected get isAmbulance(): boolean {
+    return /^(asefne(_\d+)?|6)$/.test(this.route.snapshot.params["id"]);
+  }
+
+  protected retry(): void {
+    this.status = 'loading';
+    this.loadAppData(this.route.snapshot.params["id"]);
+  }
+
   private loadAppData(appParam: string) {
     // "slug_id" (e.g., "wahy_46") or the slug alone, which may hold an underscore too
     const appId = appParam.match(/_(\d+|[0-9a-f-]{36})$/i)?.[1] ?? appParam;
@@ -206,9 +216,12 @@ export class AppDetailComponent implements OnInit, AfterViewInit {
     this.appService.getAppById(appId).subscribe({
       next: (app) => {
         if (!app) {
-          console.error("❌ DEBUG: No app data returned for:", appParam);
-          this.status = 'not-found';
-          this.handleNotFoundSEO();
+          // The API answers an unknown app with an error, as when it is down: then the list does not come either
+          this.appService.getApps().subscribe((apps) => {
+            this.status = apps.length ? 'not-found' : 'error';
+            if (apps.length) this.handleNotFoundSEO();
+            else this.handleGenericErrorSEO();
+          });
           return;
         }
 

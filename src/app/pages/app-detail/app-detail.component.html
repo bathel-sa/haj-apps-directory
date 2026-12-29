@@ -55,6 +55,24 @@
   </div>
 }
 
+@if (!app && status !== 'loading') {
+  <div class="no-app" role="alert">
+    <img src="assets/images/no-results.svg" alt="" />
+    @if (status === 'not-found') {
+      <h1>{{ "APP.NOT_FOUND_TITLE" | translate }}</h1>
+      <p>{{ "APP.NOT_FOUND_MESSAGE" | translate }}</p>
+      @if (isAmbulance) {
+        <p class="ambulance">{{ "APP.AMBULANCE" | translate }} <a href="tel:997">997</a></p>
+      }
+      <a class="action" [routerLink]="['/', currentLang, 'apps']">{{ "bag.allApps" | translate }}</a>
+    } @else {
+      <h1>{{ "APP.ERROR_TITLE" | translate }}</h1>
+      <p>{{ "APP.ERROR_MESSAGE" | translate }}</p>
+      <button type="button" class="action" (click)="retry()">{{ "APP.RETRY" | translate }}</button>
+    }
+  </div>
+}
+
 <!-- Main container with app details -->
 @if (app) {
   <div>

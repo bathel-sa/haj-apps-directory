@@ -832,6 +832,7 @@
     "BACK_HOME": "Back to Home",
     "ERROR_TITLE": "Something went wrong",
     "ERROR_MESSAGE": "We couldn’t load this app.",
-    "RETRY": "Retry"
+    "RETRY": "Retry",
+    "AMBULANCE": "To call an ambulance in Saudi Arabia, dial"
   }
 }
