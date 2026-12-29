@@ -70,7 +70,7 @@ import { NavbarScrollService } from "../../services/navbar-scroll.service";
     LucideAngularModule,
   ],
   templateUrl: "./app-list.component.html",
-  styleUrls: ["./app-list.component.scss", "./categories-bar.scss"],
+  styleUrls: ["./app-list.component.scss", "./categories-bar.scss", "../../components/card-link.scss"],
 })
 export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   protected readonly liveSheet = inject(LiveSheetService);
@@ -600,6 +600,13 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
+  /** A category has its own heading, the one of its title in the search results */
+  get heading(): string {
+    if (this.selectedCategory === "all") return this.translateService.instant("appList.hero.title");
+    const name = this.categories.length ? this.getCategoryName(this.selectedCategory) : "";
+    return name && this.translateService.instant("seo.category.title", { name }).split(" | ")[0];
+  }
+
   get totalKey(): string {
     return appsCountKey(this.filteredApps.length, this.currentLang);
   }
@@ -857,24 +864,10 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * Get the URL parameter for an app (slug_id format without numeric prefix)
-   */
-  getAppUrlParam(app: QuranApp): string {
-    const slug = app.slug || app.Name_En.toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
-
-    // Return format: "slug_appId" (e.g., "wahy_abc-123-uuid")
-    return `${slug}_${app.id}`;
-  }
-
-  /**
    * Navigate to app detail page and scroll to downloads section
    */
-  navigateToDownloads(app: QuranApp, event: Event): void {
-    event.stopPropagation();
-    const appUrlParam = this.getAppUrlParam(app);
-    this.router.navigate(['/', this.currentLang, 'app', appUrlParam], {
+  navigateToDownloads(app: QuranApp): void {
+    this.router.navigate(['/', this.currentLang, 'app', app.slug], {
       fragment: 'downloads'
     });
   }
@@ -882,9 +875,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Share app link using Web Share API or clipboard fallback
    */
-  async shareApp(app: QuranApp, event: Event): Promise<void> {
-    event.stopPropagation();
-
+  async shareApp(app: QuranApp): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
     const appName = this.currentLang === "en" ? app.Name_En
@@ -894,8 +885,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       : this.currentLang === "ur" ? (app.Short_Description_Ur || app.Short_Description_Ar || app.Short_Description_En)
       : app.Short_Description_Ar;
 
-    const appUrlParam = this.getAppUrlParam(app);
-    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${appUrlParam}`;
+    const shareUrl = `${window.location.origin}/${this.currentLang}/app/${app.slug}`;
 
     const shareData = {
       title: appName,
