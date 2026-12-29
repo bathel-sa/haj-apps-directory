@@ -114,28 +114,27 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
     if (first !== lang) return { ...unknown, isMissing: true };
 
     if (page === 'app' && slug) {
-      if (!detail) {
-        // The API answers an unknown app with an error, as when it is down: only the whole list can tell
-        const isKnown = !appList || appList.next || apps.some((app) => app.slug === slug || String(app.id) === slug);
-        return { ...unknown, isMissing: !isKnown };
-      }
-      const text = pick(detail, 'description');
-      const short = pick(detail, 'short_description');
-      const related = apps.filter((app) => app.slug !== detail.slug && app.categories?.includes(detail.categories?.[0]?.slug));
+      // The API answers an unknown app with an error, as when it is slow or down: then the list knows it, and a little of it
+      const app = detail ?? apps.find((app) => app.slug === slug || String(app.id) === slug);
+      if (!app) return { ...unknown, isMissing: !!appList && !appList.next };
+      const text = pick(app, 'description');
+      const short = pick(app, 'short_description');
+      const own = (categories ?? []).filter(({ slug }: any) => app.categories?.some((category: any) => (category.slug ?? category) === slug));
+      const related = apps.filter((other) => other.slug !== app.slug && other.categories?.includes(own[0]?.slug));
       const stores = [
-        [detail.google_play_link, texts.appDetail.playStore],
-        [detail.app_store_link, texts.appDetail.appStore],
-        [detail.app_gallery_link, texts.appDetail.huaweiStore],
+        [app.google_play_link, texts.appDetail.playStore],
+        [app.app_store_link, texts.appDetail.appStore],
+        [app.app_gallery_link, texts.appDetail.huaweiStore],
       ].filter(([href]) => href);
       return {
-        ...fill('app', { name: pick(detail, 'name'), short: short.replace(/[.۔]$/, ''), description: summary(text || short) }),
-        path: `app/${detail.slug}`,
-        icon: detail.application_icon,
-        heading: pick(detail, 'name'),
-        requests: name === detail.slug ? [`apps/${name}`, 'categories/'] : [],
+        ...fill('app', { name: pick(app, 'name'), short: short.replace(/[.۔]$/, ''), description: summary(text || short) }),
+        path: `app/${app.slug}`,
+        icon: app.application_icon,
+        heading: pick(app, 'name'),
+        requests: name === app.slug ? [`apps/${name}`, 'categories/'] : [],
         body: `<h2>${texts.appDetail.description}</h2><p>${escapeHtml(summary(text, Infinity))}</p>
 <ul>${stores.map(([href, store]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(store)}</a></li>`).join('')}</ul>
-<p>${categoryLinks(detail.categories ?? []).join(' ')}</p>${related.length ? `<h2>${texts.appDetail.relevantApps}</h2>${listOf(related)}` : ''}`,
+<p>${categoryLinks(own).join(' ')}</p>${related.length ? `<h2>${texts.appDetail.relevantApps}</h2>${listOf(related)}` : ''}`,
       };
     }
     if (page === 'developer' && name) {
