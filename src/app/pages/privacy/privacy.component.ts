@@ -8,7 +8,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forgetMyAnswers } from '../../components/app-rating/ratings';
@@ -36,20 +35,14 @@ export class PrivacyComponent {
 
   constructor() {
     const translate = inject(TranslateService);
-    const title = translate.instant('privacy.pageTitle');
-    const description = translate.instant('privacy.description');
-    const meta = inject(Meta);
     const seo = inject(SeoService);
-    inject(Title).setTitle(title);
-    meta.updateTag({ name: 'description', content: description });
-    meta.updateTag({ property: 'og:title', content: title });
-    meta.updateTag({ property: 'og:description', content: description });
+    seo.setPage('privacy');
     const home = `https://hajapps.org/${this.lang}`;
     const breadcrumbs = [
       { name: translate.instant('header.home'), url: home },
       { name: translate.instant('privacy.title'), url: `${home}/privacy` },
     ];
-    seo.addStructuredData([seo.generateBreadcrumbStructuredData(breadcrumbs, this.lang)]);
+    seo.addStructuredData([seo.generateBreadcrumbStructuredData(breadcrumbs)]);
     afterNextRender(() => window.scrollTo(0, 0)); // the links to it stand far down their pages
   }
 
