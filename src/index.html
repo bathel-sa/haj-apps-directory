@@ -13,15 +13,8 @@
     <!-- Content Security Policy for Angular dynamic module loading -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; script-src-elem 'self' 'unsafe-inline' https: blob:; worker-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' https: http://localhost:8000; media-src 'self' https:; object-src 'none'; frame-src 'self' https:; child-src 'self' blob:;">
 
-    <!-- HTTP/2 optimized resource hints -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://pub-e11717db663c469fb51c65995892b449.r2.dev" crossorigin>
-    
-    <!-- Ultra-optimized font loading with subsetting and critical path optimization -->
-    <!-- Preload full Rubik family (including Arabic glyphs) to avoid broken shaping in placeholders -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet"></noscript>
+    <link rel="preconnect" href="https://production-media.hajapps.org">
+
     <!-- Noto Nastaliq Urdu font for Urdu language - loaded as stylesheet so Angular inlines @font-face at build time -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
     
@@ -219,15 +212,11 @@
         object-fit: cover;
       }
 
-      /* The text of the page until the app starts. It waits a moment, so a fast start shows no flash. */
+      /* The text of the page until the app starts */
       .first-view {
         max-width: 640px;
         margin: 0 auto;
         padding: 0 24px 48px;
-        animation: first-view 0.3s 0.4s both;
-      }
-      @keyframes first-view {
-        from { opacity: 0; }
       }
       .first-view header {
         min-height: 100vh;
