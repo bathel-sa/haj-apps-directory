@@ -23,6 +23,7 @@ import { SeoService } from '../../services/seo.service';
 import { MushafPageComponent } from './mushaf-page.component';
 import { LAST_PAGE, MushafStore } from './mushaf-store';
 import { HARAM_RECITERS, Recitation, Reciter, otherReciters } from './recitation';
+import { keepScreenOn } from './screen-light';
 
 /** Verses about Hajj, Umrah and the Sacred House; titles in the translations under mushaf.hajj */
 const HAJJ_VERSES = [
@@ -113,7 +114,7 @@ export class MushafComponent {
   /** Phones: nothing on screen but the page */
   protected readonly isFocused = signal(false);
   /** A short message that goes away by itself: a key under mushaf in the translations */
-  protected readonly hint = signal<'focusHint' | 'savedHint' | 'removedHint' | null>(null);
+  protected readonly hint = signal<'savedHint' | 'removedHint' | null>(null);
   protected readonly isIndexOpen = signal(false);
   protected readonly isMenuOpen = signal(false);
   /** The page under the slider while it moves, before the mushaf goes there */
@@ -202,6 +203,7 @@ export class MushafComponent {
     const title = inject(Title);
     const translate = inject(TranslateService);
     const seo = inject(SeoService);
+    keepScreenOn();
 
     // Outside Angular, or every step of the finger would check the whole page
     const zone = inject(NgZone);
@@ -325,13 +327,13 @@ export class MushafComponent {
   private setFocus(isFocused: boolean): void {
     this.isFocused.set(isFocused);
     this.isMenuOpen.set(false);
-    this.showHint(isFocused ? 'focusHint' : null);
+    this.showHint(null);
   }
 
   private showHint(hint: ReturnType<typeof this.hint>): void {
     clearTimeout(this.hintTimer);
     this.hint.set(hint);
-    if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), hint === 'focusHint' ? 1800 : 4000);
+    if (hint) this.hintTimer = window.setTimeout(() => this.hint.set(null), 4000);
   }
 
   protected openIndex(isPickingReciter = false): void {

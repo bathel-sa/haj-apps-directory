@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { ArticleBylineComponent } from '../../components/article-card/article-byline.component';
 import { ArticleCardComponent } from '../../components/article-card/article-card.component';
+import { ArticleShareComponent } from '../../components/article-card/article-share.component';
 import { RichTextComponent } from '../../components/rich-text/rich-text.component';
 import { Article, ArticlePart, ArticleService } from '../../services/article.service';
 import { CatalogService } from '../../services/catalog.service';
@@ -20,7 +21,7 @@ const URGENT_NUMBERS = ['911', '997', '998', '999'];
 @Component({
   selector: 'app-article',
   standalone: true,
-  imports: [RouterLink, TranslateModule, ArticleBylineComponent, ArticleCardComponent, RichTextComponent],
+  imports: [RouterLink, TranslateModule, ArticleBylineComponent, ArticleCardComponent, ArticleShareComponent, RichTextComponent],
   templateUrl: './article.component.html',
   styleUrls: ['../article-page.scss', './article.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,18 +66,6 @@ export class ArticleComponent {
         if (slug !== this.slug()) return; // the reader has gone on to another
         this.article.set(article);
         this.seo.setPage('article', { title: article.title, summary: article.summary });
-        this.seo.addStructuredData({
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: article.title,
-          description: article.summary,
-          image: article.image || undefined,
-          datePublished: article.date ?? undefined,
-          inLanguage: 'ar',
-          mainEntityOfPage: `https://hajapps.org/ar/articles/${article.slug}`,
-          author: { '@type': 'Organization', name: 'قاصد', url: 'https://hajapps.org' },
-          publisher: { '@type': 'Organization', name: 'قاصد', url: 'https://hajapps.org' },
-        });
       },
       error: ({ status }) => {
         if (slug !== this.slug()) return;
