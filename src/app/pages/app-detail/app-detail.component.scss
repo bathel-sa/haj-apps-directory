@@ -548,6 +548,19 @@ html[dir="rtl"] .app-hero-section {
     color: var(--text-color, #000);
   }
 }
+// A circle with a soft edge. As filter: blur() it froze Safari for up to 1.5s while the page was scrolled
+@function soft-circle($color) {
+  @return radial-gradient(
+    closest-side,
+    rgba($color, 0.98) 10%,
+    rgba($color, 0.9) 30%,
+    rgba($color, 0.62) 50%,
+    rgba($color, 0.26) 70%,
+    rgba($color, 0.05) 90%,
+    transparent
+  );
+}
+
 // Hero background with decorative ellipses (matching app-list page)
 .hero-background {
   position: absolute;
@@ -568,10 +581,9 @@ html[dir="rtl"] .app-hero-section {
     height: 990px;
     left: -700px;
     top: 150px;
-    background: #000000;
-    filter: blur(165px);
+    background: soft-circle(#000);
     opacity: 0.1;
-    transform: rotate(30deg);
+    transform: scale(1.67); // the edge goes beyond the circle
   }
 
   // Yellow/cream ellipse group (right side)
@@ -582,11 +594,9 @@ html[dir="rtl"] .app-hero-section {
     height: 990px;
     left: 847px;
     top: -700px;
-    background: #dfc98f;
-    filter: blur(165px);
-    border-radius: 50%;
+    background: soft-circle(#dfc98f);
     pointer-events: none;
-    transform: rotate(-135deg);
+    transform: scale(1.67);
   }
 
   @media (max-width: 768px) {
@@ -601,8 +611,6 @@ html[dir="rtl"] .app-hero-section {
       height: 600px;
       left: -400px;
       top: 100px;
-      filter: blur(100px);
-      opacity: 0.1;
     }
 
     &::after {
@@ -611,7 +619,6 @@ html[dir="rtl"] .app-hero-section {
       left: auto;
       right: -300px;
       top: -400px;
-      filter: blur(100px);
       opacity: 0.6;
     }
   }
