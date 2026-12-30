@@ -65,7 +65,8 @@ svg {
 }
 
 .phone-head,
-.index-close {
+.index-close,
+.bar-colour {
   display: none;
 }
 
@@ -664,6 +665,17 @@ app-mushaf-page {
     box-shadow: 0 2px 12px rgba($ink, 0.1);
     color: $ink !important;
     backdrop-filter: blur(10px);
+  }
+
+  // Safari 26 colours what is behind its bottom bar from the fixed element at the edge, and only when it finds one colour
+  // there: the page and the stage behind it are two. It asks for more than 10px (LocalFrameView::fixedContainerEdges).
+  .bar-colour {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    height: 12px;
+    background: $paper;
+    pointer-events: none;
   }
 
   .phone-head {
