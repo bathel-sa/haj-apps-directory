@@ -261,6 +261,9 @@ const guideForAgents = async (waitUntil: CFContext['waitUntil']): Promise<string
 export const onRequest = async ({ request, next, waitUntil }: CFContext): Promise<Response> => {
   const url = new URL(request.url);
   if (url.hostname.startsWith('www.')) return Response.redirect(SITE + url.pathname + url.search, 301);
+  // As in app.routes.ts; not a 301, which browsers keep even if the page comes back next Ramadan
+  const [, ramadanIn] = url.pathname.match(/^\/(ar|en|ur)\/ramadan\/?$/) ?? [];
+  if (ramadanIn) return Response.redirect(`${url.origin}/${ramadanIn}`, 302);
   if (url.pathname === '/llms.txt') return new Response(await guideForAgents(waitUntil), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const response = await next();
   if (url.pathname === '/sitemap.xml') {
