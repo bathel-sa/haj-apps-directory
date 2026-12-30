@@ -10,12 +10,13 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
-from PIL import Image
+from PIL import Image, features
 
 from apps.models import App
 from developers.models import Developer
@@ -60,6 +61,8 @@ class ArticlesAPITest(ArticleTestCase):
         article.parts.create(sort_order=1, type='text', title='أولًا', rows=[['نص']])
         answer = self.client.get('/api/articles/one').json()
         self.assertTrue(answer.pop('image').endswith('/articles/a.webp'))
+        self.assertTrue(answer.pop('updated').startswith(article.updated_at.date().isoformat()))
+        card = answer.pop('card')
         self.assertEqual(answer, {
             'slug': 'one', 'title': 'عنوان', 'summary': 'سطر', 'focus': [20, 80],
             'date': today().isoformat(), 'reviewer': 'اسم',
@@ -68,6 +71,26 @@ class ArticlesAPITest(ArticleTestCase):
                 {'type': 'note', 'title': '', 'rows': [['تنبيه']], 'image': ''},
             ],
         })
+
+        article.title = 'عنوان آخر'
+        article.save()
+        self.assertNotEqual(self.client.get('/api/articles/one').json()['card'], card)
+
+    @mock.patch('core.storage.R2Storage._open')
+    def test_card_for_chats(self, open_file):
+        picture = BytesIO()
+        Image.new('RGB', (1600, 1000), 'red').save(picture, 'WEBP')
+        open_file.return_value = ContentFile(picture.getvalue())
+        self.assertTrue(features.check('fribidi'), 'without it the Arabic letters do not join')
+        self.create('draft', status='draft')
+        self.create('one', title='كلمة ' * 24, image='articles/a.webp')
+        self.create('plain')
+        for slug in ('one', 'plain'):
+            answer = self.client.get(f'/api/articles/{slug}/card.jpg')
+            self.assertEqual(answer['Content-Type'], 'image/jpeg')
+            self.assertIn('public', answer['Cache-Control'])
+            self.assertEqual(Image.open(BytesIO(answer.content)).size, (1200, 630))
+        self.assertEqual(self.client.get('/api/articles/draft/card.jpg').status_code, 404)
 
     def test_draft_opens_with_a_token_alone(self):
         self.create('draft', status='draft')
