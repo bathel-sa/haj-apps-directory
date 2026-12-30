@@ -722,7 +722,7 @@ app-mushaf-page {
   }
 
   .paper {
-    padding: 0 0 max(12px, env(safe-area-inset-bottom));
+    padding: 0 0 max(6px, env(safe-area-inset-bottom));
     border-radius: 0;
     box-shadow: none;
   }
@@ -730,15 +730,26 @@ app-mushaf-page {
   // The juz and the surah stay with the page; they make way for the buttons while these show
   .caption {
     box-sizing: border-box;
-    height: 36px;
-    padding: 12px 62px 0; // level with the buttons
+    height: 24px;
+    padding: 12px 62px 0; // level with the buttons, over the blank top of the page
     font-size: 15px;
     font-weight: 500;
     transition: padding 0.25s !important;
   }
 
+  // Words that scroll must not pass under them
+  .larger .caption,
+  .paper:has(.scrolls) .caption {
+    height: 36px;
+  }
+
+  // Over .bar-colour, but clipped: Safari must find that strip, not this number, 4px from the edge
   .folio {
-    line-height: 14px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    line-height: 12px;
+    opacity: 0; // the slider shows it too, in the same place
   }
 
   .tools {
@@ -935,7 +946,11 @@ app-mushaf-page {
     }
 
     .caption {
-      padding-inline: 16px;
+      padding: 0 16px;
+    }
+
+    .folio {
+      opacity: 1;
     }
   }
 }
