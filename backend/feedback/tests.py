@@ -22,7 +22,7 @@ from apps.models import App
 from developers.models import Developer
 from home.models import HomeSection
 from home.tests import HomeTestCase
-from .models import AppRating, ChooserAnswer, PollVote, SiteFeedback, hash_device
+from .models import AppRating, ChooserAnswer, Message, PollVote, SiteFeedback, hash_device
 
 
 visitors = count(1)
@@ -472,3 +472,48 @@ class FeedbackAdminTest(FeedbackTestCase):
             self.assertEqual(self.client.get('/api/apps/app-1').json()['stages'], stages)
             self.assertPublic(4, 5)
         self.assertContains(self.client.post(url, {**data, 'stages': ['mars']}), 'mars')
+
+
+class MessageTest(FeedbackTestCase):
+
+    def write(self, status=204, **changes):
+        response = self.send('post', 'messages/', {
+            'topic': 'idea', 'text': '  أقترح إضافة تطبيق  ', 'lang': 'ar', 'website': '', **changes
+        })
+        self.assertEqual(response.status_code, status, response.content)
+
+    def test_message(self):
+        self.write(contact=' a@b.c ')
+        message = Message.objects.get()
+        self.assertEqual(
+            (message.text, message.contact, message.status), ('أقترح إضافة تطبيق', 'a@b.c', 'new')
+        )
+        for wrong in (
+            {'topic': 'x'}, {'lang': 'fr'}, {'text': '   '}, {'text': 'ا' * 2001}, {'text': 'a\0bc'},
+            {'contact': 'a' * 121}, {'contact': 'a\0'},
+        ):
+            self.write(status=422, **wrong)
+        self.write(website='http://spam')  # a robot
+        self.assertEqual(Message.objects.count(), 1)
+
+    def test_ten_in_an_hour(self):
+        for _ in range(10):
+            self.write()
+        self.write(status=429)
+        Message.objects.update(created_at=timezone.now() - timedelta(hours=2))
+        self.write()
+
+    def test_admin(self):
+        self.write(text='<script>alert(1)</script>')
+        message = Message.objects.get()
+        self.client.force_login(get_user_model().objects.create_superuser('team', 'a@b.c', 'x'))
+        listed = reverse('admin:feedback_message_changelist')
+        self.assertContains(self.client.get(listed), '&lt;script&gt;alert')
+        page = reverse('admin:feedback_message_change', args=[message.pk])
+        self.assertContains(self.client.get(page), '&lt;script&gt;alert')
+        message.refresh_from_db()
+        self.assertEqual(message.status, 'read')
+        self.assertEqual(self.client.get('/admin/feedback/message/abc/change/').status_code, 302)
+        self.client.post(page, {'status': 'done', 'note': 'رددت عليه', 'text': 'x'})
+        message.refresh_from_db()
+        self.assertEqual((message.status, message.note, message.text), ('done', 'رددت عليه', '<script>alert(1)</script>'))

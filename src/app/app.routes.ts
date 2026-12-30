@@ -33,11 +33,7 @@ export const routes: Routes = [
     data: { title: 'App Detail' },
     loadComponent: () => import('./pages/app-detail/app-detail.component').then(m => m.AppDetailComponent)
   },
-  {
-    path: ':lang/request',
-    data: { title: 'Request Form' },
-    loadComponent: () => import('./pages/request-form/request-form.component').then(m => m.RequestFormComponent)
-  },
+  { path: ':lang/request', redirectTo: ':lang/contact-us' },
   {
     path: ':lang/about-us',
     data: { title: 'About Us' },
@@ -78,7 +74,7 @@ export const routes: Routes = [
   },
   {
     path: ':lang/contact-us',
-    data: { title: 'Contact Us' },
+    data: { title: 'Contact Us', hideMap: true },
     loadComponent: () => import('./pages/contact-us/contact-us.component').then(m => m.ContactUsComponent)
   },
   {

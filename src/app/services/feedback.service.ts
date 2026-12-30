@@ -76,6 +76,11 @@ export class FeedbackService {
     return this.http.post(`${this.url}/choices/`, choice);
   }
 
+  /** "Contact us"; carries no device number */
+  send(message: { topic: string; text: string; contact: string; website: string; lang: Lang }): Observable<unknown> {
+    return this.http.post(`${this.url}/messages/`, message);
+  }
+
   /** Whether this browser has ever answered */
   get hasDevice(): boolean {
     try {

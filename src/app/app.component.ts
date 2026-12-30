@@ -21,6 +21,7 @@ import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircl
 import { SafeHtmlPipe } from "./pipes/safe-html.pipe";
 import { HaramMapComponent } from "./components/haram-map/haram-map.component";
 import { LiveSheetComponent, LiveSheetService } from "./components/live-sheet/live-sheet.component";
+import { environment } from "../environments/environment";
 
 
 // Icons globally registered in main.ts
@@ -78,6 +79,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public isCategoryDropdownOpen = false;
   public visibleChipsCount = 5;
   private destroy$ = new Subject<void>();
+  private isFirstPage = true;
 
   constructor(
     @Inject(PLATFORM_ID) private readonly platformId: Object,
@@ -138,6 +140,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.hideChrome = !!hideChrome;
       this.hideMap = !!(hideChrome || hideMap);
       this.updateAddresses();
+      this.logVisit();
     });
 
     // Subscribe to navbar compact mode changes (desktop only)
@@ -157,6 +160,23 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         this.navbarSelectedCategory = state.selectedCategory;
         this.isNavbarSearching = state.isSearching;
       });
+  }
+
+  /** Tells our server which page is open, for the numbers in the admin; previews and other copies of the site do not */
+  private logVisit(): void {
+    if (location.origin !== environment.appUrl) return;
+    const site = this.isFirstPage && (document.referrer ? new URL(document.referrer).hostname : '');
+    this.isFirstPage = false;
+    void fetch(`${environment.apiUrl}/visits/`, {
+      method: 'POST',
+      credentials: 'include', // the visits of the team, signed in to the admin, are not counted
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        page: this.router.url.split(/[?#]/)[0].replace(/^\/\w\w(\/|$)/, '') || '/',
+        referrer: site === false || site === location.hostname ? null : site,
+      }),
+    }).catch(() => {});
   }
 
   ngOnDestroy() {

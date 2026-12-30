@@ -2,10 +2,12 @@
 User-Agent parsing utilities for view analytics.
 """
 import hashlib
-from datetime import date
+from ipaddress import ip_network
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.utils import timezone
 
 try:
     from user_agents import parse as parse_ua
@@ -83,8 +85,8 @@ def hash_ip_address(ip_address: Optional[str]) -> Optional[str]:
     if not ip_address:
         return None
 
-    # Daily salt rotation for privacy
-    daily_salt = f"{date.today().isoformat()}-{settings.SECRET_KEY[:16]}"
+    # Daily salt rotation for privacy; the day is the one that the admin shows
+    daily_salt = f"{timezone.localdate(timezone=ZoneInfo('Asia/Riyadh')).isoformat()}-{settings.SECRET_KEY[:16]}"
     combined = f"{ip_address}:{daily_salt}"
     return hashlib.sha256(combined.encode()).hexdigest()
 
@@ -140,3 +142,11 @@ def get_country_from_request(request) -> Optional[str]:
     if country and len(country) == 2:
         return country.upper()
     return None
+
+
+def hash_network(request) -> str:
+    """The visitor's address, unreadable and different every day."""
+    address = get_client_ip(request) or ''
+    if ':' in address:  # a home with IPv6 has countless addresses, all in one /64
+        address = str(ip_network(f'{address}/64', strict=False))
+    return hash_ip_address(address) or ''

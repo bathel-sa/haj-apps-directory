@@ -117,7 +117,6 @@ const EN_TRANSLATIONS = {
     email: "Contact Us via Email",
     appRequests: "Submit an App",
     "app-request": "Request App",
-    "app-request-form": "Request Form",
   },
   aboutUs: {
     title: "About the Comprehensive Quranic Directory",
@@ -396,7 +395,6 @@ const AR_TRANSLATIONS = {
     email: "البريد الإلكتروني",
     appRequests: "أضف تطبيقك",
     "app-request": "طلب إضافة تطبيق",
-    "app-request-form": "نموذج الطلب",
   },
   aboutUs: {
     title: "عن قاصد",

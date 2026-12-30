@@ -507,8 +507,7 @@ class DeviceType(models.TextChoices):
 
 class AppViewEvent(models.Model):
     """
-    Individual view event for time-series analytics.
-    Tracks each app view with extended metadata.
+    A page of the site that a visitor opened, once a day; `app` only for the page of an app.
     """
     id = models.BigAutoField(primary_key=True)
 
@@ -516,7 +515,17 @@ class AppViewEvent(models.Model):
         'App',
         on_delete=models.CASCADE,
         related_name='view_events',
+        null=True,
+        blank=True,
         db_index=True
+    )
+
+    page = models.CharField(
+        max_length=200,
+        default='',
+        db_index=True,
+        help_text="Address without the language, like app/nusuk; '/' is the home page. "
+                  "Empty on old rows that are not counted: robots, and the site reading its own API"
     )
 
     viewed_at = models.DateTimeField(
@@ -530,7 +539,7 @@ class AppViewEvent(models.Model):
         max_length=2000,
         blank=True,
         null=True,
-        help_text="HTTP Referer header"
+        help_text="The site the visitor came from, '' if unknown; null on the pages after the first"
     )
 
     user_agent = models.TextField(
@@ -600,7 +609,7 @@ class AppViewEvent(models.Model):
         verbose_name_plural = 'App View Events'
 
     def __str__(self):
-        return f"{self.app.name_en} - {self.viewed_at.strftime('%Y-%m-%d %H:%M')}"
+        return f"{self.page} - {self.viewed_at.strftime('%Y-%m-%d %H:%M')}"
 
 
 class AppScreenshot(models.Model):

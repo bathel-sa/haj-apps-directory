@@ -1,10 +1,13 @@
 from django.contrib import admin
+from django.contrib.admin.utils import unquote
 from django.db.models import Count, OuterRef, Q, Subquery
+from django.utils.text import Truncator
 from apps.models import App
 from categories.models import Category
 from config.admin_locale import ArabicAdminLabels
 from .models import (
-    AppRating, ChooserAnswer, RatingStatus, RatingTag, SiteFeedback, SiteReason, recounted,
+    AppRating, ChooserAnswer, Message, MessageStatus, RatingStatus, RatingTag, SiteFeedback,
+    SiteReason, recounted,
 )
 
 
@@ -75,6 +78,32 @@ class SiteFeedbackAdmin(AnswerAdmin):
         )
         subtitle = f"هل وجدت ما تحتاجه؟ نعم: {answers['yes']}، ليس بعد: {answers['no']}"
         return super().changelist_view(request, {**(extra_context or {}), 'subtitle': subtitle})
+
+
+@admin.register(Message)
+class MessageAdmin(ArabicAdminLabels, admin.ModelAdmin):
+    list_display = ['topic', 'excerpt', 'contact', 'status', 'created_at']
+    list_display_links = ['topic', 'excerpt']
+    list_filter = ['status', 'topic', 'created_at', 'lang']
+    search_fields = ['text', 'contact', 'note']
+    readonly_fields = ['topic', 'text', 'contact', 'lang', 'created_at']
+    fields = ['topic', 'text', 'contact', 'lang', 'created_at', 'status', 'note']
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description='الرسالة')
+    def excerpt(self, obj):
+        return Truncator(obj.text).chars(90)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        """Opening a new message marks it as read."""
+        if request.method == 'GET' and self.has_change_permission(request):
+            message = self.get_object(request, unquote(object_id))
+            if message and message.status == MessageStatus.NEW:
+                message.status = MessageStatus.READ
+                message.save(update_fields=['status'])
+        return super().change_view(request, object_id, form_url, extra_context)
 
 
 class NeedFilter(admin.SimpleListFilter):

@@ -140,6 +140,47 @@ class SiteFeedback(models.Model):
         return 'وجد ما يحتاجه' if self.found else 'لم يجد ما يحتاجه'
 
 
+class MessageTopic(models.TextChoices):
+    APP = 'app', 'اقتراح تطبيق'
+    MISTAKE = 'mistake', 'معلومة تحتاج تصحيحًا'
+    PROBLEM = 'problem', 'مشكلة في الموقع'
+    IDEA = 'idea', 'فكرة أو اقتراح'
+    PARTNER = 'partner', 'شراكة أو تعاون'
+    OTHER = 'other', 'موضوع آخر'
+
+
+class MessageStatus(models.TextChoices):
+    NEW = 'new', 'جديدة'
+    READ = 'read', 'قُرئت'
+    DONE = 'done', 'انتهت'
+
+
+class Message(models.Model):
+    """
+    What a visitor wrote in "contact us".
+    """
+    topic = models.CharField('الموضوع', max_length=10, choices=MessageTopic.choices)
+    text = models.TextField('الرسالة', max_length=2000)
+    contact = models.CharField('وسيلة الرد', max_length=120, blank=True)
+    lang = models.CharField('اللغة', max_length=2, choices=Language.choices)
+    ip_hash = models.CharField(max_length=64, editable=False)
+    status = models.CharField(
+        'الحالة', max_length=10, choices=MessageStatus.choices, default=MessageStatus.NEW
+    )
+    note = models.TextField('ملاحظة الفريق', blank=True, help_text='لا يراها الزائر.')
+    created_at = models.DateTimeField('التاريخ', auto_now_add=True)
+
+    class Meta:
+        db_table = 'visitor_messages'
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['ip_hash', 'created_at'], name='messages_ip_created')]
+        verbose_name = 'رسالة'
+        verbose_name_plural = 'رسائل الزوار'
+
+    def __str__(self):
+        return self.get_topic_display()
+
+
 class ChooserAnswer(models.Model):
     """
     What a visitor looked for in "help me choose"; nothing says who it was.
