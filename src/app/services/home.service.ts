@@ -6,6 +6,7 @@ import { EMPTY, Observable, catchError, combineLatest, delay, filter, map, merge
 import { environment } from '../../environments/environment';
 import { ApiService, Category } from './api.service';
 import type { QuranApp } from './app.service';
+import type { ArticleCard } from './article.service';
 
 export type Lang = 'ar' | 'en' | 'ur';
 type Texts = Partial<Record<Lang, string>>;
@@ -22,6 +23,8 @@ export interface HomeSection {
   cards: { title: Texts; icon: string; link_type: string; target: string }[];
   /** Of a spotlight; older answers have none */
   slides?: ({ app: string } | Banner)[];
+  /** All of them, in a section of articles; older answers have none */
+  articles?: ArticleCard[];
 }
 
 interface Banner {
@@ -57,6 +60,7 @@ export interface SectionView {
   cards: { title: string; icon: string; link: string[] | null; target: string }[];
   /** Of a spotlight: each is an app or a banner */
   slides: { app?: AppView; banner?: BannerView }[];
+  articles: ArticleCard[];
 }
 
 /** An advertisement. It opens one of `link`, `url` and `overlay`, or nothing. */
@@ -80,7 +84,7 @@ const MAX_WAIT_MS = 1500;
 /** The last answer of the server, for a visit on which it comes too late */
 const SAVED_KEY = 'qad-home-cache';
 
-const LEAST_ITEMS: Record<string, number> = { spotlight: 1, category: 3, collection: 3, auto: 3, cards: 2, expert: 1, poll: 2 };
+const LEAST_ITEMS: Record<string, number> = { spotlight: 1, category: 3, collection: 3, auto: 3, cards: 2, expert: 1, poll: 2, articles: 2 };
 const PAGES = ['mushaf', 'hajj-umrah'];
 const OVERLAYS = ['live', 'haram-map'];
 const ICONS = [
@@ -97,8 +101,8 @@ export const CATEGORY_ICONS: Record<string, string> = {
   'transport-and-mobility': 'bus',
 };
 
-export function appsCountKey(count: number, lang: string): string {
-  return `appList.count.${count === 0 ? 'zero' : new Intl.PluralRules(lang).select(count)}`;
+export function appsCountKey(count: number, lang: string, of: 'appList' | 'articles' = 'appList'): string {
+  return `${of}.count.${count === 0 ? 'zero' : new Intl.PluralRules(lang).select(count)}`;
 }
 
 export function viewApp(app: QuranApp, lang: Lang): AppView {
@@ -151,6 +155,7 @@ export function resolveSections(sections: HomeSection[], apps: QuranApp[], lang:
   return sections
     .map((section) => {
       const known = section.apps.flatMap((slug) => bySlug.get(slug) ?? []);
+      const articles = (lang === 'ar' && section.articles) || [];
       return {
         id: String(section.id),
         type: section.type,
@@ -158,7 +163,7 @@ export function resolveSections(sections: HomeSection[], apps: QuranApp[], lang:
         subtitle: text(section.subtitle),
         category: section.category,
         visibleCount: section.visible_count,
-        countKey: appsCountKey(known.length, lang),
+        countKey: articles.length ? appsCountKey(articles.length, lang, 'articles') : appsCountKey(known.length, lang),
         apps: known.map((app) => viewApp(app, lang)),
         cards: section.cards
           .map((card) => ({
@@ -169,11 +174,12 @@ export function resolveSections(sections: HomeSection[], apps: QuranApp[], lang:
           }))
           .filter((card) => card.link || OVERLAYS.includes(card.target)),
         slides: section.type === 'spotlight' ? viewSlides(section, known[0]) : [],
+        articles,
       };
     })
     .filter(
-      ({ type, apps, cards, slides }) =>
-        (type === 'cards' ? cards : type === 'spotlight' ? slides : apps).length >= LEAST_ITEMS[type],
+      ({ type, apps, cards, slides, articles }) =>
+        ({ cards, articles, spotlight: slides }[type] ?? apps).length >= LEAST_ITEMS[type],
     );
 }
 

@@ -53,6 +53,9 @@
       @case ("poll") {
         <app-poll [section]="section"></app-poll>
       }
+      @case ("articles") {
+        <app-articles-row [section]="section"></app-articles-row>
+      }
       @case ("cards") {
         <section [attr.aria-labelledby]="'home-' + section.id">
           <h2 [id]="'home-' + section.id">{{ section.title }}</h2>

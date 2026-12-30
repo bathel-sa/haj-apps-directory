@@ -21,7 +21,7 @@ import { RatingMarkComponent } from '../app-rating/rating-mark.component';
   standalone: true,
   imports: [RouterLink, TranslateModule, LucideAngularModule, AppCoverComponent, RatingMarkComponent],
   templateUrl: './section-row.component.html',
-  styleUrls: ['./section-row.component.scss'],
+  styleUrls: ['./row-header.scss', './section-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionRowComponent {

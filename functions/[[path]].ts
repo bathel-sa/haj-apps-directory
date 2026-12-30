@@ -185,8 +185,8 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       // Thin pages: the apps are what to find
       return { ...unknown, ...(detail && fill('developer', { name: pick(detail, 'name') || detail.name_en })), isHidden: true };
     }
+    const links = (items: any[]) => `<ul>${items.map((item) => `<li>${link(`articles/${item.slug}`, item.title)}: ${escapeHtml(item.summary)}</li>`).join('')}</ul>`;
     if (isArticles) {
-      const links = (items: any[]) => `<ul>${items.map((item) => `<li>${link(`articles/${item.slug}`, item.title)}: ${escapeHtml(item.summary)}</li>`).join('')}</ul>`;
       if (!name) return { ...seo.articles, path: page, only: 'ar', heading: ar.articles.title, body: links(articles), requests: ['articles/'], isHidden: !!articleList && !articles.length };
       // As with an app: when one article does not come, the list knows whether there is such a one
       const article = detail ?? articles.find(({ slug }) => slug === name);
@@ -221,7 +221,8 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       };
     }
     if (name) return { ...unknown, isMissing: true };
-    if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: listOf(apps), requests: [...LISTS, ...(page ? [] : ['home/'])] };
+    const news = lang === 'ar' && !page && articles.length ? `<h2>${ar.articles.title}</h2>${links(articles)}` : '';
+    if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: news + listOf(apps), requests: [...LISTS, ...(page ? [] : ['home/'])] };
     // A chat shows the title of a bag to the person who receives it
     if (page === 'bag') return { ...seo.bag, ...(search && { title: texts.bag.sharedTitle }), path: page + search, isHidden: true };
     if (PLAIN_PAGES.includes(page)) return { ...seo[page], path: page };
