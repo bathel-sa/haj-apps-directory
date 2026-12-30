@@ -6,6 +6,7 @@ from django.forms import BaseInlineFormSet
 from django.utils.html import format_html_join
 from apps.models import App
 from apps.widgets import AdminImageWithPreview
+from articles.api import shown as shown_articles
 from config.admin_locale import ArabicAdminLabels
 from feedback.api import poll_result
 from .api import make_preview_token, shown
@@ -108,6 +109,8 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
                     <strong>لا تضف إلا شخصًا حقيقيًا وافق كتابةً على نشر اسمه وترشيحاته.</strong></li>
                 <li>تصويت الزوار: من تطبيقين إلى 4. العنوان هو السؤال.
                     الأصوات تبقى مع القسم، فأضف قسمًا جديدًا لكل سؤال جديد.</li>
+                <li>المقالات: مقالان منشوران على الأقل، بترتيبها في صفحة «المقالات»: الأول كبير والباقي أصغر.
+                    يظهر في الصفحة العربية فقط.</li>
                 </ul>
             ''',
         }),
@@ -135,10 +138,12 @@ class HomeSectionAdmin(ArabicAdminLabels, admin.ModelAdmin):
             *((names[option['app']], f"{option['percent']}%") for option in result['options']),
         ])
 
-    @admin.display(description='عدد التطبيقات المنشورة أو البطاقات أو الإعلانات')
+    @admin.display(description='عدد المحتوى المنشور')
     def content_count(self, obj):
         if obj.type == SectionType.CARDS:
             return obj.items.count()
+        if obj.type == SectionType.ARTICLES:
+            return shown_articles().count()
         if obj.type == SectionType.CATEGORY:
             return obj.category.apps.filter(status='published').count()
         if obj.type == SectionType.AUTO:

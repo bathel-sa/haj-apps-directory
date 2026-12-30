@@ -29,6 +29,7 @@ MIN_CONTENT = {
     SectionType.CARDS: 2,
     SectionType.EXPERT: 1,
     SectionType.POLL: 2,
+    SectionType.ARTICLES: 2,
 }
 
 
@@ -130,6 +131,8 @@ def get_home(request, preview: str = ""):
     Query Parameters:
     - preview: Signed token from the admin; also returns hidden and scheduled sections and banners
     """
+    from articles.api import list_articles  # here, because it needs is_preview_token of this file
+
     # Prefetching with these filters leaves None in place of a draft app or an inactive category.
     published = App.objects.filter(status='published').only(
         'slug', 'created_at', 'view_count', 'avg_rating', 'review_count'
@@ -147,9 +150,12 @@ def get_home(request, preview: str = ""):
 
     result = []
     for section in sections:
-        apps, cards, slides = [], [], []
+        apps, cards, slides, articles = [], [], [], []
         if section.type == SectionType.CARDS:
             cards = _cards(section.items.all())
+        elif section.type == SectionType.ARTICLES:
+            # shortcut: the whole list, send the first few and their number when it grows long
+            articles = list_articles(request, preview)['results']
         elif section.type == SectionType.CATEGORY:
             apps = section.category.apps.all() if section.category else []
         elif section.type == SectionType.AUTO:
@@ -160,7 +166,7 @@ def get_home(request, preview: str = ""):
             slides = _slides(section)
 
         slugs = list(dict.fromkeys(app.slug for app in apps))
-        if len(slides or slugs or cards) < MIN_CONTENT[section.type]:
+        if len(slides or slugs or cards or articles) < MIN_CONTENT[section.type]:
             continue
 
         category = section.category if section.type == SectionType.CATEGORY else None
@@ -174,6 +180,7 @@ def get_home(request, preview: str = ""):
             'apps': slugs,
             'cards': cards,
             'slides': slides,
+            'articles': articles,
         })
 
     return {'sections': result}

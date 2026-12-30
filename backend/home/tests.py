@@ -17,6 +17,7 @@ from django.utils import timezone
 from PIL import ExifTags, Image
 
 from apps.models import App
+from articles.models import Article
 from categories.models import Category
 from developers.models import Developer
 from .api import make_preview_token
@@ -88,7 +89,9 @@ class HomeAPITest(HomeTestCase):
         spotlight.items.create(app=self.apps[1])
 
         empty = {'ar': '', 'en': '', 'ur': ''}
-        self.assertEqual(self.get_sections(), [
+        sections = self.get_sections()
+        self.assertEqual([section.pop('articles') for section in sections], [[]] * 5)
+        self.assertEqual(sections, [
             {
                 'id': spotlight.id, 'type': 'spotlight',
                 'title': {'ar': 'تطبيق الأسبوع', 'en': 'App of the week', 'ur': 'ہفتے کی ایپ'},
@@ -134,6 +137,19 @@ class HomeAPITest(HomeTestCase):
                 ],
             },
         ])
+
+    def test_articles(self):
+        section = HomeSection.objects.create(type='articles', title_ar='المقالات')
+        today = timezone.localdate()
+        for number, (slug, status) in enumerate([('one', 'published'), ('draft', 'draft'), ('two', 'published')]):
+            self.assertEqual(self.get_sections(), [])  # one article is not a section
+            Article.objects.create(slug=slug, title=slug, summary='سطر', status=status, published_at=today, sort_order=number)
+        found, = self.get_sections()
+        self.assertEqual((found['id'], found['type'], found['apps']), (section.id, 'articles', []))
+        self.assertEqual([article['slug'] for article in found['articles']], ['one', 'two'])
+        self.assertEqual(found['articles'][0]['title'], 'one')
+        found, = self.get_sections(preview=make_preview_token())
+        self.assertEqual([article['slug'] for article in found['articles']], ['one', 'draft', 'two'])
 
     def published_slugs(self, order):
         # The migrations of `apps` fill the test database with apps too.
@@ -374,6 +390,7 @@ class HomeAdminTest(HomeTestCase):
         for data in (
             {'type': 'category', 'title_ar': '', 'category': category},
             {'type': 'auto'},
+            {'type': 'articles'},
             {'type': 'spotlight', 'items': [{'app': app}], 'banners': [{'title_ar': 'إعلان', 'show_text': 'on'}]},
             {'type': 'expert', 'items': [{'app': app}]},
             {'type': 'poll', 'items': [{'app': app}, {'app': self.apps[1].pk}]},

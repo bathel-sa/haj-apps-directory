@@ -19,6 +19,7 @@ class SectionType(models.TextChoices):
     CARDS = 'cards', 'بطاقات اختصار'
     EXPERT = 'expert', 'ترشيحات خبير'
     POLL = 'poll', 'تصويت الزوار'
+    ARTICLES = 'articles', 'المقالات'
 
 
 class AutoRule(models.TextChoices):
