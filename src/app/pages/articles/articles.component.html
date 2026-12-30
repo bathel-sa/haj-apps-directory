@@ -1,0 +1,26 @@
+<div class="column">
+  <h1 tabindex="-1">{{ "articles.title" | translate }}</h1>
+  @if (articles(); as articles) {
+    @for (article of articles; track article.slug) {
+      @if ($first) {
+        <app-article-card [isLead]="true" [article]="article" />
+      }
+    } @empty {
+      <p class="message">{{ "articles.empty" | translate }}</p>
+    }
+    @if (articles.length > 1) {
+      <div class="rows">
+        @for (article of articles.slice(1); track article.slug) {
+          <app-article-card [article]="article" />
+        }
+      </div>
+    }
+  } @else if (hasFailed()) {
+    <div class="message" role="alert">
+      <p>{{ "articles.failed" | translate }}</p>
+      <button type="button" class="action" (click)="load()">{{ "articles.retry" | translate }}</button>
+    </div>
+  } @else {
+    <div class="skeleton" aria-hidden="true"></div>
+  }
+</div>

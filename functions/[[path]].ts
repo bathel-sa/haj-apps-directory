@@ -8,6 +8,7 @@
 import ar from '../src/assets/i18n/ar.json';
 import en from '../src/assets/i18n/en.json';
 import ur from '../src/assets/i18n/ur.json';
+import { piecesOf } from '../src/app/services/rich-text';
 import { fitTitle, summary } from '../src/app/services/summary';
 
 interface CFContext {
@@ -34,6 +35,10 @@ interface Page {
   /** In place of the title without the name of the site */
   heading?: string;
   icon?: string;
+  /** The large picture of an article */
+  cover?: string;
+  /** The one language of the page, when it has no others */
+  only?: Lang;
   /** What the app asks the API for as it starts */
   requests?: string[];
   isMissing?: boolean;
@@ -44,6 +49,34 @@ const isLang = (text: string): text is Lang => Object.hasOwn(TEXTS, text);
 
 const escapeHtml = (text: unknown): string =>
   String(text ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+/** The parts of an article as plain HTML */
+const articleBody = (parts: any[], appLink: (slug: string, why: string) => string): string => {
+  const rich = (line: string) =>
+    piecesOf(line)
+      .map(({ text, isBold, link }) => {
+        const words = isBold ? `<b>${escapeHtml(text)}</b>` : escapeHtml(text);
+        return link ? `<a href="${escapeHtml(link.startsWith('/') ? `/ar${link}` : link)}">${words}</a>` : words;
+      })
+      .join('');
+  const list = (tag: string, rows: string[]) => `<${tag}>${rows.map((row) => `<li>${row}</li>`).join('')}</${tag}>`;
+  const draw: Record<string, (rows: string[][]) => string> = {
+    apps: (rows) => list('ul', rows.map(([slug, why]) => appLink(slug, why)).filter(Boolean)),
+    calls: (rows) => list('ul', rows.map(([number, when]) => `<a href="tel:${escapeHtml(number)}">${escapeHtml(number)}</a> ${escapeHtml(when)}`)),
+    faq: (rows) => rows.map(([question, answer]) => `<h3>${escapeHtml(question)}</h3><p>${rich(answer)}</p>`).join(''),
+    sources: (rows) => list('ul', rows.map(([name, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)}</a>`)),
+    steps: (rows) => list('ol', rows.map(([line]) => rich(line))),
+    bullets: (rows) => list('ul', rows.map(([line]) => rich(line))),
+    checklist: (rows) => list('ul', rows.map(([line]) => rich(line))),
+  };
+  return parts
+    .map(({ type, title, rows, image }) =>
+      type === 'image'
+        ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy">`
+        : (title && `<h2>${escapeHtml(title)}</h2>`) + (draw[type]?.(rows) ?? rows.map(([line]: string[]) => `<p>${rich(line)}</p>`).join('')),
+    )
+    .join('');
+};
 
 /**
  * Null when the API has no such thing, and when it does not answer.
@@ -56,6 +89,8 @@ const read = async (waitUntil: CFContext['waitUntil'], path: string, seconds = 3
   const renew = async () => {
     try {
       const response = await fetch(`${API}/${path}`, { signal: AbortSignal.timeout(2500) });
+      // An article that is withdrawn leaves here too
+      if (response.status === 404) waitUntil(cache.delete(key));
       if (!response.ok) return null;
       const text = await response.text();
       const headers = { 'Cache-Control': 'max-age=86400', 'X-Kept-At': String(Date.now()) };
@@ -78,13 +113,18 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
   const seo: Record<string, { title: string; description: string }> = texts.seo;
   const slug = name.replace(/_(\d+|[0-9a-f-]{36})$/i, ''); // the app also links to itself as slug_id
 
-  const [appList, categories, detail] = await Promise.all([
+  // The articles are in Arabic alone
+  const isArticles = lang === 'ar' && page === 'articles';
+  const [appList, categories, detail, articleList] = await Promise.all([
     read(waitUntil, 'apps/'),
     read(waitUntil, 'categories/'),
     // shortcut: the API counts each of these as a view of the app, so renew once an hour until it can tell them apart
     page === 'app' && slug
       ? read(waitUntil, `apps/${encodeURIComponent(slug)}`, 3600)
-      : page === 'developer' && read(waitUntil, `developers/${encodeURIComponent(name)}`),
+      : page === 'developer'
+        ? read(waitUntil, `developers/${encodeURIComponent(name)}`)
+        : isArticles && name && read(waitUntil, `articles/${encodeURIComponent(name)}`),
+    isArticles && read(waitUntil, 'articles/'),
   ]);
   const apps: any[] = appList?.results ?? [];
 
@@ -104,6 +144,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
     ...categoryLinks(categories ?? []),
     link('mushaf', texts.mushaf.title),
     link('hajj-umrah', texts.hajj.title),
+    ...(lang === 'ar' ? [link('articles', ar.articles.title)] : []),
     link('choose', texts.choose.title),
     link('about-us', texts.aboutUs.title),
     link('contact-us', texts.contactUs.title),
@@ -141,6 +182,28 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       // Thin pages: the apps are what to find
       return { ...unknown, ...(detail && fill('developer', { name: pick(detail, 'name') || detail.name_en })), isHidden: true };
     }
+    if (isArticles) {
+      const articles: any[] = articleList?.results ?? [];
+      const links = (items: any[]) => `<ul>${items.map((item) => `<li>${link(`articles/${item.slug}`, item.title)}: ${escapeHtml(item.summary)}</li>`).join('')}</ul>`;
+      if (!name) return { ...seo.articles, path: page, only: 'ar', heading: ar.articles.title, body: links(articles), requests: ['articles/'], isHidden: !!articleList && !articles.length };
+      // As with an app: when one article does not come, the list knows whether there is such a one
+      const article = detail ?? articles.find(({ slug }) => slug === name);
+      if (!article) return { ...unknown, only: 'ar', isMissing: !!articleList };
+      const more = articles.filter(({ slug }) => slug !== article.slug);
+      const appLink = (slug: string, why: string) => {
+        const app = apps.find((app) => app.slug === slug);
+        return app ? `${link(`app/${slug}`, pick(app, 'name'))}: ${escapeHtml(why || pick(app, 'short_description'))}` : '';
+      };
+      return {
+        ...fill('article', { title: article.title, summary: article.summary }),
+        path: `articles/${article.slug}`,
+        only: 'ar',
+        heading: article.title,
+        cover: article.image,
+        requests: [`articles/${name}`, 'articles/'],
+        body: articleBody(article.parts ?? [], appLink) + (more.length ? `<h2>${ar.articles.more}</h2>${links(more)}` : ''),
+      };
+    }
     if (name) return { ...unknown, isMissing: true };
     if (!page || page === 'apps') return { ...seo[page || 'home'], path: page, body: listOf(apps), requests: [...LISTS, ...(page ? [] : ['home/'])] };
     // A chat shows the title of a bag to the person who receives it
@@ -168,6 +231,15 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   const url = new URL(request.url);
   if (url.hostname.startsWith('www.')) return Response.redirect(SITE + url.pathname + url.search, 301);
   const response = await next();
+  if (url.pathname === '/sitemap.xml') {
+    // The file is as old as the build; an article is published at any time
+    const articles: any[] = (await read(waitUntil, 'articles/'))?.results ?? [];
+    if (!response.ok || !articles.length) return response;
+    const entries = ['', ...articles.map(({ slug }) => `/${slug}`)].map((path) => `  <url>\n    <loc>${escapeHtml(`${SITE}/ar/articles${path}`)}</loc>\n  </url>\n`);
+    const headers = new Headers(response.headers);
+    headers.delete('etag');
+    return new Response((await response.text()).replace('</urlset>', () => `${entries.join('')}</urlset>`), { headers });
+  }
   if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
   // A file that is not there comes back as the start page
@@ -176,27 +248,27 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   }
 
   const page = await pageOf(url, waitUntil);
-  const { lang, description, path, body = '', nav, icon, requests = [], isMissing, isHidden } = page;
+  const { lang, description, path, body = '', nav, icon, cover, only, requests = [], isMissing, isHidden } = page;
   const title = fitTitle(page.title);
   const isPreview = url.hostname.endsWith('.pages.dev');
   const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
   const [t, d] = [escapeHtml(title), escapeHtml(description)];
-  const image = escapeHtml(icon || `${SITE}/assets/images/preview/preview.png`);
-  const [width, height] = icon ? [512, 512] : [1260, 630];
+  const image = escapeHtml(cover || icon || `${SITE}/assets/images/preview/preview.png`);
+  const size = cover ? '' : `<meta property="og:image:width" content="${icon ? 512 : 1260}">
+    <meta property="og:image:height" content="${icon ? 512 : 630}">`;
 
   const head = `<title>${t}</title>
     <meta name="description" content="${d}">
     <link rel="canonical" href="${address(lang)}">
-    ${Object.keys(TEXTS).map((code) => `<link rel="alternate" hreflang="${code}" href="${address(code)}">`).join('')}
+    ${(only ? [only] : Object.keys(TEXTS)).map((code) => `<link rel="alternate" hreflang="${code}" href="${address(code)}">`).join('')}
     <link rel="alternate" hreflang="x-default" href="${address('ar')}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="${cover ? 'article' : 'website'}">
     <meta property="og:site_name" content="${escapeHtml(TEXTS[lang].seo.home.title)}">
     <meta property="og:url" content="${address(lang)}">
     <meta property="og:title" content="${t}">
     <meta property="og:description" content="${d}">
     <meta property="og:image" content="${image}">
-    <meta property="og:image:width" content="${width}">
-    <meta property="og:image:height" content="${height}">
+    ${size}
     <meta property="og:locale" content="${{ ar: 'ar_SA', en: 'en_US', ur: 'ur_PK' }[lang]}">
     <meta name="twitter:card" content="summary_large_image">
     ${[`/assets/i18n/${lang}.json`, ...requests.map((path) => `${isPreview ? '/api' : API}/${path}`)]

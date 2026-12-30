@@ -4,7 +4,7 @@
  */
 export const onRequest = async ({ request }: { request: Request }): Promise<Response> => {
   const { hostname, pathname, search } = new URL(request.url);
-  if (!hostname.endsWith('.pages.dev') || !/^\/api\/(apps|categories|feedback|home|search)\//.test(pathname)) {
+  if (!hostname.endsWith('.pages.dev') || !/^\/api\/(apps|articles|categories|feedback|home|search)\//.test(pathname)) {
     return new Response(null, { status: 404 });
   }
   if (request.method === 'GET') {

@@ -6,7 +6,7 @@ from django.db import models
 from apps.validators import validate_image_file
 from core.models import BaseModel
 from core.storage import R2Storage
-from core.utils.image_processing import process_main_image
+from core.utils.image_processing import shrink_upload
 
 
 # Labels are Arabic here, not only in config/admin_locale.py: Django takes list
@@ -254,12 +254,7 @@ class HomeBanner(Scheduled):
         if sum(map(bool, (self.link, self.app_id, self.category_id, self.page))) > 1:
             errors['link'] = 'اختر وجهة واحدة فقط: رابطًا أو تطبيقًا أو تصنيفًا أو صفحة.'
         for name in ('image_wide', 'image_phone'):
-            image = getattr(self, name)
-            if image and not image._committed:  # a new upload
-                small = process_main_image(image)
-                if small:
-                    image.file = small
-                else:
-                    errors[name] = 'تعذّرت قراءة هذه الصورة. جرّب حفظها من جديد بصيغة PNG أو JPG.'
+            if not shrink_upload(getattr(self, name)):
+                errors[name] = 'تعذّرت قراءة هذه الصورة. جرّب حفظها من جديد بصيغة PNG أو JPG.'
         if errors:
             raise ValidationError(errors)

@@ -16,6 +16,7 @@ SECTIONS = {
     "assistant": "المساعد",
     "home": "الصفحة الرئيسية",
     "feedback": "آراء الزوار",
+    "articles": "المقالات",
 }
 
 MODELS = {
@@ -33,6 +34,7 @@ MODELS = {
     ("feedback", "apprating"): ("تقييم", "تقييمات التطبيقات"),
     ("feedback", "sitefeedback"): ("رأي في الموقع", "الآراء في الموقع"),
     ("feedback", "chooseranswer"): ("إجابة", "إجابات «ساعدني أختار»"),
+    ("articles", "article"): ("مقال", "المقالات"),
 }
 
 HEADINGS = {
@@ -60,6 +62,8 @@ HEADINGS = {
     "Developer Information": "معلومات المطوّر",
     "Additional Information": "معلومات إضافية",
     "Review": "المراجعة",
+    "Cover": "صورة المقال",
+    "Publishing": "النشر",
 }
 
 FIELDS = {

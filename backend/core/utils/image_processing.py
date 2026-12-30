@@ -103,3 +103,19 @@ def process_main_image(image_file):
         max_height=MAIN_IMAGE_MAX_HEIGHT,
         quality=MAIN_IMAGE_QUALITY
     )
+
+
+def shrink_upload(image, max_side=None):
+    """
+    Replace the picture that was just uploaded to an ImageField with a smaller one: at most `max_side` pixels
+    each way, or the size of a main image.
+
+    Returns:
+        False when the picture cannot be read
+    """
+    if not image or image._committed:
+        return True
+    small = process_image(image, max_side, max_side, SCREENSHOT_QUALITY) if max_side else process_main_image(image)
+    if small:
+        image.file = small
+    return bool(small)

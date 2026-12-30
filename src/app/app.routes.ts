@@ -53,6 +53,19 @@ export const routes: Routes = [
     data: { title: 'Hajj and Umrah' },
     loadComponent: () => import('./pages/hajj-umrah/hajj-umrah.component').then(m => m.HajjUmrahComponent)
   },
+  // The articles are in Arabic alone: another language chosen there leads to its home page
+  {
+    path: 'ar/articles',
+    data: { title: 'Articles' },
+    loadComponent: () => import('./pages/articles/articles.component').then(m => m.ArticlesComponent)
+  },
+  {
+    path: 'ar/articles/:slug',
+    data: { title: 'Article' },
+    loadComponent: () => import('./pages/article/article.component').then(m => m.ArticleComponent)
+  },
+  { path: ':lang/articles', pathMatch: 'full', redirectTo: ':lang' },
+  { path: ':lang/articles/:slug', redirectTo: ':lang' },
   {
     path: ':lang/choose',
     data: { title: 'Help me choose', hideMap: true },

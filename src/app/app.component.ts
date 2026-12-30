@@ -277,10 +277,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const basePath = segments.length > 0 ? '/' + segments.join('/') : '';
     const baseUrl = `https://hajapps.org`;
     
+    const languages = segments[0] === 'articles' ? ['ar'] : ['ar', 'en', 'ur']; // the articles are in Arabic alone
     this.linkService.setHreflang([
-      { hreflang: 'ar', href: `${baseUrl}/ar${basePath}` },
-      { hreflang: 'en', href: `${baseUrl}/en${basePath}` },
-      { hreflang: 'ur', href: `${baseUrl}/ur${basePath}` },
+      ...languages.map((lang) => ({ hreflang: lang, href: `${baseUrl}/${lang}${basePath}` })),
       { hreflang: 'x-default', href: `${baseUrl}/ar${basePath}` }
     ]);
   }
