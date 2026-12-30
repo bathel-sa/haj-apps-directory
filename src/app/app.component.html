@@ -45,7 +45,7 @@
         >
           {{ "header.hajj" | translate }}
         </a>
-        @if (currentLang === "ar") {
+        @if (hasArticles && currentLang === "ar") {
           <a nz-button nzType="text" routerLink="/ar/articles" class="nav-link">
             {{ "articles.title" | translate }}
           </a>
@@ -435,7 +435,7 @@
             </span>
             {{ "header.hajj" | translate }}
           </a>
-          @if (currentLang === "ar") {
+          @if (hasArticles && currentLang === "ar") {
             <a
               nz-button
               nzType="text"

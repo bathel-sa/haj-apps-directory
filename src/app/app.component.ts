@@ -63,6 +63,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Hide header for internal tool pages
   public hideChrome = false;
+  /** The function that writes the page, functions/[[path]].ts, says whether any are published */
+  protected readonly hasArticles = isPlatformBrowser(this.platformId) && document.documentElement.hasAttribute('data-articles');
   /** Where its button would cover the buttons of a list */
   public hideMap = false;
 

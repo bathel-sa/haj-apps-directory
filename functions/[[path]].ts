@@ -106,7 +106,7 @@ const read = async (waitUntil: CFContext['waitUntil'], path: string, seconds = 3
   return kept.json();
 };
 
-const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil']): Promise<Page & { lang: Lang; nav: string }> => {
+const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil']): Promise<Page & { lang: Lang; nav: string; hasArticles: boolean }> => {
   const [first = 'ar', page = '', name = ''] = pathname.split('/').filter(Boolean);
   const lang = isLang(first) ? first : 'ar';
   const texts = TEXTS[lang];
@@ -124,8 +124,9 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       : page === 'developer'
         ? read(waitUntil, `developers/${encodeURIComponent(name)}`)
         : isArticles && name && read(waitUntil, `articles/${encodeURIComponent(name)}`),
-    isArticles && read(waitUntil, 'articles/'),
+    read(waitUntil, 'articles/'),
   ]);
+  const articles: any[] = articleList?.results ?? [];
   const apps: any[] = appList?.results ?? [];
 
   const pick = (item: any, field: string): string => item[`${field}_${lang}`] || item[`${field}_ar`] || '';
@@ -144,7 +145,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
     ...categoryLinks(categories ?? []),
     link('mushaf', texts.mushaf.title),
     link('hajj-umrah', texts.hajj.title),
-    ...(lang === 'ar' ? [link('articles', ar.articles.title)] : []),
+    ...(lang === 'ar' && articles.length ? [link('articles', ar.articles.title)] : []),
     link('choose', texts.choose.title),
     link('about-us', texts.aboutUs.title),
     link('contact-us', texts.contactUs.title),
@@ -183,7 +184,6 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
       return { ...unknown, ...(detail && fill('developer', { name: pick(detail, 'name') || detail.name_en })), isHidden: true };
     }
     if (isArticles) {
-      const articles: any[] = articleList?.results ?? [];
       const links = (items: any[]) => `<ul>${items.map((item) => `<li>${link(`articles/${item.slug}`, item.title)}: ${escapeHtml(item.summary)}</li>`).join('')}</ul>`;
       if (!name) return { ...seo.articles, path: page, only: 'ar', heading: ar.articles.title, body: links(articles), requests: ['articles/'], isHidden: !!articleList && !articles.length };
       // As with an app: when one article does not come, the list knows whether there is such a one
@@ -224,7 +224,7 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
     };
   };
 
-  return { ...describe(), lang, nav };
+  return { ...describe(), lang, nav, hasArticles: articles.length > 0 };
 };
 
 export const onRequest = async ({ request, next, waitUntil }: CFContext): Promise<Response> => {
@@ -248,7 +248,7 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   }
 
   const page = await pageOf(url, waitUntil);
-  const { lang, description, path, body = '', nav, icon, cover, only, requests = [], isMissing, isHidden } = page;
+  const { lang, hasArticles, description, path, body = '', nav, icon, cover, only, requests = [], isMissing, isHidden } = page;
   const title = fitTitle(page.title);
   const isPreview = url.hostname.endsWith('.pages.dev');
   const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
@@ -280,7 +280,7 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
 
   // Functions as the second argument: a "$" in a text is only a "$"
   const html = (await response.text())
-    .replace(/<html lang="ar"/, () => `<html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"`)
+    .replace(/<html lang="ar"/, () => `<html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"${hasArticles ? ' data-articles' : ''}`)
     .replace(/<!--page:[\s\S]*?<!--\/page-->/, () => head)
     .replace('<app-root></app-root>', () => `<app-root>${start}</app-root>`);
 
