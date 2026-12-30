@@ -317,6 +317,7 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   const html = (await response.text())
     .replace(/<html lang="ar"/, () => `<html lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"${hasArticles ? ' data-articles' : ''}`)
     .replace(/<!--page:[\s\S]*?<!--\/page-->/, () => head)
+    .replace(/initial-scale=1(?=")/, path === 'mushaf' ? '$&, viewport-fit=cover' : '$&') // as mushaf.component.ts
     .replace('<app-root></app-root>', () => `<app-root>${start}</app-root>`);
 
   const headers = new Headers(response.headers);

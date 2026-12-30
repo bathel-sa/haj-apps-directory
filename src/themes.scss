@@ -621,6 +621,10 @@ html, body {
 @media (max-width: 820px), (max-height: 520px) {
   :root:has(app-mushaf) {
     --bg-color: #fffdf6;
+    // A browser shrinks its bar only when the page itself scrolls, so there is room for that behind the mushaf
+    min-height: 200vh;
+    overscroll-behavior: none;
+    scrollbar-width: none;
   }
 }
 

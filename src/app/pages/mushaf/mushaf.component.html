@@ -139,7 +139,7 @@
         @for (leaf of leaves(); track leaf.pages[0]) {
           <div class="leaf" [style.--at]="leaf.at" [attr.inert]="leaf.at ? '' : null">
             @for (number of leaf.pages; track number) {
-              <section class="paper" [class.saved-page]="number === bookmark()">
+              <section class="paper" [class.saved-page]="number === bookmark()" [class.larger]="step()">
                 @let place = placeOf(number);
                 <p class="caption">
                   @if (place) {
@@ -257,6 +257,8 @@
     </div>
   </div>
 </main>
+
+<div class="bar-colour" aria-hidden="true"></div>
 
 @if (hint(); as key) {
   <p class="hint" role="status">{{ "mushaf." + key | translate: { number: bookmark() } }}</p>

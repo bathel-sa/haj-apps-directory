@@ -65,7 +65,8 @@ svg {
 }
 
 .phone-head,
-.index-close {
+.index-close,
+.bar-colour {
   display: none;
 }
 
@@ -628,7 +629,7 @@ app-mushaf-page {
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: env(safe-area-inset-top) 0 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border-radius: 0;
     background: $paper;
   }
@@ -666,10 +667,23 @@ app-mushaf-page {
     backdrop-filter: blur(10px);
   }
 
+  // Safari 26 colours what is behind its bottom bar from the fixed element at the edge, and only when it finds one colour
+  // there: the page and the stage behind it are two. It asks for more than 10px (LocalFrameView::fixedContainerEdges).
+  // It reads the style, so nothing needs painting, and the page number under it stays in sight.
+  .bar-colour {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    height: 12px;
+    background: $paper;
+    background-clip: text;
+    pointer-events: none;
+  }
+
   .phone-head {
     top: env(safe-area-inset-top);
-    left: 8px;
-    right: 8px;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -710,26 +724,43 @@ app-mushaf-page {
   }
 
   .paper {
-    padding: 0 10px max(8px, env(safe-area-inset-bottom));
+    padding: 0 0 max(6px, env(safe-area-inset-bottom));
     border-radius: 0;
     box-shadow: none;
   }
 
   // The juz and the surah stay with the page; they make way for the buttons while these show
   .caption {
-    align-items: center;
     box-sizing: border-box;
-    height: 48px;
-    padding: 0 52px;
+    height: 24px;
+    padding: 12px 62px 0; // level with the buttons, over the blank top of the page
     font-size: 15px;
     font-weight: 500;
     transition: padding 0.25s !important;
   }
 
+  // Words that scroll must not pass under them
+  .larger .caption,
+  .paper:has(.scrolls) .caption {
+    height: 36px;
+  }
+
+  .folio {
+    line-height: 10px;
+    opacity: 0; // the slider shows it too, in the same place
+  }
+
+  // iPhones have room below the page, over Safari's bar
+  @supports (-webkit-touch-callout: none) {
+    .paper {
+      padding-bottom: max(1px, env(safe-area-inset-bottom));
+    }
+  }
+
   .tools {
     bottom: max(12px, env(safe-area-inset-bottom));
-    left: 10px;
-    right: 10px;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
     display: grid;
     grid-template-columns: 54px minmax(0, 1fr) 54px;
     column-gap: 8px;
@@ -890,7 +921,9 @@ app-mushaf-page {
     position: absolute;
     inset: 48px 0 0;
     z-index: 2;
+    padding-right: max(16px, env(safe-area-inset-right));
     padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
     border-radius: 26px 26px 0 0;
     box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35);
     visibility: hidden;
@@ -918,7 +951,11 @@ app-mushaf-page {
     }
 
     .caption {
-      padding: 0 6px;
+      padding: 0 16px;
+    }
+
+    .folio {
+      opacity: 1;
     }
   }
 }

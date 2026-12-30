@@ -235,10 +235,15 @@ export class MushafComponent {
     // The live broadcast has its own sound
     const liveSheet = inject(LiveSheetService);
     effect(() => liveSheet.isOpen() && this.recitation.pause());
-    // On phones the mushaf covers the site, which must not scroll behind it
-    effect(() => (document.documentElement.style.overflow = this.isPhone() ? 'hidden' : ''));
+    // Safari 26 paints its own colour behind its bottom bar without viewport-fit=cover; the other pages do without,
+    // because it also puts them under the notch.
+    const coverSite = (isOn: boolean) => {
+      const fit = isOn ? ', viewport-fit=cover' : '';
+      document.querySelector('meta[name="viewport"]')!.setAttribute('content', `width=device-width, initial-scale=1${fit}`);
+    };
+    effect(() => coverSite(this.isPhone()));
     destroyRef.onDestroy(() => {
-      document.documentElement.style.overflow = '';
+      coverSite(false);
       clearTimeout(this.hintTimer);
       this.recitation.destroy();
     });
