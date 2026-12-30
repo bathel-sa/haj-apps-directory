@@ -31,6 +31,7 @@ MODELS = {
     ("submissions", "submissionstatuslog"): ("سجل حالة", "سجلات الحالات"),
     ("assistant", "assistantconversation"): ("محادثة", "محادثات المساعد"),
     ("home", "homesection"): ("قسم", "أقسام الصفحة الرئيسية"),
+    ("feedback", "message"): ("رسالة", "رسائل الزوار"),
     ("feedback", "apprating"): ("تقييم", "تقييمات التطبيقات"),
     ("feedback", "sitefeedback"): ("رأي في الموقع", "الآراء في الموقع"),
     ("feedback", "chooseranswer"): ("إجابة", "إجابات «ساعدني أختار»"),
@@ -136,6 +137,10 @@ class ArabicAdminSite(AdminSite):
     site_header = "لوحة إدارة دليل تطبيقات الحج والعمرة"
     site_title = "إدارة دليل الحج والعمرة"
     index_title = "لوحة التحكم"
+
+    def index(self, request, extra_context=None):
+        from core.dashboard import numbers  # the models are not loaded yet when Django reads this file
+        return super().index(request, {**(extra_context or {}), 'dash': numbers(request)})
 
     def get_app_list(self, request, app_label=None):
         app_list = super().get_app_list(request, app_label)

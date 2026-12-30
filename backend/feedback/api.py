@@ -3,23 +3,22 @@ Feedback API: ratings, poll votes, an opinion on the site and the answers of "he
 There are no accounts: a browser sends a random number, and only its hash is stored.
 """
 from datetime import timedelta
-from ipaddress import ip_network
-from typing import Set
+from typing import Annotated, Set
 
 from django.db.models import Avg, Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from ninja import Router, Schema
-from pydantic import UUID4, Field, StrictBool, model_validator
+from pydantic import UUID4, Field, StrictBool, StringConstraints, model_validator
 
 from apps.models import App, AppStage
-from apps.utils.user_agent_parser import get_client_ip, hash_ip_address
+from apps.utils.user_agent_parser import hash_network
 from home.api import shown
 from home.models import HomeSection, SectionType
 from .models import (
-    MIN_RATINGS, AppRating, ChooserAnswer, Language, PollVote, RatingStatus, RatingTag,
-    SiteFeedback, SiteReason, hash_device, recounted,
+    MIN_RATINGS, AppRating, ChooserAnswer, Language, Message, MessageTopic, PollVote, RatingStatus,
+    RatingTag, SiteFeedback, SiteReason, hash_device, recounted,
 )
 
 router = Router(tags=["Feedback"])
@@ -29,6 +28,8 @@ router = Router(tags=["Feedback"])
 # address, so nobody is refused.
 MAX_NEW_RATINGS = 30
 MAX_FOR_ONE_APP = MIN_RATINGS - 1
+# Messages from one address in an hour
+MAX_MESSAGES = 10
 
 
 class RatingIn(Schema):
@@ -64,12 +65,18 @@ class ChoiceIn(Schema):
     lang: Language
 
 
-def _hash_network(request):
-    """The visitor's address, unreadable and different every day."""
-    address = get_client_ip(request) or ''
-    if ':' in address:  # a home with IPv6 has countless addresses, all in one /64
-        address = str(ip_network(f'{address}/64', strict=False))
-    return hash_ip_address(address) or ''
+class MessageIn(Schema):
+    topic: MessageTopic
+    # PostgreSQL refuses \0
+    text: Annotated[str, StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=2000, pattern=r'^[^\x00]*$'
+    )]
+    contact: Annotated[str, StringConstraints(
+        strip_whitespace=True, max_length=120, pattern=r'^[^\x00]*$'
+    )] = ''
+    lang: Language
+    # People do not see this field
+    website: str = ''
 
 
 def _get_app(slug):
@@ -110,7 +117,7 @@ def rate_app(request, slug: str, data: RatingIn):
     with recounted(App.objects.filter(pk=app.pk)):
         # A changed rating keeps its status: held stays held.
         if not AppRating.objects.filter(app=app, device=device).update(updated_at=now, **answer):
-            ip_hash = _hash_network(request)
+            ip_hash = hash_network(request)
             # shortcut: ratings of different apps at the same moment can pass the limit by a few.
             today = AppRating.objects.filter(ip_hash=ip_hash)
             is_held = (
@@ -191,6 +198,19 @@ def log_choice(request, data: ChoiceIn):
     """Store what a visitor looked for in "help me choose", without the device."""
     ChooserAnswer.objects.create(**data.dict())
     return {}
+
+
+@router.post("/messages/", response={204: None, 429: None})
+def send_message(request, data: MessageIn):
+    """Write to the team; the admin shows the messages."""
+    if data.website:  # a robot, which must not learn that it was found out
+        return 204, None
+    ip_hash = hash_network(request)
+    hour_ago = timezone.now() - timedelta(hours=1)
+    if Message.objects.filter(ip_hash=ip_hash, created_at__gt=hour_ago).count() >= MAX_MESSAGES:
+        return 429, None
+    Message.objects.create(ip_hash=ip_hash, **data.dict(exclude={'website'}))
+    return 204, None
 
 
 @router.delete("/devices/{device}/", response={204: None})

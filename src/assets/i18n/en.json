@@ -211,9 +211,16 @@
         ]
       },
       {
-        "title": "Visits to app pages",
+        "title": "Your message in “Contact us”",
         "text": [
-          "When you open the page of an app, we record the time, the country and what your browser tells us: its type, the type of your device and the page you came from. This shows us which apps are wanted most.",
+          "We store the text of your message, its topic, its time and the language of the page, and how to reach you if you wrote it. Only the Qasid team reads it, and we use your contact only to answer you.",
+          "With it we store a code made from the internet address, which changes every day, so that we can stop someone who sends many messages. To have your message deleted, write to us from the same page."
+        ]
+      },
+      {
+        "title": "Visits to the pages of the site",
+        "text": [
+          "When you open a page, we record the page, the time, the country and what your browser tells us: its type and version, and the type and operating system of your device. With the first page we also record the name of the site you came from. This shows us how many people visit and which pages are wanted most.",
           "With it we record a code made from the internet address, which changes every day, not the address itself. Our server also keeps a technical log of requests, with a part of the address, never all of it."
         ]
       },
@@ -258,7 +265,7 @@
       "title": "Delete your data",
       "text": [
         "We delete from our server all the ratings, votes and opinions sent from this browser, and the random number from the browser.",
-        "The record of visits to app pages does not carry this number, so we do not know what in it is yours, and it is not deleted. You can clear everything else in your browser settings."
+        "The record of visits and the messages in “Contact us” do not carry this number, so we do not know what in them is yours, and they are not deleted. You can clear everything else in your browser settings."
       ],
       "nothing": "You have not sent us any answer from this browser. Once you do, a button to delete it appears here.",
       "button": "Delete my ratings and data",
@@ -602,12 +609,36 @@
     }
   },
   "contactUs": {
-    "title": "Contact Us",
-    "message": "We are happy to hear from you to answer your questions or receive your suggestions for improving the Hajj applications guide.",
-    "email": "Contact Us via Email",
-    "appRequests": "Submit an App",
-    "app-request": "Request App",
-    "app-request-form": "Request Form"
+    "title": "Contact us",
+    "message": "Suggest an app, point out a mistake, or write to us about anything. Your message goes straight to the Qasid team.",
+    "topic": "What is it about?",
+    "topics": {
+      "app": "Suggest an app",
+      "mistake": "Something to correct",
+      "problem": "A problem on the site",
+      "idea": "An idea",
+      "partner": "Partnership",
+      "other": "Something else"
+    },
+    "text": "Your message",
+    "hints": {
+      "app": "The name of the app, its link if you have it, and how it helps pilgrims.",
+      "mistake": "Where is the mistake, and what is right?",
+      "problem": "What happened, and on which page?",
+      "idea": "What would you like to find in Qasid?",
+      "partner": "Tell us about your organization and your idea.",
+      "other": "Write what you like."
+    },
+    "contact": "Your email or phone (optional)",
+    "contactHint": "Only if you would like a reply.",
+    "send": "Send",
+    "sending": "Sending…",
+    "done": "Your message has arrived",
+    "thanks": "Thank you. The Qasid team reads every message.",
+    "again": "Send another message",
+    "failed": "The message was not sent. Check your connection and try again.",
+    "tooMany": "Many messages came from your network. Try again in an hour.",
+    "privacy": "We ask for no name and no account."
   },
   "aboutUs": {
     "title": "The most comprehensive guide to the best Hajj apps in the world",

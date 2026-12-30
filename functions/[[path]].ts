@@ -82,10 +82,10 @@ const articleBody = (parts: any[], appLink: (slug: string, why: string) => strin
 
 /**
  * Null when the API has no such thing, and when it does not answer.
- * An answer is kept for a day. One older than `seconds` is still used, and renewed after the page has gone out, so
+ * An answer is kept for a day. One older than five minutes is still used, and renewed after the page has gone out, so
  * that readers do not wait for the API.
  */
-const read = async (waitUntil: CFContext['waitUntil'], path: string, seconds = 300): Promise<any> => {
+const read = async (waitUntil: CFContext['waitUntil'], path: string): Promise<any> => {
   const cache: Cache = (caches as any).default;
   const key = `${SITE}/_kept/${path}`;
   const renew = async () => {
@@ -104,7 +104,7 @@ const read = async (waitUntil: CFContext['waitUntil'], path: string, seconds = 3
   };
   const kept = await cache.match(key);
   if (!kept) return renew();
-  if (Date.now() - Number(kept.headers.get('X-Kept-At')) > seconds * 1000) waitUntil(renew());
+  if (Date.now() - Number(kept.headers.get('X-Kept-At')) > 300_000) waitUntil(renew());
   return kept.json();
 };
 
@@ -120,9 +120,8 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
   const [appList, categories, detail, articleList] = await Promise.all([
     read(waitUntil, 'apps/'),
     read(waitUntil, 'categories/'),
-    // shortcut: the API counts each of these as a view of the app, so renew once an hour until it can tell them apart
     page === 'app' && slug
-      ? read(waitUntil, `apps/${encodeURIComponent(slug)}`, 3600)
+      ? read(waitUntil, `apps/${encodeURIComponent(slug)}`)
       : page === 'developer'
         ? read(waitUntil, `developers/${encodeURIComponent(name)}`)
         : isArticles && name && read(waitUntil, `articles/${encodeURIComponent(name)}`),
@@ -264,6 +263,8 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   // As in app.routes.ts; not a 301, which browsers keep even if the page comes back next Ramadan
   const [, ramadanIn] = url.pathname.match(/^\/(ar|en|ur)\/ramadan\/?$/) ?? [];
   if (ramadanIn) return Response.redirect(`${url.origin}/${ramadanIn}`, 302);
+  const [, requestIn] = url.pathname.match(/^\/(ar|en|ur)\/request\/?$/) ?? [];
+  if (requestIn) return Response.redirect(`${url.origin}/${requestIn}/contact-us`, 301);
   if (url.pathname === '/llms.txt') return new Response(await guideForAgents(waitUntil), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const response = await next();
   if (url.pathname === '/sitemap.xml') {

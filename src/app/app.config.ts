@@ -39,7 +39,7 @@ import {
   CloudUploadOutline,
   LoadingOutline
 } from '@ant-design/icons-angular/icons';
-import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned, BookOpen, Ambulance, Languages, Bus, TrainFront, MapPin, HeartPulse, FileCheck, Compass, MoonStar, Phone, CircleHelp, Pause, Play } from 'lucide-angular';
+import { LucideAngularModule, Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, MapPinned, BookOpen, Ambulance, Languages, Bus, TrainFront, MapPin, HeartPulse, FileCheck, Compass, MoonStar, Phone, CircleHelp, Pause, Play } from 'lucide-angular';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -145,7 +145,7 @@ export const appConfig: ApplicationConfig = {
         LinkOutline, AppstoreOutline, CodeOutline, PictureOutline, FileTextOutline,
         SendOutline, CloudUploadOutline, LoadingOutline
       ]),
-      LucideAngularModule.pick({ Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, Twitter, Linkedin, MapPinned, BookOpen, Ambulance, Languages, Bus, TrainFront, MapPin, HeartPulse, FileCheck, Compass, MoonStar, Phone, CircleHelp, Pause, Play }),
+      LucideAngularModule.pick({ Menu, X, Globe, Home, Info, Mail, Users, PlusCircle, ExternalLink, ChevronRight, ChevronDown, Search, MapPinned, BookOpen, Ambulance, Languages, Bus, TrainFront, MapPin, HeartPulse, FileCheck, Compass, MoonStar, Phone, CircleHelp, Pause, Play }),
       TranslateModule.forRoot({
         loader: {
           provide: TranslateLoader,

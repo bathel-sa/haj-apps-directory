@@ -1,0 +1,67 @@
+{% extends "admin/index.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}">{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block content %}
+<div id="content-main" class="dash">
+  <div class="head">
+    <p class="since">
+      أرقام تقريبية: كل زائر يُحسب مرة في اليوم، بدون البرامج الآلية.
+      {% if dash.started %}منذ {{ dash.started|date:"j F Y" }} نعدّ كل صفحات الموقع ولا نعدّ من سجّل دخوله هنا، وقبله صفحات التطبيقات فقط.{% endif %}
+    </p>
+    <nav class="period" aria-label="الفترة">
+      {% for period in dash.periods %}<a href="?days={{ period.days }}"{% if period.is_on %} aria-current="true"{% endif %}>{{ period.name }}</a>{% endfor %}
+    </nav>
+  </div>
+  <div class="grid">
+    <div class="card tile"><span>زوار اليوم</span><strong>{{ dash.today }}</strong><small>أمس: {{ dash.yesterday }}</small></div>
+    <div class="card tile"><span>زوار آخر {{ dash.period }}</span><strong>{{ dash.visitors }}</strong><small>الفترة السابقة: {{ dash.earlier }}</small></div>
+    <div class="card tile"><span>الصفحات المفتوحة</span><strong>{{ dash.pages }}</strong><small>لكل زائر: {{ dash.pages_each }}</small></div>
+    {% if dash.sees_messages %}
+    <a class="card tile" href="{% url 'admin:feedback_message_changelist' %}?status__exact=new"><span>رسائل جديدة</span><strong>{{ dash.new_messages }}</strong><em>افتح الرسائل</em></a>
+    {% endif %}
+
+    <section class="card wide">
+      <h2>الزوار في اليوم</h2>
+      <ul class="days{% if dash.chart|length > 7 %} many{% endif %}" dir="ltr">
+        {% for day in dash.chart %}<li style="--h: {{ day.height }}%" tabindex="0" aria-label="{{ day.date }}: {{ day.count }}"><b dir="rtl"{% if day.is_named %} class="named"{% endif %}><span>{{ day.date }}: </span>{{ day.count }}</b><i></i>{% if day.is_dated %}<small dir="rtl">{{ day.date }}</small>{% endif %}</li>{% endfor %}
+      </ul>
+    </section>
+
+    {% if dash.sees_messages %}
+    <section class="card">
+      <h2>رسائل الزوار</h2>
+      <ul class="letters">
+        {% for message in dash.messages %}
+        <li><a href="{% url 'admin:feedback_message_change' message.pk %}"><small>{{ message.get_topic_display }} · {{ message.created_at|date:"j F، g:i A" }}{% if message.status == 'new' %} · <b>جديدة</b>{% endif %}</small><p dir="auto">{{ message.text }}</p></a></li>
+        {% empty %}<li class="none">لا رسائل بعد.</li>{% endfor %}
+      </ul>
+      <a class="more" href="{% url 'admin:feedback_message_changelist' %}">كل الرسائل</a>
+    </section>
+    {% endif %}
+    <section class="card">
+      <h2>ينتظرك</h2>
+      <ul class="waits">
+        {% for item in dash.waiting %}<li><a href="{{ item.url }}"><b>{{ item.count }}</b>{{ item.name }}</a></li>
+        {% empty %}<li class="none">لا شيء الآن.</li>{% endfor %}
+      </ul>
+    </section>
+
+    {% for list in dash.lists %}
+    <section class="card{% if list.is_third %} third{% endif %}">
+      <h2>{{ list.name }}</h2>
+      <ol class="bars">
+        {% for row in list.rows %}<li><span{% if list.is_country %} data-country{% endif %}>{{ row.name }}</span><b>{{ row.count }}</b><i style="--w: {{ row.width }}%"></i></li>
+        {% empty %}<li class="none">لا بيانات في هذه الفترة.</li>{% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="sections">{% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}</div>
+</div>
+<script>
+  const names = new Intl.DisplayNames(['ar'], { type: 'region' });
+  document.querySelectorAll('[data-country]').forEach((cell) => { if (/^[A-Z]{2}$/.test(cell.textContent)) cell.textContent = names.of(cell.textContent); });
+</script>
+{% endblock %}
+{% block sidebar %}{% endblock %}

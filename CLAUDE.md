@@ -185,9 +185,8 @@ All routes follow `/:lang/:page` pattern with language prefix (`en`/`ar`). Route
 | `/:lang/developer/:developer` | DeveloperComponent | Developer profile |
 | `/:lang/submit-app` | SubmitAppComponent | App submission form |
 | `/:lang/track-submission` | TrackSubmissionComponent | Track submission status |
-| `/:lang/request` | RequestFormComponent | Request form |
 | `/:lang/about-us` | AboutUsComponent | About page |
-| `/:lang/contact-us` | ContactUsComponent | Contact page |
+| `/:lang/contact-us` | ContactUsComponent | One form for every message; they are read at `/admin/feedback/message/` |
 | `/:lang/search-comparison` | SearchComparisonComponent | Search comparison (hides chrome) |
 | `/:lang/choose` | ChooseComponent | "Help me choose": three questions, answers in the query string |
 | `/:lang/bag` | BagComponent | The visitor's bag, kept in the browser; `?apps=` is a shared bag |
@@ -276,7 +275,8 @@ Django REST backend with endpoints:
 - `GET /api/submissions/track/{trackingId}` - Track submission
 - `GET /api/home/` - Home page sections, managed at `/admin/home/homesection/`. The banner (`spotlight`) has `slides`: apps and advertisements (`HomeBanner`) in one order
 - `GET /api/articles/`, `GET /api/articles/{slug}` - Articles, written and ordered at `/admin/articles/article/` (`backend/articles/`). A part keeps `**bold**` and `[words](link)`, read by `src/app/services/rich-text.ts` and checked in `ArticlePart.clean`
-- `/api/feedback/` - Ratings, poll votes and "did you find what you need?", without accounts (`backend/feedback/`)
+- `/api/feedback/` - Ratings, poll votes, "did you find what you need?" and messages, without accounts (`backend/feedback/`)
+- `POST /api/visits/` - Counts a page once a day for each visitor (`backend/apps/api/visits.py`); the numbers are on the first page of the admin (`backend/core/dashboard.py`)
 
 Notes on feedback:
 - `App.avg_rating` and `App.review_count` are counted from the visitors' ratings. Never set them by hand; `python manage.py recount_ratings` counts them again.

@@ -1,80 +1,54 @@
-<div class="contact-us-page">
-  <!-- Page-level backgrounds (same as about-us) -->
-  <div class="page-background-left">
-    <span class="ellipse-small"></span>
+@if (state() === "done") {
+  <div class="done">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+    <h1 tabindex="-1">{{ "contactUs.done" | translate }}</h1>
+    <p class="lead">{{ "contactUs.thanks" | translate }}</p>
+    <button type="button" class="pill" (click)="go('writing')">{{ "contactUs.again" | translate }}</button>
   </div>
-  <div class="page-background-right">
-    <span class="ellipse-small"></span>
-  </div>
+} @else {
+  <h1 tabindex="-1">{{ "contactUs.title" | translate }}</h1>
+  <p class="lead">{{ "contactUs.message" | translate }}</p>
 
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-content">
-      <h1>{{ "contactUs.title" | translate }}</h1>
-      <p class="description">{{ "contactUs.message" | translate }}</p>
-    </div>
-  </section>
+  <form (submit)="send($event)">
+    <fieldset>
+      <legend>{{ "contactUs.topic" | translate }}</legend>
+      <div class="topics">
+        @for (name of topics; track name) {
+          <label>
+            <input type="radio" name="topic" [value]="name" required (change)="topic.set(name)" />
+            <span>{{ "contactUs.topics." + name | translate }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
 
-  <!-- Contact Cards -->
-  <div class="cards-container">
-    <div class="contact-cards">
-      <a
-        href="https://docs.google.com/forms/d/e/1FAIpQLScVcueRuAzWHk0f6Oj3p-P45-TQLzRTO60TPYY0AjZQxMCc7Q/viewform"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="contact-card"
-      >
-        <span class="card-arrow">&#x203a;</span>
-        <div class="card-content">
-          <h3>{{ "contactUs.app-request-form" | translate }}</h3>
-          <p>{{ "contactUs.app-request" | translate }}</p>
-        </div>
-        <span class="card-icon">
-          <img
-            src="assets/images/mail-02.svg"
-            alt="Email icon"
-            onerror="this.outerHTML = '&#9993;'"
-          />
-        </span>
-      </a>
+    <label class="field">
+      <b>{{ "contactUs.text" | translate }}</b>
+      <textarea
+        name="text"
+        rows="5"
+        minlength="3"
+        maxlength="2000"
+        required
+        [placeholder]="'contactUs.hints.' + (topic() || 'other') | translate"
+      ></textarea>
+    </label>
 
-      <a href="mailto:info@hadiyah.org.sa" class="contact-card">
-        <span class="card-arrow">&#x203a;</span>
-        <div class="card-content">
-          <h3>info&#64;hadiyah.org.sa</h3>
-          <p>{{ "contactUs.email" | translate }}</p>
-        </div>
-        <span class="card-icon">
-          <img
-            src="assets/images/mail-02.svg"
-            alt="Email icon"
-            onerror="this.outerHTML = '&#9993;'"
-          />
-        </span>
-      </a>
-    </div>
-  </div>
-  <!-- Social Section -->
-  <div class="social-section">
-    <div class="social-links-container">
-      <a
-        href="https://x.com/BathelFdn"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-icon-card twitter"
-        aria-label="X (Twitter)"
-      >
-        <lucide-icon name="twitter" [size]="24"></lucide-icon>
-      </a>
-      <a
-        href="https://www.linkedin.com/company/bathelfdn/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-icon-card linkedin"
-        aria-label="LinkedIn"
-      >
-        <lucide-icon name="linkedin" [size]="24"></lucide-icon>
-      </a>
-    </div>
-  </div>
-</div>
+    <label class="field">
+      <b>{{ "contactUs.contact" | translate }}</b>
+      <input name="contact" maxlength="120" autocomplete="email" aria-describedby="contact-hint" />
+      <small id="contact-hint">{{ "contactUs.contactHint" | translate }}</small>
+    </label>
+
+    <!-- People do not see it; a robot fills it in -->
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    @if (state() === "failed" || state() === "tooMany") {
+      <p class="failure" role="alert">{{ "contactUs." + state() | translate }}</p>
+    }
+    <button type="submit" class="pill" [attr.aria-busy]="state() === 'sending'">
+      {{ (state() === "sending" ? "contactUs.sending" : "contactUs.send") | translate }}
+    </button>
+    <p class="note">{{ "contactUs.privacy" | translate }}</p>
+  </form>
+}

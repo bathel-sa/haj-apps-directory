@@ -1429,6 +1429,10 @@ nz-footer.main-footer {
       color: var(--text-secondary, #666);
       font-weight: 500;
 
+      span {
+        display: inline-block; // the links go to the next line together
+      }
+
       a {
         padding: 14px 6px;
         font-size: 14px;
@@ -1464,23 +1468,6 @@ nz-footer.main-footer {
       }
     }
 
-    .social-icons {
-      display: flex;
-      gap: 16px;
-    }
-
-    .social-icon {
-      color: var(--text-secondary, #666);
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      &:hover {
-        color: var(--primary-color, #a0533b);
-        transform: translateY(-2px);
-      }
-    }
   }
 
   .footer-open-source {

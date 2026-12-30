@@ -21,6 +21,9 @@ Pillow==11.3.0
 # Extensions
 django-extensions==4.1
 
+# Visitors: robots and devices
+user-agents==2.2.0
+
 # Filtering & Search
 django-filter==24.3
 

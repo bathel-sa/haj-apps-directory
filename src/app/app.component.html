@@ -519,27 +519,10 @@
                 ? "جميع الحقوق محفوظة © " + hijriYear.arab + "هـ"
                 : "All rights reserved © " + hijriYear.latn + " AH"
             }}</span>
-            · <a [routerLink]="['/', currentLang, 'privacy']">{{ "privacy.title" | translate }}</a>
-          </div>
-          <div class="social-icons">
-            <a
-              href="https://x.com/BathelFdn"
-              target="_blank"
-              rel="noopener"
-              class="social-icon"
-              aria-label="X (Twitter)"
-            >
-              <lucide-icon name="twitter" [size]="18"></lucide-icon>
-            </a>
-            <a
-              href="https://www.linkedin.com/company/bathelfdn/"
-              target="_blank"
-              rel="noopener"
-              class="social-icon"
-              aria-label="LinkedIn"
-            >
-              <lucide-icon name="linkedin" [size]="18"></lucide-icon>
-            </a>
+            <span>
+              <a [routerLink]="['/', currentLang, 'privacy']">{{ "privacy.title" | translate }}</a> ·
+              <a [routerLink]="['/', currentLang, 'contact-us']">{{ "footer.contact_us" | translate }}</a>
+            </span>
           </div>
         </div>
       </div>
