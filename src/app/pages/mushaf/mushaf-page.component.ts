@@ -23,6 +23,8 @@ import { MushafStore } from './mushaf-store';
 const printedSides = (page: number) => (page < 3 ? [8.3, 8.3] : page % 2 ? [4.9, 11.7] : [6.8, 9.8]);
 /** What a phone leaves of them; a few signs reach into it */
 const PHONE_SIDE_PX = 6;
+/** The frame of a surah that opens a page of larger words rises this much above the name */
+const FRAME_RISE_PX = 10;
 /** Width over height of the frame around the name of a surah */
 const FRAME_RATIO = 846.3 / 95.5;
 const HOLD_MS = 450;
@@ -168,7 +170,7 @@ export class MushafPageComponent {
     const zoom = this.step() ? page.zoomAtStep(printed, this.step()) : 1;
     const layout = page.layout(
       // The name of a surah keeps its printed size, to stay inside its frame
-      zoom > 1 ? { ...width, reflow: { zoom }, bannerZoom: 1 } : printed,
+      zoom > 1 ? { ...width, padTop: FRAME_RISE_PX, reflow: { zoom }, bannerZoom: 1 } : printed,
     );
     const height = zoom > 1 ? Math.max(layout.contentH, viewportH) : pageH;
     this.height.set(height);
