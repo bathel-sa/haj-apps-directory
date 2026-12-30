@@ -41,7 +41,6 @@ const EN_TRANSLATIONS = {
     about_us: "About Us",
     contact_us: "Contact Us",
     submit_app: "Submit an App",
-    sponsored_by: "Platform Sponsored by",
   },
   appList: {
     search: {
@@ -325,7 +324,6 @@ const AR_TRANSLATIONS = {
     about_us: "عن المشروع",
     contact_us: "تواصل معنا",
     submit_app: "أضف تطبيقك",
-    sponsored_by: "المنصة برعاية",
   },
   appList: {
     search: {
