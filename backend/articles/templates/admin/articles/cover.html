@@ -1,0 +1,14 @@
+<div class="cover" data-cover>
+  <div class="cover-views"{% if not widget.value %} hidden{% endif %}>
+    <figure>
+      <div class="cover-whole"><img src="{% if widget.value %}{{ widget.value.url }}{% endif %}" alt=""><button type="button" class="cover-dot" aria-label="أهم جزء في الصورة. حرّكه بالأسهم"></button></div>
+      <figcaption>اسحب الدائرة إلى أهم جزء في الصورة</figcaption>
+    </figure>
+    <figure><img class="cover-wide" src="{% if widget.value %}{{ widget.value.url }}{% endif %}" alt=""><figcaption>داخل المقال</figcaption></figure>
+    <figure><img class="cover-square" src="{% if widget.value %}{{ widget.value.url }}{% endif %}" alt=""><figcaption>في قائمة المقالات</figcaption></figure>
+  </div>
+  <div class="cover-actions">
+    <label class="article-button">{% if widget.value %}غيّر الصورة{% else %}اختر صورة{% endif %}<input type="file" accept="image/png,image/jpeg,image/webp" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}></label>
+    {% if widget.is_initial and not widget.required %}<label><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"> احذف الصورة عند الحفظ</label>{% endif %}
+  </div>
+</div>

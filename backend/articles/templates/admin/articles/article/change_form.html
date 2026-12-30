@@ -1,0 +1,10 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}
+<li><a href="{{ preview_url }}" target="_blank" rel="noopener" id="article-preview">معاينة المقال</a></li>
+{{ block.super }}
+{% endblock %}
+{% block submit_buttons_bottom %}
+{{ article_apps|json_script:"article-apps" }}
+{{ block.super }}
+<div class="submit-row"><input type="submit" name="_preview" value="احفظ وشاهد المعاينة"></div>
+{% endblock %}

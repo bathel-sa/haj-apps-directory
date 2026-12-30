@@ -15,6 +15,7 @@ from submissions.api.controllers import router as submissions_router
 from assistant.api import router as assistant_router
 from home.api import router as home_router
 from feedback.api import router as feedback_router
+from articles.api import router as articles_router
 
 
 class UnicodeJSONRenderer(JSONRenderer):
@@ -51,3 +52,4 @@ api.add_router("/admin", admin_router)
 api.add_router("/assistant", assistant_router)
 api.add_router("/home", home_router)
 api.add_router("/feedback", feedback_router)
+api.add_router("/articles", articles_router)

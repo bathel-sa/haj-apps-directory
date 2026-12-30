@@ -192,6 +192,7 @@ All routes follow `/:lang/:page` pattern with language prefix (`en`/`ar`). Route
 | `/:lang/choose` | ChooseComponent | "Help me choose": three questions, answers in the query string |
 | `/:lang/bag` | BagComponent | The visitor's bag, kept in the browser; `?apps=` is a shared bag |
 | `/:lang/privacy` | PrivacyComponent | Privacy page, with a button that deletes the visitor's answers |
+| `/ar/articles`, `/ar/articles/:slug` | ArticlesComponent, ArticleComponent | Articles, in Arabic alone |
 | `/:lang/ramadan` | RamadanComponent | Dedicated Ramadan page (hides footer) |
 | `/:lang/:category` | AppListComponent | **Must be LAST** - generic category listing |
 | `**` | Redirect to `/ar` | Fallback |
@@ -274,6 +275,7 @@ Django REST backend with endpoints:
 - `POST /api/submissions/` - Submit new app
 - `GET /api/submissions/track/{trackingId}` - Track submission
 - `GET /api/home/` - Home page sections, managed at `/admin/home/homesection/`. The banner (`spotlight`) has `slides`: apps and advertisements (`HomeBanner`) in one order
+- `GET /api/articles/`, `GET /api/articles/{slug}` - Articles, written and ordered at `/admin/articles/article/` (`backend/articles/`). A part keeps `**bold**` and `[words](link)`, read by `src/app/services/rich-text.ts` and checked in `ArticlePart.clean`
 - `/api/feedback/` - Ratings, poll votes and "did you find what you need?", without accounts (`backend/feedback/`)
 
 Notes on feedback:

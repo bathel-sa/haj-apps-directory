@@ -36,7 +36,7 @@ def make_preview_token():
     return signing.dumps('home', salt=PREVIEW_SALT)
 
 
-def _is_preview(token):
+def is_preview_token(token):
     try:
         signing.loads(token, salt=PREVIEW_SALT, max_age=PREVIEW_MAX_AGE)
         return True
@@ -135,7 +135,7 @@ def get_home(request, preview: str = ""):
         'slug', 'created_at', 'view_count', 'avg_rating', 'review_count'
     )
     active = Category.objects.filter(is_active=True)
-    is_preview = _is_preview(preview)
+    is_preview = is_preview_token(preview)
     sections = shown(HomeSection.objects, is_preview).prefetch_related(
         Prefetch('category', active.prefetch_related(Prefetch('apps', published))),
         Prefetch('items__app', published),

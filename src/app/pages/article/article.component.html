@@ -1,0 +1,136 @@
+<div class="column">
+  <a class="back" routerLink="/ar/articles" queryParamsHandling="preserve">{{ "articles.title" | translate }}</a>
+  @if (problem(); as problem) {
+    <div class="message" role="alert">
+      <h1 tabindex="-1">{{ (problem === "missing" ? "articles.missing" : "articles.failed") | translate }}</h1>
+      @if (problem === "missing") {
+        <p>{{ "articles.missingText" | translate }}</p>
+        <a class="action" routerLink="/ar/articles">{{ "articles.all" | translate }}</a>
+      } @else {
+        <button type="button" class="action" (click)="load()">{{ "articles.retry" | translate }}</button>
+      }
+    </div>
+  } @else if (head(); as head) {
+    <article>
+      <h1 tabindex="-1">{{ head.title }}</h1>
+      <p class="summary">{{ head.summary }}</p>
+      <app-article-byline [date]="head.date" [reviewer]="reviewer()" />
+      @if (head.image) {
+        <img
+          class="cover"
+          alt=""
+          fetchpriority="high"
+          [src]="head.image"
+          [style.object-position]="head.focus[0] + '% ' + head.focus[1] + '%'"
+        />
+      }
+
+      @for (part of article()?.parts; track $index) {
+        @if (part.title && !["image", "sources"].includes(part.type)) {
+          <h2>{{ part.title }}</h2>
+        }
+        @switch (part.type) {
+          @case ("text") {
+            @for (row of part.rows; track $index) {
+              <p><app-rich-text [line]="row[0]" /></p>
+            }
+          }
+          @case ("note") {
+            <div class="note">
+              @for (row of part.rows; track $index) {
+                <p><app-rich-text [line]="row[0]" /></p>
+              }
+            </div>
+          }
+          @case ("bullets") {
+            <ul class="bullets">
+              @for (row of part.rows; track $index) {
+                <li><app-rich-text [line]="row[0]" /></li>
+              }
+            </ul>
+          }
+          @case ("steps") {
+            <ol class="steps">
+              @for (row of part.rows; track $index) {
+                <li><app-rich-text [line]="row[0]" /></li>
+              }
+            </ol>
+          }
+          @case ("checklist") {
+            <ul class="checklist">
+              @for (row of part.rows; track $index) {
+                <li [class.done]="isTicked(row[0])">
+                  <label>
+                    <input type="checkbox" [checked]="isTicked(row[0])" (change)="tick(row[0])" />
+                    <span><app-rich-text [line]="row[0]" /></span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+          @case ("apps") {
+            <ul class="apps">
+              @for (item of appsOf(part); track item.app.slug) {
+                <li>
+                  <a routerLink="/ar/app/{{ item.app.slug }}" fragment="downloads">
+                    <img alt="" width="56" height="56" loading="lazy" decoding="async" [src]="item.app.applicationIcon" />
+                    <span class="name"><strong>{{ item.name }}</strong><span>{{ item.description }}</span></span>
+                    <span class="download">{{ "articles.download" | translate }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          @case ("calls") {
+            <ul class="calls">
+              @for (row of part.rows; track $index) {
+                <li [class.urgent]="urgent.includes(row[0])">
+                  <a href="tel:{{ row[0] }}"><bdi dir="ltr" [class.long]="row[0].length > 6">{{ row[0] }}</bdi><span>{{ row[1] }}</span></a>
+                </li>
+              }
+            </ul>
+          }
+          @case ("faq") {
+            <div class="faq">
+              @for (row of part.rows; track $index) {
+                <details [open]="$first">
+                  <summary>{{ row[0] }}</summary>
+                  @for (line of row[1].split("\n"); track $index) {
+                    <p><app-rich-text [line]="line" /></p>
+                  }
+                </details>
+              }
+            </div>
+          }
+          @case ("sources") {
+            <details class="sources">
+              <summary><h2>{{ part.title || ("articles.sources" | translate) }}</h2></summary>
+              <ul>
+                @for (row of part.rows; track $index) {
+                  <li><a target="_blank" rel="noopener" [href]="row[1]">{{ row[0] }}</a></li>
+                }
+              </ul>
+            </details>
+          }
+          @case ("image") {
+            <img class="picture" loading="lazy" decoding="async" [src]="part.image" [alt]="part.title" />
+          }
+        }
+      }
+      @if (!article()) {
+        <div class="skeleton" aria-hidden="true"></div>
+      }
+    </article>
+
+    @if (article() && more().length) {
+      <section class="more">
+        <h2>{{ "articles.more" | translate }}</h2>
+        @for (other of more(); track other.slug) {
+          <app-article-card [article]="other" />
+        }
+      </section>
+    }
+  } @else {
+    <div class="skeleton" aria-hidden="true"></div>
+  }
+</div>

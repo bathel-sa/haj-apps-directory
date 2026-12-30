@@ -1,0 +1,118 @@
+// The colours come from the page. themes.scss sets `color: inherit` on every element, hence !important on colours.
+:host {
+  display: block;
+}
+
+a {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  color: inherit !important;
+  text-decoration: none;
+
+  :host(.lead) & {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #a87b1f;
+    outline-offset: 6px;
+    border-radius: 14px;
+  }
+
+  @media (hover: hover) {
+    &:hover h2 {
+      color: var(--link) !important;
+    }
+  }
+}
+
+.picture {
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tile);
+
+  :host(.lead) & {
+    aspect-ratio: 16 / 10;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.words {
+  align-self: center;
+
+  :host(:not(.lead)) & {
+    align-self: start;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+
+  :host(.lead) & {
+    font-size: 27px;
+    line-height: 1.45;
+  }
+}
+
+.summary {
+  display: block;
+  margin: 2px 0 5px;
+  color: var(--soft) !important;
+  font-size: 15.5px;
+  line-height: 1.6;
+
+  :host(.lead) & {
+    margin: 4px 0 8px;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 900px) {
+  a {
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 20px;
+
+    :host(.lead) & {
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 34px;
+    }
+  }
+
+  .picture {
+    :host(.lead) & {
+      aspect-ratio: 1;
+    }
+  }
+
+  h2 {
+    font-size: 22px;
+
+    :host(.lead) & {
+      font-size: 42px;
+      line-height: 1.35;
+    }
+  }
+
+  .summary {
+    font-size: 17px;
+
+    :host(.lead) & {
+      margin: 10px 0 14px;
+      font-size: 21px;
+    }
+  }
+}

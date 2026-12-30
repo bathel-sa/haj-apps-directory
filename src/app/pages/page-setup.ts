@@ -10,7 +10,7 @@ const leftAt = new Map<string, number>();
  * Sets the title and the description of a page from its block of texts. Opens it, and each of its steps, at the top
  * with the focus on the heading, where a screen reader goes on; Back returns to the place that was left.
  */
-export function setUpPage(name: 'choose' | 'bag'): void {
+export function setUpPage(name: 'choose' | 'bag' | 'articles'): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const router = inject(Router);
 

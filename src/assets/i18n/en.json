@@ -232,6 +232,7 @@
         "list": [
           "Your bag.",
           "Your bookmark in the Mushaf and the reciter you chose.",
+          "What you ticked in the checklists of the articles.",
           "A copy of your answers, to show them when you come back.",
           "A copy of the list of apps and of the home page, so that the site opens faster.",
           "The random number, sent only with your answers or with a request to delete them."
@@ -269,7 +270,7 @@
       "failed": "Your data could not be deleted."
     },
     "contact": "A question about your data?",
-    "updated": "Last changed: 28 December 2026"
+    "updated": "Last changed: 30 December 2026"
   },
   "banner": {
     "slide": "{{number}} of {{count}}",

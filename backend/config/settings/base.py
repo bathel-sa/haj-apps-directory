@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'assistant',  # Dalil Assistant - guided app recommendation flow
     'home',  # Home page sections built by the content team
     'feedback',  # Ratings, votes and opinions of visitors
+    'articles',  # Articles written by the content team
 ]
 
 MIDDLEWARE = [
