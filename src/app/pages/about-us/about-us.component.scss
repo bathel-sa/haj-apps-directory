@@ -7,9 +7,7 @@
 // ============================================
 // T006: COLOR VARIABLES
 // ============================================
-$color-ellipse-large: #080808;
-$color-ellipse-medium: #171818;
-$color-ellipse-small: #0b0c0c;
+$color-focus: #080808;
 
 $color-text-primary: #1a1a1a;
 $color-text-secondary: #666666;
@@ -24,15 +22,8 @@ $color-pill-border: #e0e0e0;
 
 $color-check-icon: #12bcac;
 
-// Group 2 - Gold/Beige ellipses (right side)
-$color-ellipse2-large: #f5eedb;
-$color-ellipse2-medium: #faaf41;
-$color-ellipse2-small: #faaf41;
-
 // Dark mode colors
-$dark-ellipse-large: #0d8a7d;
-$dark-ellipse-medium: #107a6e;
-$dark-ellipse-small: #bad2d0;
+$dark-accent: #0d8a7d;
 
 $dark-text-primary: #f0f0f0;
 $dark-text-secondary: #b3b3b3;
@@ -43,11 +34,6 @@ $dark-section-bg: #1f1f1f;
 
 $dark-pill-bg: #333333;
 $dark-pill-border: #444444;
-
-// Dark mode Group 2 colors
-$dark-ellipse2-large: #3d3626;
-$dark-ellipse2-medium: #b87a2e;
-$dark-ellipse2-small: #b87a2e;
 
 // Spacing
 $spacing-xs: 8px;
@@ -67,13 +53,12 @@ $spacing-xxl: 64px;
   background: #ffffff;
   border: none;
   outline: none;
-  overflow-x: hidden; // T052: Prevent horizontal overflow from ellipses
+  overflow-x: hidden;
 }
 
 // ============================================
-// T008: HERO SECTION WITH ELLIPSES
+// T008: HERO SECTION
 // ============================================
-// T060: Z-index hierarchy - content above fixed backgrounds
 .hero-section {
   position: relative;
   z-index: 1;
@@ -83,116 +68,6 @@ $spacing-xxl: 64px;
   justify-content: center;
   padding: 180px $spacing-md 0px;
   overflow: hidden;
-}
-
-// ============================================
-// PAGE-LEVEL BACKGROUNDS (T059)
-// Absolute position to span entire page and scroll with content
-// ============================================
-.page-background-left {
-  position: absolute;
-  width: 990px;
-  height: 990px;
-  left: -865px;
-  top: 260px;
-  opacity: 0.6;
-  transform: rotate(30deg);
-  pointer-events: none;
-  z-index: 0;
-
-  @media (max-width: 768px) {
-    opacity: 0.26;
-  }
-
-  // Ellipse 2 - large, heavily blurred; body ends at page x=125px so blur bleeds visibly
-  &::before {
-    content: "";
-    position: absolute;
-    width: 990px;
-    height: 990px;
-    left: 0;
-    top: 0;
-    background: $color-ellipse-large;
-    border-radius: 50%;
-    filter: blur(165px);
-  }
-
-  // Ellipse 1 - medium teal
-  &::after {
-    content: "";
-    position: absolute;
-    width: 584.05px;
-    height: 583.25px;
-    left: 257.72px;
-    top: 310.22px;
-    background: $color-ellipse-medium;
-    border-radius: 50%;
-    opacity: 0.7;
-    filter: blur(80px);
-  }
-
-  // Ellipse 3 - small teal
-  .ellipse-small {
-    position: absolute;
-    width: 301.65px;
-    height: 300.85px;
-    left: 450.6px;
-    top: 503.1px;
-    background: $color-ellipse-small;
-    border-radius: 50%;
-    filter: blur(40px);
-  }
-}
-
-.page-background-right {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-
-  // Large ellipse - #F5EEDB with blur (positioned RIGHT side, heavily cropped)
-  &::before {
-    content: "";
-    position: absolute;
-    width: 990px;
-    height: 990px;
-    right: -700px;
-    top: -160px;
-    background: $color-ellipse2-large;
-    filter: blur(200px);
-    transform: rotate(-135deg);
-    border-radius: 50%;
-    opacity: 0.78;
-  }
-
-  // Medium ellipse - #FAAF41 with opacity and blur (positioned RIGHT side)
-  &::after {
-    content: "";
-    position: absolute;
-    width: 584px;
-    height: 583px;
-    right: -400px;
-    top: 101px;
-    background: $color-ellipse2-medium;
-    opacity: 0.4;
-    filter: blur(80px);
-    transform: rotate(-135deg);
-    border-radius: 50%;
-  }
-
-  // Small gold ellipse - using span element (positioned RIGHT side, with blur)
-  .ellipse-small {
-    position: absolute;
-    width: 302px;
-    height: 301px;
-    right: -150px;
-    top: 301px;
-    background: $color-ellipse2-small;
-    filter: blur(40px);
-    transform: rotate(-135deg);
-    border-radius: 50%;
-  }
 }
 
 // ============================================
@@ -245,7 +120,6 @@ $spacing-xxl: 64px;
 // ============================================
 // T010: CONTENT CONTAINER & CARD SECTIONS
 // ============================================
-// T060: Z-index hierarchy - content above fixed backgrounds
 .content-container {
   position: relative;
   z-index: 1;
@@ -327,7 +201,7 @@ $spacing-xxl: 64px;
   }
 
   &:focus-within {
-    outline: 2px solid $color-ellipse-large;
+    outline: 2px solid $color-focus;
     outline-offset: 2px;
   }
 }
@@ -534,7 +408,7 @@ $spacing-xxl: 64px;
   }
 
   &:focus {
-    outline: 2px solid $color-ellipse-large;
+    outline: 2px solid $color-focus;
     outline-offset: 2px;
   }
 }
@@ -589,56 +463,6 @@ $spacing-xxl: 64px;
     grid-template-columns: repeat(3, 1fr);
   }
 
-  // T063: Tablet breakpoint for page-level backgrounds
-  .page-background-left {
-    &::before {
-      width: 700px;
-      height: 700px;
-      left: -500px;
-      top: 100px;
-      filter: blur(10px);
-    }
-
-    &::after {
-      width: 450px;
-      height: 450px;
-      left: -350px;
-      top: 350px;
-    }
-
-    .ellipse-small {
-      width: 220px;
-      height: 220px;
-      left: -180px;
-      top: 500px;
-    }
-  }
-
-  .page-background-right {
-    &::before {
-      width: 700px;
-      height: 700px;
-      right: -500px;
-      top: -120px;
-      filter: blur(150px);
-    }
-
-    &::after {
-      width: 450px;
-      height: 450px;
-      right: -300px;
-      top: 70px;
-      filter: blur(60px);
-    }
-
-    .ellipse-small {
-      width: 220px;
-      height: 220px;
-      right: -100px;
-      top: 210px;
-      filter: blur(30px);
-    }
-  }
 }
 
 // Mobile breakpoint (<768px)
@@ -647,51 +471,6 @@ $spacing-xxl: 64px;
   .hero-section {
     min-height: auto;
     padding: 80px $spacing-sm $spacing-md;
-  }
-
-  // Background ellipses: subtle on mobile
-  .page-background-left {
-    &::before {
-      width: 400px;
-      height: 400px;
-      left: 565px;
-      top: 50px;
-      filter: blur(120px);
-    }
-
-    &::after {
-      width: 300px;
-      height: 300px;
-      left: 645px;
-      top: 200px;
-      filter: blur(80px);
-    }
-
-    .ellipse-small {
-      display: none;
-    }
-  }
-
-  .page-background-right {
-    &::before {
-      width: 400px;
-      height: 400px;
-      right: -300px;
-      top: -80px;
-      filter: blur(120px);
-    }
-
-    &::after {
-      width: 250px;
-      height: 250px;
-      right: -180px;
-      top: 40px;
-      filter: blur(60px);
-    }
-
-    .ellipse-small {
-      display: none;
-    }
   }
 
   // Hero content: compact typography
@@ -941,43 +720,6 @@ $spacing-xxl: 64px;
 // T029-T033: RTL LAYOUT SUPPORT (US3)
 // ============================================
 [dir="rtl"] {
-  // T064: Mirror page-level background positions for RTL
-  .page-background-left {
-    &::before {
-      left: auto;
-      right: -686px;
-    }
-
-    &::after {
-      left: auto;
-      right: -428px;
-    }
-
-    .ellipse-small {
-      left: auto;
-      right: -235px;
-    }
-  }
-
-  .page-background-right {
-    &::before {
-      right: auto;
-      left: -700px;
-      transform: rotate(135deg); // Flip rotation
-    }
-
-    &::after {
-      right: auto;
-      left: -400px;
-      transform: rotate(135deg);
-    }
-
-    .ellipse-small {
-      right: auto;
-      left: -150px;
-      transform: rotate(135deg);
-    }
-  }
 
   // T030: Card borders - none needed for symmetric cards
 
@@ -996,37 +738,7 @@ $spacing-xxl: 64px;
 
   // RTL with mobile breakpoints for page-level backgrounds
   @media (max-width: 768px) {
-    .page-background-left {
-      &::before {
-        left: auto;
-        right: 565px;
-      }
 
-      &::after {
-        left: auto;
-        right: 645px;
-      }
-
-      .ellipse-small {
-        display: none;
-      }
-    }
-
-    .page-background-right {
-      &::before {
-        right: auto;
-        left: -300px;
-      }
-
-      &::after {
-        right: auto;
-        left: -180px;
-      }
-
-      .ellipse-small {
-        display: none;
-      }
-    }
   }
 }
 
@@ -1036,35 +748,6 @@ $spacing-xxl: 64px;
 :host-context(.dark-theme) {
   .about-us-page {
     background: $dark-section-bg;
-  }
-
-  // T066: Dark mode page-level background colors
-  .page-background-left {
-    &::before {
-      background: $dark-ellipse-large;
-    }
-
-    &::after {
-      background: $dark-ellipse-medium;
-    }
-
-    .ellipse-small {
-      background: $dark-ellipse-small;
-    }
-  }
-
-  .page-background-right {
-    &::before {
-      background: $dark-ellipse2-large;
-    }
-
-    &::after {
-      background: $dark-ellipse2-medium;
-    }
-
-    .ellipse-small {
-      background: $dark-ellipse2-small;
-    }
   }
 
   // T036: Dark mode text colors
@@ -1110,7 +793,7 @@ $spacing-xxl: 64px;
   }
 
   .benefit-item .check-icon {
-    color: $dark-ellipse-large;
+    color: $dark-accent;
   }
 
   // Section headings
@@ -1153,34 +836,7 @@ $spacing-xxl: 64px;
 
   // T038: Dark mode with RTL
   &[dir="rtl"] {
-    .page-background-left {
-      &::before {
-        background: $dark-ellipse-large;
-      }
 
-      &::after {
-        background: $dark-ellipse-medium;
-      }
-
-      .ellipse-small {
-        background: $dark-ellipse-small;
-      }
-    }
-
-    // Dark mode Group 2 with RTL
-    .page-background-right {
-      &::before {
-        background: $dark-ellipse2-large;
-      }
-
-      &::after {
-        background: $dark-ellipse2-medium;
-      }
-
-      .ellipse-small {
-        background: $dark-ellipse2-small;
-      }
-    }
   }
 }
 
