@@ -37,6 +37,8 @@ interface Page {
   icon?: string;
   /** The large picture of an article */
   cover?: string;
+  /** What the page is, in the words of schema.org */
+  data?: object;
   /** The one language of the page, when it has no others */
   only?: Lang;
   /** What the app asks the API for as it starts */
@@ -199,7 +201,21 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
         path: `articles/${article.slug}`,
         only: 'ar',
         heading: article.title,
-        cover: article.image,
+        // The API draws a card of 1200 × 630 for chats: the title beside the image
+        cover: article.card ? `${API}/articles/${article.slug}/card.jpg?v=${article.card}` : article.image,
+        data: {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.title,
+          description: article.summary,
+          image: article.image || undefined,
+          datePublished: article.date,
+          dateModified: article.updated,
+          inLanguage: 'ar',
+          mainEntityOfPage: `${SITE}/ar/articles/${article.slug}`,
+          author: { '@type': 'Organization', name: 'قاصد', url: SITE },
+          publisher: { '@type': 'Organization', name: 'قاصد', url: SITE },
+        },
         requests: [`articles/${name}`, 'articles/'],
         body: articleBody(article.parts ?? [], appLink) + (more.length ? `<h2>${ar.articles.more}</h2>${links(more)}` : ''),
       };
@@ -227,15 +243,31 @@ const pageOf = async ({ pathname, search }: URL, waitUntil: CFContext['waitUntil
   return { ...describe(), lang, nav, hasArticles: articles.length > 0 };
 };
 
+/** What the site holds, for AI agents: https://llmstxt.org */
+const guideForAgents = async (waitUntil: CFContext['waitUntil']): Promise<string> => {
+  const [apps, articles] = await Promise.all([read(waitUntil, 'apps/'), read(waitUntil, 'articles/')]);
+  const line = (path: string, name: string, text: string) => `- [${name}](${SITE}/ar/${path}): ${text.replace(/\s+/g, ' ')}`;
+  return [
+    `# ${ar.seo.home.title}`,
+    `> ${ar.seo.home.description}`,
+    `## ${ar.articles.title}`,
+    (articles?.results ?? []).map((item: any) => line(`articles/${item.slug}`, item.title, item.summary)).join('\n'),
+    `## ${ar.appList.apps.title}`,
+    (apps?.results ?? []).map((app: any) => line(`app/${app.slug}`, app.name_ar, app.short_description_ar)).join('\n'),
+  ].join('\n\n');
+};
+
 export const onRequest = async ({ request, next, waitUntil }: CFContext): Promise<Response> => {
   const url = new URL(request.url);
   if (url.hostname.startsWith('www.')) return Response.redirect(SITE + url.pathname + url.search, 301);
+  if (url.pathname === '/llms.txt') return new Response(await guideForAgents(waitUntil), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const response = await next();
   if (url.pathname === '/sitemap.xml') {
     // The file is as old as the build; an article is published at any time
     const articles: any[] = (await read(waitUntil, 'articles/'))?.results ?? [];
     if (!response.ok || !articles.length) return response;
-    const entries = ['', ...articles.map(({ slug }) => `/${slug}`)].map((path) => `  <url>\n    <loc>${escapeHtml(`${SITE}/ar/articles${path}`)}</loc>\n  </url>\n`);
+    const entries = [{ slug: '' }, ...articles].map(({ slug, updated }) =>
+      `  <url>\n    <loc>${escapeHtml([SITE, 'ar/articles', slug].filter(Boolean).join('/'))}</loc>\n${updated ? `    <lastmod>${escapeHtml(updated)}</lastmod>\n` : ''}  </url>\n`);
     const headers = new Headers(response.headers);
     headers.delete('etag');
     return new Response((await response.text()).replace('</urlset>', () => `${entries.join('')}</urlset>`), { headers });
@@ -248,14 +280,13 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
   }
 
   const page = await pageOf(url, waitUntil);
-  const { lang, hasArticles, description, path, body = '', nav, icon, cover, only, requests = [], isMissing, isHidden } = page;
+  const { lang, hasArticles, description, path, body = '', nav, icon, cover, data, only, requests = [], isMissing, isHidden } = page;
   const title = fitTitle(page.title);
   const isPreview = url.hostname.endsWith('.pages.dev');
   const address = (code: string) => escapeHtml([SITE, code, path].filter(Boolean).join('/'));
   const [t, d] = [escapeHtml(title), escapeHtml(description)];
   const image = escapeHtml(cover || icon || `${SITE}/assets/images/preview/preview.png`);
-  const size = cover ? '' : `<meta property="og:image:width" content="${icon ? 512 : 1260}">
-    <meta property="og:image:height" content="${icon ? 512 : 630}">`;
+  const [width, height] = icon ? [512, 512] : cover ? [1200, 630] : [1260, 630];
 
   const head = `<title>${t}</title>
     <meta name="description" content="${d}">
@@ -268,9 +299,12 @@ export const onRequest = async ({ request, next, waitUntil }: CFContext): Promis
     <meta property="og:title" content="${t}">
     <meta property="og:description" content="${d}">
     <meta property="og:image" content="${image}">
-    ${size}
+    <meta property="og:image:width" content="${width}">
+    <meta property="og:image:height" content="${height}">
+    <meta property="og:image:alt" content="${t}">
     <meta property="og:locale" content="${{ ar: 'ar_SA', en: 'en_US', ur: 'ur_PK' }[lang]}">
     <meta name="twitter:card" content="summary_large_image">
+    ${data ? `<script type="application/ld+json" data-seo-type="structured-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
     ${[`/assets/i18n/${lang}.json`, ...requests.map((path) => `${isPreview ? '/api' : API}/${path}`)]
       .map((href) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(href)}">`).join('')}`;
   const heading = page.heading ?? page.title.split(' | ')[0];
