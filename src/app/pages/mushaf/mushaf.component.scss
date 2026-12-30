@@ -722,20 +722,23 @@ app-mushaf-page {
   }
 
   .paper {
-    padding: 0 10px max(8px, env(safe-area-inset-bottom));
+    padding: 0 0 max(12px, env(safe-area-inset-bottom));
     border-radius: 0;
     box-shadow: none;
   }
 
   // The juz and the surah stay with the page; they make way for the buttons while these show
   .caption {
-    align-items: center;
     box-sizing: border-box;
-    height: 48px;
-    padding: 0 52px;
+    height: 36px;
+    padding: 12px 62px 0; // level with the buttons
     font-size: 15px;
     font-weight: 500;
     transition: padding 0.25s !important;
+  }
+
+  .folio {
+    line-height: 14px;
   }
 
   .tools {
@@ -932,7 +935,7 @@ app-mushaf-page {
     }
 
     .caption {
-      padding: 0 6px;
+      padding-inline: 16px;
     }
   }
 }

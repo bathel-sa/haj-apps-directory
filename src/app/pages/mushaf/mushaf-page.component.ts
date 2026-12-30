@@ -19,8 +19,10 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Band, highlightPath } from './highlight-shape';
 import { MushafStore } from './mushaf-store';
 
-/** Height over width of a printed page */
-const PAGE_RATIO = 550 / 345;
+/** The blank sides of a printed page, left and right, in its own units: the binding makes them differ */
+const printedSides = (page: number) => (page < 3 ? [8.3, 8.3] : page % 2 ? [4.9, 11.7] : [6.8, 9.8]);
+/** What a phone leaves of them; a few signs reach into it */
+const PHONE_SIDE_PX = 6;
 /** Width over height of the frame around the name of a surah */
 const FRAME_RATIO = 846.3 / 95.5;
 const HOLD_MS = 450;
@@ -158,12 +160,15 @@ export class MushafPageComponent {
     if (!viewportW || !viewportH) return;
     // On a phone held sideways the page takes the full width, and scrolls
     const isSideways = this.fill() && viewportW > viewportH;
-    const pageH = isSideways ? Math.round(viewportW * PAGE_RATIO) : viewportH;
-    const printed = { viewportW, viewportH: pageH, fillHeight: this.fill() };
+    const [cropLeft, cropRight] = printedSides(this.number());
+    const sides = this.fill() ? { cropLeft, cropRight, padLeft: PHONE_SIDE_PX, padRight: PHONE_SIDE_PX } : {};
+    const width = { viewportW, viewportH, ...sides };
+    const pageH = isSideways ? Math.ceil(page.layoutPrintedHeight(width)) : viewportH;
+    const printed = { ...width, viewportH: pageH, fillHeight: this.fill() };
     const zoom = this.step() ? page.zoomAtStep(printed, this.step()) : 1;
     const layout = page.layout(
       // The name of a surah keeps its printed size, to stay inside its frame
-      zoom > 1 ? { viewportW, viewportH, reflow: { zoom }, bannerZoom: 1 } : printed,
+      zoom > 1 ? { ...width, reflow: { zoom }, bannerZoom: 1 } : printed,
     );
     const height = zoom > 1 ? Math.max(layout.contentH, viewportH) : pageH;
     this.height.set(height);
