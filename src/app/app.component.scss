@@ -1405,7 +1405,7 @@ nz-footer.main-footer {
     width: 100%;
   }
 
-  // Info Row (open source text + sponsor logos)
+  // Info Row (what the site is)
   .footer-info-row {
     display: flex;
     justify-content: space-between;
@@ -1488,27 +1488,6 @@ nz-footer.main-footer {
     color: var(--text-secondary, #666);
     margin: 0;
     line-height: 1.6;
-  }
-
-  .footer-sponsor {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 768px) {
-      width: 100%;
-      justify-content: center;
-      gap: 4px;
-    }
-  }
-
-  .footer-sponsor-label {
-    font-size: clamp(11px, 1.2vw, 13px);
-    color: var(--text-secondary, #666);
-  }
-
-  .footer-sponsor-maknon {
-    width: 80px;
   }
 
   // Links Row (heading + project links)
