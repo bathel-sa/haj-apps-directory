@@ -26,7 +26,12 @@ h1 {
   line-height: 1.7;
 }
 
-app-article-byline {
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 22px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);

@@ -14,7 +14,10 @@
     <article>
       <h1 tabindex="-1">{{ head.title }}</h1>
       <p class="summary">{{ head.summary }}</p>
-      <app-article-byline [date]="head.date" [reviewer]="reviewer()" />
+      <div class="byline">
+        <app-article-byline [date]="head.date" [reviewer]="reviewer()" />
+        <app-article-share [article]="head" />
+      </div>
       @if (head.image) {
         <img
           class="cover"
@@ -117,7 +120,9 @@
           }
         }
       }
-      @if (!article()) {
+      @if (article()) {
+        <app-article-share [article]="head" [isFull]="true" />
+      } @else {
         <div class="skeleton" aria-hidden="true"></div>
       }
     </article>
