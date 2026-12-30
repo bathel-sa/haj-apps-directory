@@ -669,12 +669,14 @@ app-mushaf-page {
 
   // Safari 26 colours what is behind its bottom bar from the fixed element at the edge, and only when it finds one colour
   // there: the page and the stage behind it are two. It asks for more than 10px (LocalFrameView::fixedContainerEdges).
+  // It reads the style, so nothing needs painting, and the page number under it stays in sight.
   .bar-colour {
     position: fixed;
     inset: auto 0 0;
     display: block;
     height: 12px;
     background: $paper;
+    background-clip: text;
     pointer-events: none;
   }
 
@@ -743,13 +745,16 @@ app-mushaf-page {
     height: 36px;
   }
 
-  // Over .bar-colour, but clipped: Safari must find that strip, not this number, 4px from the edge
   .folio {
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-    line-height: 12px;
+    line-height: 10px;
     opacity: 0; // the slider shows it too, in the same place
+  }
+
+  // iPhones have room below the page, over Safari's bar
+  @supports (-webkit-touch-callout: none) {
+    .paper {
+      padding-bottom: max(1px, env(safe-area-inset-bottom));
+    }
   }
 
   .tools {
