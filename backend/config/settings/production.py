@@ -12,6 +12,9 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 USE_SQLITE = False
 
 # Security settings
+# Without a default: base.py's key is public in the repository, and whoever knows the key can sign in to the admin
+SECRET_KEY = config('SECRET_KEY')
+
 # Trust Railway's proxy headers (X-Forwarded-Proto, X-Forwarded-For, etc)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)  # Railway handles SSL at edge
