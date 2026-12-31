@@ -291,7 +291,7 @@ export class AppListComponent implements OnInit, OnDestroy, AfterViewInit {
       setTimeout(() => this.calculateSearchSectionPosition(), 100);
 
       // Not on the first page of the visit: the browser places that one
-      if (this.router.lastSuccessfulNavigation) this.placeReader();
+      if (this.router.lastSuccessfulNavigation()) this.placeReader();
 
       // Update navbar scroll service with initial state
       this.updateNavbarSearchState();
