@@ -24,6 +24,8 @@ SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=True, cast=bool)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Allowed hosts - required for production
 ALLOWED_HOSTS = config(
@@ -39,6 +41,8 @@ CORS_ALLOWED_ORIGINS = config(
     cast=lambda v: [s.strip() for s in v.split(',')]
 )
 CORS_ALLOW_CREDENTIALS = True
+# Never /admin/: a script on the site could act there as the person who is signed in
+CORS_URLS_REGEX = r'^/api/'
 CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',
