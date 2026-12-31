@@ -9,9 +9,7 @@ from ninja import NinjaAPI, Router
 from ninja.renderers import JSONRenderer
 from .controllers import router as apps_router, get_categories
 from .search import router as search_router
-from .admin_controllers import router as admin_router
 from .visits import router as visits_router
-from assistant.api import router as assistant_router
 from home.api import router as home_router
 from feedback.api import router as feedback_router
 from articles.api import router as articles_router
@@ -24,11 +22,11 @@ class UnicodeJSONRenderer(JSONRenderer):
         return json.dumps(data, ensure_ascii=False, cls=self.encoder_class)
 
 
-# Create NinjaAPI instance (disable default docs to use Scalar)
+# Create NinjaAPI instance; no docs and no openapi.json: only our own site reads this API
 api = NinjaAPI(
     title="Quran Apps API",
     version="1.0.0",
-    docs_url=None,  # Disable default docs to use Scalar instead
+    openapi_url=None,
     renderer=UnicodeJSONRenderer()
 )
 
@@ -45,8 +43,6 @@ api.add_router("/apps", apps_router)
 api.add_router("/visits", visits_router)
 api.add_router("/search", search_router)
 api.add_router("/categories", categories_router)
-api.add_router("/admin", admin_router)
-api.add_router("/assistant", assistant_router)
 api.add_router("/home", home_router)
 api.add_router("/feedback", feedback_router)
 api.add_router("/articles", articles_router)
