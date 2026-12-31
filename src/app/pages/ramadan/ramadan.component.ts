@@ -5,7 +5,7 @@ import {
   Inject,
   PLATFORM_ID,
 } from "@angular/core";
-import { CommonModule, isPlatformBrowser } from "@angular/common";
+import { isPlatformBrowser } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { Subject } from "rxjs";
@@ -38,10 +38,9 @@ export interface RamadanSection {
   selector: "app-ramadan",
   standalone: true,
   imports: [
-    CommonModule,
     RouterModule,
-    TranslateModule,
-  ],
+    TranslateModule
+],
   templateUrl: "./ramadan.component.html",
   styleUrls: ["./ramadan.component.scss"],
 })

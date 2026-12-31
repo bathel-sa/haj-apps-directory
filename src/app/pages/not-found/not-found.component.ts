@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
@@ -9,7 +9,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, NzResultModule, NzButtonModule],
+  imports: [RouterLink, TranslateModule, NzResultModule, NzButtonModule],
   template: `
     <div class="not-found-container">
       <nz-result

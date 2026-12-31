@@ -9,12 +9,7 @@ import {
   Inject,
   PLATFORM_ID,
 } from "@angular/core";
-import {
-  CommonModule,
-  DOCUMENT,
-  isPlatformBrowser,
-  SlicePipe,
-} from "@angular/common";
+import { CommonModule, DOCUMENT, isPlatformBrowser, SlicePipe } from "@angular/common";
 import { ActivatedRoute, RouterModule, Router } from "@angular/router";
 import { NzCardModule } from "ng-zorro-antd/card";
 import { NzButtonModule } from "ng-zorro-antd/button";

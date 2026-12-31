@@ -4,14 +4,14 @@ import { map, startWith } from 'rxjs';
 
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { ThemeService, Theme } from '../../services/theme.service';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-theme-toggle',
   standalone: true,
-  imports: [NzButtonModule, NzIconModule, NzToolTipModule],
+  imports: [NzButtonModule, NzIconModule, NzTooltipModule],
   template: `
     <button 
       nz-button 
