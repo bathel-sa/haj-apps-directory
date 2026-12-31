@@ -32,7 +32,6 @@ import { NzImageModule, NzImageService } from "ng-zorro-antd/image";
 import { FormsModule } from "@angular/forms";
 // import function to register Swiper custom elements
 import { register } from "swiper/element/bundle";
-import { Nl2brPipe } from "../../pipes/nl2br.pipe";
 import { AppCoverComponent } from "../../components/app-cover/app-cover.component";
 import { AppRatingComponent } from "../../components/app-rating/app-rating.component";
 import { BagButtonComponent } from "../../components/bag-button/bag-button.component";
@@ -60,7 +59,6 @@ type AppDetailStatus = 'loading' | 'success' | 'not-found' | 'error';
     NzTagModule,
     NzGridModule,
     TranslateModule,
-    Nl2brPipe,
     SlicePipe,
     AppCoverComponent,
     AppRatingComponent,

@@ -182,12 +182,7 @@
             <!-- Description section -->
             <h2>{{ "appDetail.description" | translate }}</h2>
             <div class="app-description">
-              <p
-                [ngClass]="{ truncated: !isExpanded }"
-                [innerHTML]="
-                  descriptionText | nl2br
-                "
-              ></p>
+              <p [ngClass]="{ truncated: !isExpanded }">{{ descriptionText }}</p>
               @if (
                 shouldShowReadMore(descriptionText)
               ) {

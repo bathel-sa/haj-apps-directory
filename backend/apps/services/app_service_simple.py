@@ -40,16 +40,9 @@ class AppService:
 
         Returns dict like: {'riwayah': ['hafs', 'warsh'], 'features': ['offline']}
         """
-        from metadata.models import AppMetadataValue
-
         result = {}
 
-        # Query all metadata values for this app
-        metadata_values = AppMetadataValue.objects.filter(app=app).select_related(
-            'metadata_option', 'metadata_option__metadata_type'
-        )
-
-        for mv in metadata_values:
+        for mv in app.metadata_values.all():
             metadata_name = mv.metadata_option.metadata_type.name
             option_value = mv.metadata_option.value
 
@@ -89,22 +82,22 @@ class AppService:
         main_image_ur = app.main_image_ur.url if app.main_image_ur else ""
 
         # Screenshots - prefer AppScreenshot model, fallback to legacy JSON during transition
-        screenshot_files_en = list(app.screenshot_files.filter(language='en').order_by('sort_order'))
-        screenshot_files_ar = list(app.screenshot_files.filter(language='ar').order_by('sort_order'))
-        screenshot_files_ur = list(app.screenshot_files.filter(language='ur').order_by('sort_order'))
+        screenshot_files = {'en': [], 'ar': [], 'ur': []}
+        for screenshot in app.screenshot_files.all():
+            screenshot_files[screenshot.language].append(screenshot.image.url)
 
-        if screenshot_files_en:
-            screenshots_en = [s.image.url for s in screenshot_files_en]
+        if screenshot_files['en']:
+            screenshots_en = screenshot_files['en']
         else:
             screenshots_en = app.screenshots_en or []
 
-        if screenshot_files_ar:
-            screenshots_ar = [s.image.url for s in screenshot_files_ar]
+        if screenshot_files['ar']:
+            screenshots_ar = screenshot_files['ar']
         else:
             screenshots_ar = app.screenshots_ar or []
 
-        if screenshot_files_ur:
-            screenshots_ur = [s.image.url for s in screenshot_files_ur]
+        if screenshot_files['ur']:
+            screenshots_ur = screenshot_files['ur']
         else:
             screenshots_ur = getattr(app, 'screenshots_ur', []) or [] 
 
@@ -262,7 +255,9 @@ class AppService:
         # Apply pagination
         start = (page - 1) * page_size
         end = start + page_size
-        paginated_queryset = queryset[start:end]
+        paginated_queryset = queryset.select_related('developer').prefetch_related(
+            'categories', 'screenshot_files', 'metadata_values__metadata_option__metadata_type'
+        )[start:end]
 
         # Convert to dictionaries
         apps_list = [self._app_to_dict(app) for app in paginated_queryset]
@@ -273,37 +268,3 @@ class AppService:
             'previous': page > 1 and f"?page={page - 1}" or None,
             'results': apps_list
         }
-
-    def get_app_by_identifier(self, identifier: str) -> Optional[Dict]:
-        """
-        Get app by UUID or slug from database.
-        """
-        try:
-            app = App.objects.filter(status='published').filter(
-                Q(id=identifier) | Q(slug=identifier)
-            ).first()
-            if app:
-                return self._app_to_dict(app)
-        except:
-            pass
-        return None
-
-    def get_featured_apps(self, category: str = 'all') -> List[Dict]:
-        """
-        Get featured applications from database.
-        """
-        queryset = App.objects.filter(status='published', featured=True)
-
-        if category and category != 'all':
-            queryset = queryset.filter(categories__slug=category)
-
-        queryset = queryset.order_by('sort_order', 'name_en')
-        return [self._app_to_dict(app) for app in queryset]
-
-    def get_apps_by_platform(self, platform: str) -> List[Dict]:
-        """
-        Get applications by platform from database.
-        """
-        queryset = App.objects.filter(status='published', platform=platform)
-        queryset = queryset.order_by('sort_order', 'name_en')
-        return [self._app_to_dict(app) for app in queryset]

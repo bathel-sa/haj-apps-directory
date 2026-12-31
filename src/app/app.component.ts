@@ -63,7 +63,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public isLangDropdownOpen = false;
 
   // Hide header for internal tool pages
-  public hideChrome = false;
   /** The function that writes the page, functions/[[path]].ts, says whether any are published */
   protected readonly hasArticles = isPlatformBrowser(this.platformId) && document.documentElement.hasAttribute('data-articles');
   /** Where its button would cover the buttons of a list */
@@ -136,9 +135,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
     ).subscribe(() => {
-      const { hideChrome, hideMap } = this.route.snapshot.firstChild?.data ?? {};
-      this.hideChrome = !!hideChrome;
-      this.hideMap = !!(hideChrome || hideMap);
+      const { hideMap } = this.route.snapshot.firstChild?.data ?? {};
+      this.hideMap = !!hideMap;
       this.updateAddresses();
       this.logVisit();
     });

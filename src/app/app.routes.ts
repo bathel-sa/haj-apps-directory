@@ -82,23 +82,6 @@ export const routes: Routes = [
     data: { title: 'Privacy' },
     loadComponent: () => import('./pages/privacy/privacy.component').then(m => m.PrivacyComponent)
   },
-  /*
-  {
-    path: ':lang/submit-app',
-    data: { title: 'Submit App' },
-    loadComponent: () => import('./pages/submit-app/submit-app.component').then(m => m.SubmitAppComponent)
-  },
-  {
-    path: ':lang/track-submission',
-    data: { title: 'Track Submission' },
-    loadComponent: () => import('./pages/track-submission/track-submission.component').then(m => m.TrackSubmissionComponent)
-  },
-  */
-  {
-    path: ':lang/search-comparison',
-    data: { title: 'Search Comparison', hideChrome: true },
-    loadComponent: () => import('./pages/search-comparison/search-comparison.component').then(m => m.SearchComparisonComponent)
-  },
   { path: ':lang/ramadan', redirectTo: ':lang' },
 
   ...(RAMADAN_MODE

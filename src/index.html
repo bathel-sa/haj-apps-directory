@@ -12,8 +12,11 @@
     <!-- Proves to Google Search Console who owns the site: it must stay -->
     <meta name="google-site-verification" content="FMBVn0649O4E7QWkYfaSlrT67WdvkJmQqM-K1jn3cxk">
 
-    <!-- Content Security Policy for Angular dynamic module loading -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; script-src-elem 'self' 'unsafe-inline' https: blob:; worker-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' https: http://localhost:8000; media-src 'self' https:; object-src 'none'; frame-src 'self' https:; child-src 'self' blob:;">
+    <!-- Only our own files run as scripts, and the visit counter of Cloudflare. The first hash is the onload that Angular
+         writes on its stylesheet, the second the only script written into this page: a change there needs its new hash,
+         which the console of the browser shows. unsafe-eval is for the engine of the mushaf: iPhones before iOS 16 count
+         WebAssembly as that -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-eval' https://static.cloudflareinsights.com 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' 'sha256-8/vgXg+LKyN5q9BPV+XfHVlxQzAfKRZOZFRBk7YWWnU='; worker-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' https: http://localhost:8000; media-src 'self' https:; object-src 'none'; frame-src 'self' https:; child-src 'self' blob:;">
 
     <link rel="preconnect" href="https://production-media.hajapps.org">
 
