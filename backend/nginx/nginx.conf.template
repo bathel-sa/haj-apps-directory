@@ -52,6 +52,7 @@ http {
 
     # Generous: many phones share the address of a mobile network
     limit_req_zone $binary_remote_addr zone=feedback:5m rate=2r/s;
+    limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
     # Against guessing the password of the admin
     limit_req_zone $binary_remote_addr zone=login:5m rate=10r/m;
     limit_req_status 429;
@@ -106,6 +107,11 @@ http {
 
         location /api/feedback/ {
             limit_req zone=feedback burst=100 nodelay;
+            include /etc/nginx/proxy.conf;
+        }
+
+        location /api/ {
+            limit_req zone=api burst=200 nodelay;
             include /etc/nginx/proxy.conf;
         }
 

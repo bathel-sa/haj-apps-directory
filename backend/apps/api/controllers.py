@@ -8,7 +8,7 @@ from typing import List, Optional
 from ninja import Router, ModelSchema, Schema
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 
 from ..services.app_service_simple import AppService
 from .schemas import (
@@ -36,7 +36,6 @@ def list_apps(request):
     - platform: Filter by platform(s) - comma-separated (android, ios, web, cross_platform)
     - featured: Filter by featured status (true/false)
     - [dynamic filters]: Any active MetadataType name can be used (e.g., riwayah, mushaf_type, features)
-    - ordering: Order by field(s) (default: sort_order,name_en)
     - page: Page number (default: 1)
     - page_size: Items per page (default: 100)
     """
@@ -48,15 +47,14 @@ def list_apps(request):
     category = request.GET.get('category', '').strip() or None
     platform = request.GET.get('platform', '').strip() or None
     featured_str = request.GET.get('featured', '').strip()
-    ordering = request.GET.get('ordering', '').strip() or None
 
     try:
-        page = int(request.GET.get('page', 1) or 1)
+        page = max(1, int(request.GET.get('page', 1) or 1))
     except (ValueError, TypeError):
         page = 1
 
     try:
-        page_size = int(request.GET.get('page_size', 100) or 100)
+        page_size = min(max(1, int(request.GET.get('page_size', 100) or 100)), 100)
     except (ValueError, TypeError):
         page_size = 100
 
@@ -92,7 +90,6 @@ def list_apps(request):
 
     result = app_service.get_apps(
         filters=filters,
-        ordering=ordering or 'sort_order,name_en',
         page=page,
         page_size=page_size
     )
@@ -170,73 +167,6 @@ def get_metadata_values(request):
     return response
 
 
-@router.get("/featured/", response=PaginatedAppListSchema)
-def get_featured_apps(request):
-    """
-    Get featured applications.
-
-    Returns a list of featured apps, optionally filtered by category.
-    """
-    category = request.GET.get('category', 'all').strip() or 'all'
-
-    try:
-        page = int(request.GET.get('page', 1) or 1)
-    except (ValueError, TypeError):
-        page = 1
-
-    try:
-        page_size = int(request.GET.get('page_size', 100) or 100)
-    except (ValueError, TypeError):
-        page_size = 100
-
-    app_service = AppService()
-    filters = {'featured': True}
-
-    if category != "all":
-        filters['category'] = category
-
-    result = app_service.get_apps(
-        filters=filters,
-        ordering='-sort_order,name_en',
-        page=page,
-        page_size=page_size
-    )
-
-    return result
-
-
-@router.get("/by-platform/", response=PaginatedAppListSchema)
-def get_apps_by_platform(request):
-    """
-    Get applications by platform.
-
-    Filter apps by specific platform (android, ios, web, cross_platform).
-    """
-    platform = request.GET.get('platform', '').strip()
-    if not platform:
-        return {"error": "Platform parameter is required"}, 400
-
-    try:
-        page = int(request.GET.get('page', 1) or 1)
-    except (ValueError, TypeError):
-        page = 1
-
-    try:
-        page_size = int(request.GET.get('page_size', 100) or 100)
-    except (ValueError, TypeError):
-        page_size = 100
-
-    app_service = AppService()
-    result = app_service.get_apps(
-        filters={'platform': platform},
-        ordering='-sort_order,name_en',
-        page=page,
-        page_size=page_size
-    )
-
-    return result
-
-
 @router.get("/{app_id}/og-image/", auth=None, url_name="app_og_image")
 def get_app_og_image(request, app_id: str):
     """
@@ -292,7 +222,7 @@ def get_app_og_image(request, app_id: str):
 
 
 # Catch-all route for getting individual app by ID or slug
-# MUST come AFTER more specific routes like /featured/ and /by-platform/
+# MUST come AFTER more specific routes like /metadata-values/
 @router.get("/{app_id}", response=AppSchema)
 def get_app(request, app_id: str):
     """
@@ -315,7 +245,7 @@ def get_app(request, app_id: str):
             pass
 
     if not app_obj:
-        return {"error": "Application not found"}, 404
+        raise Http404
 
     # Use AppService to convert to dictionary with full category objects for detailed view
     app_service = AppService()
